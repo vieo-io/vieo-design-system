@@ -79,3 +79,76 @@ it('takes the focus on a slash, unless a field has it', () => {
 	expect(fireEvent.keyDown(elsewhere, { key: '/' })).toBe(true)
 	expect(document.activeElement).toBe(elsewhere)
 })
+
+it.each([
+	['Down moves to the next result', ['ArrowDown'], 1],
+	['Down stops at the last result', ['ArrowDown', 'ArrowDown', 'ArrowDown'], 1],
+	['Up moves back', ['ArrowDown', 'ArrowUp'], 0],
+	['Up stops at the first result', ['ArrowUp'], 0],
+])('%s', (_, keys, expected) => {
+	const { box, onOpen } = search()
+	fireEvent.change(box, { target: { value: 'text' } })
+	for (const key of keys) fireEvent.keyDown(box, { key })
+	const options = screen.getAllByRole('option')
+	expect(box.getAttribute('aria-activedescendant')).toBe(options[expected]?.id)
+	expect(options.map((option) => option.getAttribute('aria-selected'))).toEqual(
+		options.map((_, index) => String(index === expected)),
+	)
+	fireEvent.keyDown(box, { key: 'Enter' })
+	expect(onOpen).toHaveBeenCalledWith(ITEMS[expected])
+})
+
+it('puts the highlight back on the first result when the query changes', () => {
+	const { box, onOpen } = search()
+	fireEvent.change(box, { target: { value: 'text' } })
+	fireEvent.keyDown(box, { key: 'ArrowDown' })
+	fireEvent.change(box, { target: { value: 'text c' } })
+	fireEvent.keyDown(box, { key: 'Enter' })
+	expect(onOpen).toHaveBeenCalledWith(ITEMS[1])
+})
+
+it('says it is expanded only while it holds text, and points at no option when nothing matches', () => {
+	const { box } = search()
+	expect(box.getAttribute('aria-expanded')).toBe('false')
+	fireEvent.change(box, { target: { value: 'text' } })
+	expect(box.getAttribute('aria-expanded')).toBe('true')
+	fireEvent.change(box, { target: { value: 'nothing like it' } })
+	expect(box.hasAttribute('aria-activedescendant')).toBe(false)
+})
+
+it('keeps showing its children while it holds only spaces', () => {
+	const { box } = search()
+	fireEvent.change(box, { target: { value: '   ' } })
+	expect(screen.getByText('Sections')).toBeTruthy()
+	expect(screen.queryByRole('status')).toBeNull()
+})
+
+it('keeps the focus in the box when a result is pressed', () => {
+	const { box } = search()
+	fireEvent.change(box, { target: { value: 'hibernate' } })
+	expect(fireEvent.mouseDown(screen.getByRole('option'))).toBe(false)
+})
+
+it.each([
+	['a checkbox', '<input type="checkbox" />', {}, true],
+	['a button', '<button type="button">Go</button>', {}, true],
+	['a textarea', '<textarea></textarea>', {}, false],
+	['a select', '<select><option>One</option></select>', {}, false],
+	['a contenteditable', '<div contenteditable="true" tabindex="0"></div>', {}, false],
+	['the page, with Ctrl held', '', { ctrlKey: true }, false],
+	['the page, with Alt held', '', { altKey: true }, false],
+])('a slash from %s moves the focus to the box: %s', (_, html, modifiers, takes) => {
+	const { box } = search()
+	const host = document.createElement('div')
+	host.innerHTML = html
+	document.body.append(host)
+	const from = (host.firstElementChild as HTMLElement | null) ?? document.body
+	// jsdom has no isContentEditable.
+	if (from.hasAttribute('contenteditable'))
+		Object.defineProperty(from, 'isContentEditable', { value: true })
+	from.focus()
+	const allowed = fireEvent.keyDown(from, { key: '/', ...modifiers })
+	expect(document.activeElement === box).toBe(takes)
+	expect(allowed).toBe(!takes)
+	host.remove()
+})

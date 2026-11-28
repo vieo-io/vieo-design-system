@@ -53,3 +53,34 @@ it('gives a row outside any provider its anchor and nothing more', () => {
 	const { container } = render(<Row id='text-size' />)
 	expect(container.querySelector('#setting-text-size')?.getAttribute('tabindex')).toBe('-1')
 })
+
+it('reveals a row that is already showing once it becomes the target', () => {
+	const onReached = vi.fn()
+	const { container, rerender } = render(
+		<SettingTargetProvider target={undefined} onReached={onReached}>
+			<Row id='text-size' />
+		</SettingTargetProvider>,
+	)
+	rerender(
+		<SettingTargetProvider target='text-size' onReached={onReached}>
+			<Row id='text-size' />
+		</SettingTargetProvider>,
+	)
+	expect(container.querySelector('#setting-text-size')?.classList.contains(PULSE)).toBe(true)
+	expect(onReached).toHaveBeenCalledOnce()
+})
+
+it.each([
+	['jumps to the row when motion is reduced', true, 'auto'],
+	['scrolls to the row smoothly otherwise', false, 'smooth'],
+])('%s', (_, reduced, behavior) => {
+	vi.stubGlobal('matchMedia', (query: string) => ({
+		matches: query === '(prefers-reduced-motion: reduce)' && reduced,
+	}))
+	render(
+		<SettingTargetProvider target='text-size' onReached={() => {}}>
+			<Row id='text-size' />
+		</SettingTargetProvider>,
+	)
+	expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior })
+})

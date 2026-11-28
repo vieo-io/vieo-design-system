@@ -14,9 +14,11 @@ function row(): {
 }
 
 let resized: (() => void)[] = []
+let observed: Element[] = []
 
 beforeEach(() => {
 	resized = []
+	observed = []
 	vi.stubGlobal(
 		'ResizeObserver',
 		class {
@@ -26,10 +28,16 @@ beforeEach(() => {
 			disconnect() {
 				resized = []
 			}
-			observe() {}
+			observe(target: Element) {
+				observed.push(target)
+			}
 		},
 	)
 })
+
+const report = () => {
+	for (const callback of resized) callback()
+}
 
 afterEach(() => {
 	document.body.innerHTML = ''
@@ -67,9 +75,6 @@ it('centres the row again when the content above it grows, not for the size it s
 	vi.useFakeTimers()
 	const { element, scrolls } = row()
 	revealSetting(element, { reducedMotion: false })
-	const report = () => {
-		for (const callback of resized) callback()
-	}
 	report()
 	expect(scrolls).toHaveLength(1)
 	report()
@@ -78,3 +83,63 @@ it('centres the row again when the content above it grows, not for the size it s
 	report()
 	expect(scrolls).toHaveLength(2)
 })
+
+it('opens every closed details around the row, not only the nearest', () => {
+	document.body.innerHTML =
+		'<details id="outer"><summary>Alerts</summary><details id="inner"><summary>Limits</summary><div id="row" tabindex="-1">Threshold</div></details></details>'
+	const element = document.getElementById('row') as HTMLElement
+	element.scrollIntoView = () => {}
+	revealSetting(element, { reducedMotion: false })
+	expect(
+		[...document.querySelectorAll('details')].map((details) => [details.id, details.open]),
+	).toEqual([
+		['outer', true],
+		['inner', true],
+	])
+})
+
+it('focuses the row without scrolling it', () => {
+	const { element } = row()
+	const focus = vi.spyOn(element, 'focus')
+	revealSetting(element, { reducedMotion: false })
+	expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+})
+
+it.each([
+	[
+		"a scroller's content",
+		'<div style="overflow-y: auto"><div id="content"><div id="row" tabindex="-1">Threshold</div></div></div>',
+	],
+	[
+		'the parent when nothing scrolls',
+		'<div id="content"><div id="row" tabindex="-1">Threshold</div></div>',
+	],
+])('watches %s for growth', (_, html) => {
+	document.body.innerHTML = html
+	const element = document.getElementById('row') as HTMLElement
+	element.scrollIntoView = () => {}
+	revealSetting(element, { reducedMotion: false })
+	expect(observed).toEqual([document.getElementById('content')])
+})
+
+it('keeps centring the row until the second is up', () => {
+	vi.useFakeTimers()
+	const { element, scrolls } = row()
+	revealSetting(element, { reducedMotion: false })
+	report()
+	vi.advanceTimersByTime(999)
+	report()
+	expect(scrolls).toHaveLength(2)
+})
+
+it.each([['pointerdown'], ['touchmove'], ['wheel']])(
+	'stops centring the row once the person scrolls, by %s',
+	(type) => {
+		const { element, scrolls } = row()
+		revealSetting(element, { reducedMotion: false })
+		report()
+		document.body.dispatchEvent(new Event(type, { bubbles: true }))
+		report()
+		expect(scrolls).toHaveLength(1)
+	},
+)

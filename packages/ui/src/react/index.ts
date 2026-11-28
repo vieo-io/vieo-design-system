@@ -3,7 +3,7 @@ export {
 	type SettingsSearchProps,
 	SettingTargetProvider,
 	useSettingTarget,
-} from './settingsSearch'
-export { useStaleBuild, useUpdateStatus } from './update/hooks'
-export { Offer } from './update/Offer'
-export { type ReactOffer, UpdateNotice, type UpdateNoticeApp } from './update/UpdateNotice'
+} from './settingsSearch.js'
+export { useStaleBuild, useUpdateStatus } from './update/hooks.js'
+export { Offer } from './update/Offer.js'
+export { type ReactOffer, UpdateNotice, type UpdateNoticeApp } from './update/UpdateNotice.js'

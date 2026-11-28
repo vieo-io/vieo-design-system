@@ -1,4 +1,4 @@
-import { matchWords, normalise, words } from './search'
+import { matchWords, normalise, words } from './search.js'
 
 /**
  * One setting an app's search can find: a row in a section of its settings, or with `secondary`, a section itself.

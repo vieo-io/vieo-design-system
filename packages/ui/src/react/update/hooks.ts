@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { type BuildWatch, hourlyInView, watchForNewBuild } from '../../core/update/build'
-import type { UpdateSource, UpdateStatus } from '../../core/update/types'
+import { type BuildWatch, hourlyInView, watchForNewBuild } from '../../core/update/build.js'
+import type { UpdateSource, UpdateStatus } from '../../core/update/types.js'
 
 /** The key of the build the server serves, while it is not the one this page loaded. */
 export function useStaleBuild(build: BuildWatch): string | null {

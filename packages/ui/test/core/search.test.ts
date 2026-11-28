@@ -5,6 +5,7 @@ describe('normalise', () => {
 		['case', 'Text Size', 'text size'],
 		['accents', 'Café Crème', 'cafe creme'],
 		['runs of spaces', '  text \t size ', 'text size'],
+		['compatibility forms', 'ﬁle Ｓｉｚｅ', 'file size'],
 	])('folds %s', (_, text, expected) => {
 		expect(normalise(text)).toBe(expected)
 	})

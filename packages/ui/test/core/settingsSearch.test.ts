@@ -40,6 +40,35 @@ it('ranks every word in the title above words found elsewhere', () => {
 	expect(ids(searchSettings(ITEMS, 'size text'))).toEqual(['text-size', 'size-hint'])
 })
 
+it.each([
+	[
+		'an exact title over a prefix listed before it',
+		'size',
+		['Size limits', 'Size'],
+		['Size', 'Size limits'],
+	],
+	[
+		'the phrase in the title over its words apart',
+		'text size',
+		['Size of text', 'Big text size'],
+		['Big text size', 'Size of text'],
+	],
+	[
+		'the same rank whatever the case and spacing of the query',
+		'  SIZE ',
+		['Panel sizes', 'Size'],
+		['Size', 'Panel sizes'],
+	],
+])('ranks %s', (_, query, titles, expected) => {
+	const items = titles.map((title) => ({
+		id: title,
+		title,
+		section: 'look',
+		sectionTitle: 'Appearance',
+	}))
+	expect(ids(searchSettings(items, query))).toEqual(expected)
+})
+
 it('needs every word somewhere', () => {
 	expect(ids(searchSettings(ITEMS, 'size labs'))).toEqual([])
 })

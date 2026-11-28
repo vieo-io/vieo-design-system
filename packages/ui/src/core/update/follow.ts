@@ -1,4 +1,4 @@
-import type { UpdateSource, UpdateStatus } from './types'
+import type { UpdateSource, UpdateStatus } from './types.js'
 
 /** How an update ended, with the server's answer that showed it. */
 export type UpdateEnd = {

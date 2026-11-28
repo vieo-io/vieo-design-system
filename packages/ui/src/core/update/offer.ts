@@ -1,4 +1,4 @@
-import type { UpdateStatus } from './types'
+import type { UpdateStatus } from './types.js'
 
 /** An offer an app adds around the two the package makes, such as a restart into a replaced desktop app. */
 export type AppOffer<Node = unknown> = { key: string; node: Node }

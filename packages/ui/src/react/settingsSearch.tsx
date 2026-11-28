@@ -9,8 +9,8 @@ import {
 	useRef,
 	useState,
 } from 'react'
-import { revealSetting } from '../core/reveal'
-import { type SettingItem, searchSettings, settingAnchor } from '../core/settingsSearch'
+import { revealSetting } from '../core/reveal.js'
+import { type SettingItem, searchSettings, settingAnchor } from '../core/settingsSearch.js'
 
 export type SettingsSearchProps<Item extends SettingItem> = {
 	items: readonly Item[]

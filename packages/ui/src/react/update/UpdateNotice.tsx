@@ -1,11 +1,11 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { type BuildWatch, checkForNewBuild } from '../../core/update/build'
-import { FOLLOW_FOR_MS, followUpdate, type UpdateEnd } from '../../core/update/follow'
-import { isPutOff, putOff } from '../../core/update/notNow'
-import { type AppOffer, pickOffer } from '../../core/update/offer'
-import { reloadWhenServing } from '../../core/update/reload'
-import type { UpdateSource, UpdateStatus } from '../../core/update/types'
-import { Offer } from './Offer'
+import { type BuildWatch, checkForNewBuild } from '../../core/update/build.js'
+import { FOLLOW_FOR_MS, followUpdate, type UpdateEnd } from '../../core/update/follow.js'
+import { isPutOff, putOff } from '../../core/update/notNow.js'
+import { type AppOffer, pickOffer } from '../../core/update/offer.js'
+import { reloadWhenServing } from '../../core/update/reload.js'
+import type { UpdateSource, UpdateStatus } from '../../core/update/types.js'
+import { Offer } from './Offer.js'
 
 export type ReactOffer = AppOffer<ReactNode>
 
