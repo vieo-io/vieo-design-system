@@ -4,6 +4,8 @@ What changed in Vieo's shared design packages. Each package has its own version,
 
 ## Unreleased
 
+## @vieo-io/ui 0.3.0 (2026-11-28)
+
 ### Added
 
 - `@vieo-io/ui`: `@vieo-io/ui/core`, behaviour with no framework, and `@vieo-io/ui/react`, React bindings over it. `@vieo-io/ui/solid` is another name for the Solid components.
