@@ -14,6 +14,7 @@ import {
 } from '@vieo-io/ui'
 import { createSignal } from 'solid-js'
 import { applyLook, lookFromUrl } from './look'
+import { SettingsSearchStory } from './SettingsSearchStory'
 import { Toolbar } from './Toolbar'
 
 const COMMANDS: Command[] = [
@@ -137,6 +138,9 @@ export function Gallery() {
 							commands={COMMANDS}
 						/>
 					</div>
+				</Section>
+				<Section name='settings-search' title='Settings search'>
+					<SettingsSearchStory />
 				</Section>
 				<Section name='overlays' title='Menu, popover, tooltip, and dialog'>
 					<div class='gallery-row'>

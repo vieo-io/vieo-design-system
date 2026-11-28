@@ -2,6 +2,19 @@
 
 What changed in Vieo's shared design packages. Each package has its own version, named in each release heading.
 
+## Unreleased
+
+### Added
+
+- `@vieo-io/ui`: `@vieo-io/ui/core`, behaviour with no framework, and `@vieo-io/ui/react`, React bindings over it. `@vieo-io/ui/solid` is another name for the Solid components.
+- `@vieo-io/ui`: settings search. A box over an app's settings lists matching rows with their section, and opening one centres the row and pulses it twice.
+- `@vieo-io/ui`: the update card and its flow, from the unpublished `@vieo-io/update`, with the same API and classes.
+
+### Changed
+
+- `@vieo-io/ui`: the command palette's search ignores accents, so "cafe" finds "Café".
+- `@vieo-io/ui`: `solid-js` and `@solidjs/web` are optional peers, `react` is a new optional peer, and `@vieo-io/tokens` 0.3 is allowed.
+
 ## @vieo-io/tokens 0.3.0 and @vieo-io/fonts 0.2.0 (2026-11-23)
 
 ### Changed

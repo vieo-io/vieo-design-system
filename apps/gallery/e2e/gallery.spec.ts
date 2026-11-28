@@ -13,7 +13,7 @@ const DIAGNOSTIC = /^\[[A-Z][A-Z_]+\]/
 /** WCAG 2.2 A and AA. axe's best-practice rules, such as every node sitting in a landmark, aren't held here. */
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
-const SECTIONS = ['button', 'icon', 'tabs', 'listbox', 'palette', 'overlays']
+const SECTIONS = ['button', 'icon', 'tabs', 'listbox', 'palette', 'settings-search', 'overlays']
 
 for (const design of DESIGNS)
 	for (const theme of ['light', 'dark'])
@@ -61,6 +61,13 @@ for (const design of DESIGNS)
 			await page.screenshot({ path: join(dir, 'dialog.png') })
 			await page.keyboard.press('Escape')
 			await expect(page.getByRole('dialog')).toHaveCount(0)
+
+			const search = page.locator("[data-component='settings-search']")
+			await search.getByRole('option', { name: /Text colour/ }).click()
+			await expect(page.locator('#setting-text-colour')).toBeFocused()
+			await expect(page.locator('#setting-text-colour')).toHaveClass(/vds-setting-pulse/)
+			await audit(page, 'settings search')
+			await search.screenshot({ path: join(dir, 'settings-search-revealed.png') })
 
 			await page.getByRole('combobox', { name: 'Commands' }).fill('note')
 			await page

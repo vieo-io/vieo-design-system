@@ -18,15 +18,17 @@ There's no end-to-end suite yet, so the smoke pack is `pnpm check`.
 
 ## Which tests cover what
 
-| Area                                                | Files                                                                                       |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| The source: schema, references, order               | `packages/tokens/test/source.test.ts`                                                       |
-| The CSS reproduces RLN's and Catch's tokens         | `packages/tokens/test/golden.test.ts`, against `test/fixtures/`                             |
-| Block shapes, Classic and Paper, the touch floor    | `packages/tokens/test/output.test.ts`                                                       |
-| Contrast in every palette and theme                 | `packages/tokens/test/palettes.test.ts`                                                     |
-| List keys, typeahead, and `aria()`                  | `packages/ui/test/aria.test.ts`                                                             |
-| Each component's keyboard and focus behaviour       | `packages/ui/test/<Component>.test.tsx`                                                     |
-| Every component in every design and theme, with axe | `apps/gallery/e2e/gallery.spec.ts`. The smoke pack is `pnpm check`; this is the whole suite |
+| Area                                                  | Files                                                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| The source: schema, references, order                 | `packages/tokens/test/source.test.ts`                                                       |
+| The CSS reproduces RLN's and Catch's tokens           | `packages/tokens/test/golden.test.ts`, against `test/fixtures/`                             |
+| Block shapes, Classic and Paper, the touch floor      | `packages/tokens/test/output.test.ts`                                                       |
+| Contrast in every palette and theme                   | `packages/tokens/test/palettes.test.ts`                                                     |
+| List keys, typeahead, and `aria()`                    | `packages/ui/test/core/aria.test.ts`                                                        |
+| Each component's keyboard and focus behaviour         | `packages/ui/test/solid/<Component>.test.tsx`                                               |
+| Settings search, revealing a row, and the update flow | `packages/ui/test/core/`, and `test/react/` for the React bindings                          |
+| Which framework each entry reaches                    | `packages/ui/test/core/entries.test.ts`                                                     |
+| Every component in every design and theme, with axe   | `apps/gallery/e2e/gallery.spec.ts`. The smoke pack is `pnpm check`; this is the whole suite |
 
 ## Changing a token
 
@@ -47,6 +49,20 @@ Each package has its own version. For each one being released, `<name>` being `t
 
 A release for an older line, such as tokens 0.1.1 from the `tokens-0.1` branch, publishes from that branch's worktree with
 `--tag <branch> --publish-branch <branch>`, so `latest` stays on the newest release.
+
+## Where shared UI goes
+
+`packages/ui` has four entries, one folder each:
+
+- `src/core/` is behaviour with no framework, exported from `@vieo-io/ui/core`. Searching, ranking, focus moves,
+  scrolling, and fetch flows go here, with their tests in `test/core/`.
+- `src/solid/` is the Solid components, exported from `@vieo-io/ui` and `@vieo-io/ui/solid` as JSX source.
+- `src/react/` is the React bindings, exported from `@vieo-io/ui/react` and compiled by `tsconfig.react.json`.
+- `src/*.css` is one stylesheet both bindings use, with `vds-` classes.
+
+A binding stays thin: it holds its framework's state and markup, and calls the core for the rest. Write a binding for a
+framework when an app on it needs the piece, not ahead of time. A new piece of shared UI goes in this package, not in a
+package of its own. `docs/adrs/2026-11-28-ui-is-a-core-with-solid-and-react-bindings.md` has why.
 
 ## Writing components
 

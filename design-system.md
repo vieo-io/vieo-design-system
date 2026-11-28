@@ -32,6 +32,11 @@ A design sets everything but colour, and a palette sets colour and nothing else,
 design may point the surface roles, `--ground`, `--surface`, and `--raised`, at other palette colours, or mix two of
 them, but never names a colour of its own.
 
+## Shared behaviour
+
+Components and the behaviour behind them, such as settings search and the update card, live in `@vieo-io/ui`: a core
+with no framework, Solid components, React bindings, and one stylesheet. `AGENTS.md` says which part a piece goes in.
+
 ## Colour
 
 | Token             | For                                                                            |

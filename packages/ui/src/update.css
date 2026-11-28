@@ -1,0 +1,118 @@
+/*
+ * The update card, drawn from @vieo-io/tokens. An app puts it under its own bar with --vieo-update-notice-top.
+ * Each rule names the card, so an app's own button and link styles do not change it.
+ */
+.vieo-update-notice {
+	position: fixed;
+	right: 16px;
+	top: var(--vieo-update-notice-top, calc(max(10px, env(safe-area-inset-top)) + 54px));
+	z-index: 41;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+	max-width: min(640px, calc(100vw - 32px));
+	padding: 10px 12px 10px 16px;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: var(--raised);
+	box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+	color: var(--text);
+	font-family: var(--font-family-ui);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.vieo-update-notice[hidden] {
+	display: none;
+}
+
+.vieo-update-notice a {
+	color: inherit;
+	text-decoration: inherit;
+}
+
+/* A long reason, such as a package's address, breaks where it must rather than pushing the buttons off the card. */
+.vieo-update-notice > span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* On a narrow screen the text wraps and the link and the button stay whole. */
+.vieo-update-notice a,
+.vieo-update-notice .vieo-update-action {
+	flex: none;
+	white-space: nowrap;
+}
+
+.vieo-update-notice .vieo-update-action {
+	min-height: 32px;
+	margin: 0;
+	padding: 6px 12px;
+	border: 1px solid var(--accent);
+	border-radius: 8px;
+	background: var(--accent);
+	color: var(--accent-ink);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.vieo-update-notice .vieo-update-action:active {
+	transform: translateY(1px);
+}
+
+.vieo-update-notice .vieo-update-not-now {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--muted);
+	cursor: pointer;
+}
+
+.vieo-update-notice .vieo-update-not-now:hover {
+	background: var(--bg-hover);
+	color: var(--text);
+}
+
+.vieo-update-notice .vieo-update-not-now:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+.vieo-update-notice .vieo-update-not-now svg {
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+@media (pointer: coarse) {
+	.vieo-update-notice .vieo-update-action {
+		min-height: 40px;
+	}
+
+	.vieo-update-notice .vieo-update-not-now {
+		width: 32px;
+		height: 32px;
+	}
+}
+
+@media (max-width: 700px) {
+	.vieo-update-notice {
+		left: 8px;
+		right: 8px;
+		max-width: none;
+	}
+}

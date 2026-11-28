@@ -6,6 +6,9 @@ date: 2026-11-21
 
 # Components are Solid 2.0, written on solid-primitives and floating-ui
 
+Amended by [`@vieo-io/ui` is a framework-free core with Solid and React bindings](2026-11-28-ui-is-a-core-with-solid-and-react-bindings.md):
+React apps use the package's React bindings where one exists.
+
 ## Context
 
 Callum, 2026-11-21: "I'd also want to begin the design system with Solid 2.0". He chose that the component library is

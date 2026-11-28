@@ -1,8 +1,15 @@
 # @vieo-io/ui
 
-Vieo's components in Solid 2.0: `Button`, `Icon`, `Dialog`, `Popover`, `Tooltip`, `Menu`, `Tabs`, `Listbox`, and
-`CommandPalette`. They're styled by `@vieo-io/tokens`, so they follow whichever design, palette, and theme the root
-element carries.
+Vieo's shared UI: behaviour with no framework, the Solid components, React bindings, and one stylesheet for all of
+them. Everything is styled by `@vieo-io/tokens`, so it follows whichever design, palette, and theme the root element
+carries.
+
+| Entry                                | Holds                                                                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `@vieo-io/ui` or `@vieo-io/ui/solid` | The Solid components: `Button`, `Icon`, `Dialog`, `Popover`, `Tooltip`, `Menu`, `Tabs`, `Listbox`, `CommandPalette`, and the rest |
+| `@vieo-io/ui/react`                  | `SettingsSearch` and its row hook, and the update card                                                                            |
+| `@vieo-io/ui/core`                   | What the bindings share: settings search and its ranking, revealing a setting, the update flow, and `aria`                        |
+| `@vieo-io/ui/styles.css`             | Every style, for either binding                                                                                                   |
 
 ```css
 @import "@vieo-io/tokens/tokens.css";
@@ -10,6 +17,10 @@ element carries.
 @import "@vieo-io/tokens/palettes.css";
 @import "@vieo-io/ui/styles.css";
 ```
+
+`solid-js`, `@solidjs/web`, and `react` are optional peers. Install the ones your binding needs.
+
+## Solid
 
 ```tsx
 import { Button, Menu } from '@vieo-io/ui'
@@ -21,9 +32,58 @@ import { Button, Menu } from '@vieo-io/ui'
 />
 ```
 
-The package ships JSX source under the `solid` export condition, which the app compiles with its own settings.
-`@solidjs/vite-plugin` adds that condition. `solid-js` and `@solidjs/web` 2.0.3 or later are peer dependencies.
+The Solid entry ships JSX source under the `solid` export condition, which the app compiles with its own settings.
+`@solidjs/vite-plugin` adds that condition, and `solid-js` and `@solidjs/web` must be 2.0.3 or later.
 
 Components that open something take a `trigger` render function and hand it the props to spread on the trigger
 element: its ref, ARIA state, and handlers. `Dialog` is controlled by `open` and `onOpenChange` instead, so any
 button can open it.
+
+## Settings search
+
+An app lists its settings once, as `SettingItem`s: each row's `id`, `title`, and section, with an optional `hint`,
+extra search `terms`, and `secondary` for a section's own entry, which sorts after single settings.
+
+```tsx
+import { SettingsSearch, SettingTargetProvider, useSettingTarget } from '@vieo-io/ui/react'
+
+// In the settings sidebar. onOpen navigates with the app's own router, carrying item.id.
+<SettingsSearch items={SETTING_ITEMS} onOpen={openSetting}>
+	<SectionLinks />
+</SettingsSearch>
+
+// Around the open section, with the id the router carried.
+<SettingTargetProvider target={target} onReached={clearTarget}>
+	<Section />
+</SettingTargetProvider>
+
+// On each row.
+<div className='setting' {...useSettingTarget('text-size')}>…</div>
+```
+
+While the box holds text, the results replace its children. Up and Down move through them, Enter or a click opens
+one, Escape clears the box, and `/` focuses it from anywhere but a text field. Once the target row mounts, it opens
+any closed `<details>` around it, centres, takes focus, and pulses twice, or shows its focus ring under reduced motion.
+`searchSettings` in `/core` ranks the same list for a command palette.
+
+## The update card
+
+The card Vieo's apps show when something newer is ready, and the flow behind it. One press of **Refresh to update**
+updates the server, follows the update, and reloads once into the new build.
+
+```tsx
+import { UpdateNotice, useStaleBuild, useUpdateStatus } from '@vieo-io/ui/react'
+
+const stale = useStaleBuild(build)
+const [status, readAgain] = useUpdateStatus(source, build.checkEvent)
+return <UpdateNotice source={source} status={status} readAgain={readAgain} build={build} stale={stale} app={app} />
+```
+
+- `build` is a `BuildWatch`: the key of the build the page loaded, how to read the key the server serves now, and the
+  event that asks for a check. Keep it stable across renders.
+- `source` is the app's `UpdateSource` over its own update endpoint, or null for a viewer who may only refresh.
+- `app` gives the What's new link, the storage key for Not now, and optionally a confirm for when the status has
+  blockers, a step to run after an update, and the reload.
+- `first` and `last` add the app's own offers ahead of the server's update and after the refresh.
+
+The card's distance from the top comes from `--vieo-update-notice-top`, so each app puts it under its own bar.

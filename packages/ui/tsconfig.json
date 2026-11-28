@@ -9,5 +9,6 @@
 		"types": ["vitest/globals"],
 		"noEmit": true
 	},
-	"include": ["src", "test", "vitest.config.ts"]
+	"include": ["src", "test", "vitest.config.ts"],
+	"exclude": ["src/react", "test/react"]
 }

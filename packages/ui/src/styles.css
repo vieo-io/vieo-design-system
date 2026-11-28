@@ -10,6 +10,7 @@
 @import "./object-card.css";
 @import "./palette.css";
 @import "./popover.css";
+@import "./search.css";
 @import "./setting.css";
 @import "./shell.css";
 @import "./small.css";
@@ -18,3 +19,4 @@
 @import "./toolbar.css";
 @import "./tooltip.css";
 @import "./tree.css";
+@import "./update.css";

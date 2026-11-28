@@ -1,7 +1,7 @@
 {
 	"name": "@vieo-io/ui",
 	"version": "0.2.0",
-	"description": "Vieo's components in Solid 2.0, styled by @vieo-io/tokens",
+	"description": "Vieo's components: a framework-free core with Solid and React bindings, styled by @vieo-io/tokens",
 	"license": "MPL-2.0",
 	"type": "module",
 	"repository": {
@@ -18,20 +18,44 @@
 	],
 	"exports": {
 		".": {
-			"types": "./dist/index.d.ts",
-			"solid": "./dist/index.js"
+			"types": "./dist/solid/index.d.ts",
+			"solid": "./dist/solid/index.js"
+		},
+		"./solid": {
+			"types": "./dist/solid/index.d.ts",
+			"solid": "./dist/solid/index.js"
+		},
+		"./core": {
+			"types": "./dist/core/index.d.ts",
+			"default": "./dist/core/index.js"
+		},
+		"./react": {
+			"types": "./dist/react/index.d.ts",
+			"default": "./dist/react/index.js"
 		},
 		"./styles.css": "./dist/styles.css"
 	},
 	"scripts": {
-		"build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/*.css dist/",
-		"test": "vitest run && tsc --noEmit -p .",
+		"build": "rm -rf dist && tsc -p tsconfig.build.json && tsc -p tsconfig.react.build.json && cp src/*.css dist/",
+		"test": "vitest run && tsc --noEmit -p . && tsc --noEmit -p tsconfig.react.json",
 		"prepublishOnly": "pnpm build"
 	},
 	"peerDependencies": {
 		"@solidjs/web": "^2.0.3",
-		"@vieo-io/tokens": "^0.2.0",
+		"@vieo-io/tokens": ">=0.2.0 <0.4.0",
+		"react": "^18.3 || ^19",
 		"solid-js": "^2.0.3"
+	},
+	"peerDependenciesMeta": {
+		"@solidjs/web": {
+			"optional": true
+		},
+		"react": {
+			"optional": true
+		},
+		"solid-js": {
+			"optional": true
+		}
 	},
 	"dependencies": {
 		"@floating-ui/dom": "1.8.0",
@@ -44,8 +68,15 @@
 		"@solidjs/testing-library": "1.0.0-rc.2",
 		"@solidjs/vite-plugin": "3.0.1",
 		"@solidjs/web": "2.0.3",
+		"@testing-library/dom": "10.4.2",
+		"@testing-library/react": "16.3.3",
+		"@types/react": "19.3.0",
+		"@types/react-dom": "19.3.0",
 		"@vieo-io/tokens": "workspace:*",
+		"@vitejs/plugin-react": "6.1.2",
 		"jsdom": "31.0.1",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
 		"solid-js": "2.0.3",
 		"vite": "8.3.8",
 		"vitest": "5.1.1"

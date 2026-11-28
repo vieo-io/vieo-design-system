@@ -29,5 +29,15 @@
 		"rules": {
 			"preset": "recommended"
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["packages/ui/src/solid/**", "packages/ui/test/solid/**"],
+			"linter": {
+				"domains": {
+					"react": "none"
+				}
+			}
+		}
+	]
 }
