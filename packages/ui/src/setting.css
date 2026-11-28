@@ -41,21 +41,28 @@
 	flex: auto;
 }
 
-/* A row a settings search opened: a ring that pulses twice, in place of the focus ring while it runs. */
+/* A row a settings search opened: a ring that pulses twice, clear of the row's text, in place of the focus ring. */
 .vds-setting-pulse {
-	outline: none;
+	border-radius: var(--radius-sm);
+	outline: 2px solid transparent;
+	outline-offset: 4px;
 	animation: vds-setting-pulse 650ms ease-in-out 2;
 }
 
 @keyframes vds-setting-pulse {
 	50% {
-		box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+		outline-color: color-mix(in srgb, var(--accent) 70%, transparent);
 	}
+}
+
+/* The row keeps the focus once its pulse ends, so the keyboard carries on from it. */
+[id^="setting-"][tabindex="-1"]:focus:not(.vds-setting-pulse) {
+	outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.vds-setting-pulse {
 		animation: none;
-		box-shadow: var(--focus-ring);
+		outline-color: var(--accent);
 	}
 }
