@@ -126,8 +126,8 @@ export function SettingTargetProvider({
 }
 
 /**
- * The props a setting's row spreads to be found by a search: its anchor, and a ref that reveals the row once it
- * mounts while it is the target.
+ * The props a setting's row spreads to be found by a search: its anchor, and a ref that reveals the row while it is
+ * mounted and the target.
  */
 export function useSettingTarget(id: string) {
 	const { target, onReached } = useContext(SettingTargetContext)

@@ -157,7 +157,7 @@ export function grouped(commands: Command[]): Group[] {
 	return [...groups.values()]
 }
 
-/** The commands whose label or keywords contain every word of the query, ignoring case. */
+/** The commands whose label or keywords contain every word of the query, ignoring case and accents. */
 export function matching(commands: Command[], query: string): Command[] {
 	return commands.filter((command) =>
 		matchWords(query, [command.label, ...(command.keywords ?? [])]),

@@ -41,7 +41,7 @@
 	flex: auto;
 }
 
-/* A row a settings search opened: a ring that pulses twice, clear of the row's text, in place of the focus ring. */
+/* A row a settings search opened. The pulse stands in for the focus ring. */
 .vds-setting-pulse {
 	border-radius: var(--radius-sm);
 	outline: 2px solid transparent;
@@ -55,7 +55,7 @@
 	}
 }
 
-/* The row keeps the focus once its pulse ends, so the keyboard carries on from it. */
+/* A revealed row keeps the focus after its pulse, without the browser's focus ring. */
 [id^="setting-"][tabindex="-1"]:focus:not(.vds-setting-pulse) {
 	outline: none;
 }

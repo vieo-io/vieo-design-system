@@ -17,6 +17,7 @@ export type SettingItem<Section extends string = string, Id extends string = str
 /**
  * The items every word of `query` appears in, best first: a title that is the query, then one starting with it, then
  * one containing it, then one holding every word, then the rest. Secondary items go last, and ties keep list order.
+ * An empty query finds nothing.
  */
 export function searchSettings<Item extends SettingItem>(
 	items: readonly Item[],

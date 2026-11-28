@@ -45,7 +45,7 @@ afterEach(() => {
 	vi.useRealTimers()
 })
 
-it('opens closed details above the row, centres it smoothly, focuses it, and pulses it', () => {
+it('opens closed details around the row, centres it smoothly, focuses it, and pulses it', () => {
 	const { details, element, scrolls } = row()
 	revealSetting(element, { reducedMotion: false })
 	expect(details.open).toBe(true)
@@ -132,8 +132,8 @@ it('keeps centring the row until the second is up', () => {
 	expect(scrolls).toHaveLength(2)
 })
 
-it.each([['pointerdown'], ['touchmove'], ['wheel']])(
-	'stops centring the row once the person scrolls, by %s',
+it.each([['keydown'], ['pointerdown'], ['touchmove'], ['wheel']])(
+	'stops centring the row once the person takes over, by %s',
 	(type) => {
 		const { element, scrolls } = row()
 		revealSetting(element, { reducedMotion: false })
