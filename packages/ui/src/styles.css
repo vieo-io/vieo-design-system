@@ -1,4 +1,4 @@
-/* Every component's styles. Load after @vieo-io/tokens' three files. */
+/* Every component's styles. Load after tokens.css, designs.css, and palettes.css. */
 @import "./app-switcher.css";
 @import "./breadcrumbs.css";
 @import "./button.css";

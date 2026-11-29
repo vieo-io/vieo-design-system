@@ -6,6 +6,9 @@ date: 2026-11-21
 
 # The repository and its packages are public
 
+Amended by [The tokens and the fonts ship in `@vieo-io/ui`](2026-11-29-tokens-and-fonts-ship-in-ui.md): `@vieo-io/ui` is
+the one published package.
+
 ## Context
 
 vieo-core's [A repository per app](https://github.com/vieo-io/vieo-core/blob/main/docs/adrs/2026-11-16-a-repository-per-app.md)

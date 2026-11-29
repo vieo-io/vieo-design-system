@@ -1,58 +1,56 @@
 name: Publish
 
-# Publishes a package to npm when its release tag is pushed, through npm trusted publishing.
-# Each package names this repository and this file as its trusted publisher on npmjs.com.
+# Publishes @vieo-io/ui to npm when its release tag is pushed, through npm trusted publishing.
+# The package names this repository and this file as its trusted publisher on npmjs.com.
 on:
-  push:
-    tags: ['ui-v*', 'tokens-v*', 'fonts-v*']
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Release tag to publish, such as ui-v0.5.0
-        required: true
+    push:
+        tags: ["ui-v*"]
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: Release tag to publish, such as ui-v0.6.0
+                required: true
 
 permissions:
-  contents: read
-  id-token: write
+    contents: read
+    id-token: write
 
 jobs:
-  publish:
-    runs-on: ubuntu-latest
-    env:
-      TAG: ${{ inputs.tag || github.ref_name }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: refs/tags/${{ env.TAG }}
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-          cache: pnpm
-      # Trusted publishing needs npm 11.5.1 or later.
-      - run: npm install -g npm@latest
-      - run: pnpm install --frozen-lockfile
-      - name: Publish
-        run: |
-          short=${TAG%%-v*}
-          version=${TAG#"$short-v"}
-          name=$(node -p "require('./packages/$short/package.json').name")
-          declared=$(node -p "require('./packages/$short/package.json').version")
-          if [ "$declared" != "$version" ]; then
-            echo "::error::$TAG names $version, but packages/$short/package.json is $declared"
-            exit 1
-          fi
-          if npm view "$name@$version" version >/dev/null 2>&1; then
-            echo "$name $version is already on npm"
-            exit 0
-          fi
-          # A release older than latest, from a branch such as tokens-0.1, keeps latest on the newest.
-          latest=$(npm view "$name" version 2>/dev/null || echo 0.0.0)
-          dist_tag=latest
-          if [ "$(printf '%s\n%s\n' "$latest" "$version" | sort -V | tail -1)" != "$version" ]; then
-            dist_tag="$short-${version%.*}"
-          fi
-          pnpm --filter "$name" run --if-present build
-          pnpm --filter "$name" pack --pack-destination "$RUNNER_TEMP/pack"
-          npm publish "$RUNNER_TEMP"/pack/*.tgz --access public --tag "$dist_tag"
+    publish:
+        runs-on: ubuntu-latest
+        env:
+            TAG: ${{ inputs.tag || github.ref_name }}
+        steps:
+            - uses: actions/checkout@v5
+              with:
+                  ref: refs/tags/${{ env.TAG }}
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 24
+                  registry-url: https://registry.npmjs.org
+                  cache: pnpm
+            # Trusted publishing needs npm 11.5.1 or later.
+            - run: npm install -g npm@latest
+            - run: pnpm install --frozen-lockfile
+            - name: Publish
+              run: |
+                  version=${TAG#ui-v}
+                  declared=$(node -p "require('./packages/ui/package.json').version")
+                  if [ "$declared" != "$version" ]; then
+                    echo "::error::$TAG names $version, but packages/ui/package.json is $declared"
+                    exit 1
+                  fi
+                  if npm view "@vieo-io/ui@$version" version >/dev/null 2>&1; then
+                    echo "@vieo-io/ui $version is already on npm"
+                    exit 0
+                  fi
+                  # A release older than latest, from a branch such as ui-0.5, keeps latest on the newest.
+                  latest=$(npm view @vieo-io/ui version 2>/dev/null || echo 0.0.0)
+                  dist_tag=latest
+                  if [ "$(printf '%s\n%s\n' "$latest" "$version" | sort -V | tail -1)" != "$version" ]; then
+                    dist_tag="ui-${version%.*}"
+                  fi
+                  pnpm --filter @vieo-io/ui run build
+                  pnpm --filter @vieo-io/ui pack --pack-destination "$RUNNER_TEMP/pack"
+                  npm publish "$RUNNER_TEMP"/pack/*.tgz --access public --tag "$dist_tag"

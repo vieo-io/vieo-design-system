@@ -1,15 +1,15 @@
 # vieo-design-system
 
-A pnpm workspace. `packages/tokens` is `@vieo-io/tokens`, `packages/ui` is `@vieo-io/ui`, `packages/fonts` is
-`@vieo-io/fonts`, and `apps/gallery` shows the components.
+A pnpm workspace. `packages/ui` is `@vieo-io/ui`, the one published package: the components in `src/`, the token
+source and its generator in `tokens/`, and the fonts in `fonts/`. `apps/gallery` shows the components.
 
 ## Commands
 
 | What                          | Command                                                                                                           |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Everything, before a hand-off | `pnpm check`: Biome, every build, every test                                                                      |
-| One package's tests           | `pnpm --filter @vieo-io/tokens test`, which is Vitest and then `tsc --noEmit`                                     |
-| Build the token CSS           | `pnpm --filter @vieo-io/tokens build`, into `packages/tokens/dist/`                                               |
+| The package's tests           | `pnpm --filter @vieo-io/ui test`: Vitest, `tsc --noEmit` over each part, and the fonts check                      |
+| Build the token CSS           | `node packages/ui/tokens/generator/build.ts`, into `packages/ui/tokens/dist/`. `pnpm build` runs it too           |
 | Format                        | `pnpm format`                                                                                                     |
 | The gallery, by hand          | `pnpm --filter @vieo-io/ui build`, then `pnpm --filter @vieo-io/gallery dev`, on port 4400                        |
 | The gallery run               | `cd apps/gallery && farm run --cores 4 --mem-gb 8 -- npx playwright test`, screenshots into `apps/gallery/shots/` |
@@ -18,39 +18,36 @@ There's no end-to-end suite yet, so the smoke pack is `pnpm check`.
 
 ## Which tests cover what
 
-| Area                                                  | Files                                                                                       |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| The source: schema, references, order                 | `packages/tokens/test/source.test.ts`                                                       |
-| The CSS reproduces RLN's and Catch's tokens           | `packages/tokens/test/golden.test.ts`, against `test/fixtures/`                             |
-| Block shapes, Classic and Paper, the touch floor      | `packages/tokens/test/output.test.ts`                                                       |
-| Contrast in every palette and theme                   | `packages/tokens/test/palettes.test.ts`                                                     |
-| List keys, typeahead, and `aria()`                    | `packages/ui/test/core/aria.test.ts`                                                        |
-| Each component's keyboard and focus behaviour         | `packages/ui/test/solid/<Component>.test.tsx`                                               |
-| Settings search, revealing a row, and the update flow | `packages/ui/test/core/`, and `test/react/` for the React bindings                          |
-| Which framework each entry reaches                    | `packages/ui/test/core/entries.test.ts`                                                     |
-| Every component in every design and theme, with axe   | `apps/gallery/e2e/gallery.spec.ts`. The smoke pack is `pnpm check`; this is the whole suite |
+| Area                                                           | Files                                                                                       |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| The source: schema, references, order                          | `packages/ui/tokens/test/source.test.ts`                                                    |
+| The CSS reproduces RLN's and Catch's tokens                    | `packages/ui/tokens/test/golden.test.ts`, against `tokens/test/fixtures/`                   |
+| Block shapes, Classic and Paper, the touch floor               | `packages/ui/tokens/test/output.test.ts`                                                    |
+| Contrast in every palette and theme                            | `packages/ui/tokens/test/palettes.test.ts`                                                  |
+| List keys, typeahead, and `aria()`                             | `packages/ui/test/core/aria.test.ts`                                                        |
+| Each component's keyboard and focus behaviour                  | `packages/ui/test/solid/<Component>.test.tsx`                                               |
+| Settings search, revealing a row, and the update flow          | `packages/ui/test/core/`, and `test/react/` for the React bindings                          |
+| Which framework each entry reaches                             | `packages/ui/test/core/entries.test.ts`                                                     |
+| Each export names a file the package ships, the fonts included | `packages/ui/test/package.test.ts`, after `pnpm build`                                      |
+| Every component in every design and theme, with axe            | `apps/gallery/e2e/gallery.spec.ts`. The smoke pack is `pnpm check`; this is the whole suite |
 
 ## Changing a token
 
-Edit the JSON in `packages/tokens/src/`, never `dist/`. A design or palette file sets base tokens without a `$type`. A
-token it defines for itself, such as Aurora's `shadow-tint`, has one. A golden test that fails after a change means RLN
+Edit the JSON in `packages/ui/tokens/src/`, never `dist/`. A design or palette file sets base tokens without a `$type`.
+A token it defines for itself, such as Aurora's `shadow-tint`, has one. A golden test that fails after a change means RLN
 or Catch would look different. When the change is meant, add the app's value and the new one to `CHANGED` in
-`packages/tokens/test/golden.test.ts`, and leave the fixtures as copies of the apps.
+`packages/ui/tokens/test/golden.test.ts`, and leave the fixtures as copies of the apps.
 
 ## Releasing
 
-Each package has its own version. For each one being released, `<name>` being `tokens`, `ui`, or `fonts`:
-
-1. Move `CHANGELOG.md`'s Unreleased entries under a heading naming each package and version, then the date, such as
-   `## @vieo-io/tokens 0.2.0 (<date>)`, and set each package's `version` to match.
-2. Commit it as "Release @vieo-io/<name> <version>", and tag it `<name>-v<version>`.
+1. Move `CHANGELOG.md`'s Unreleased entries under `## @vieo-io/ui <version> (<date>)`, and set
+   `packages/ui/package.json`'s `version` to match.
+2. Commit it as "Release @vieo-io/ui <version>", and tag it `ui-v<version>`.
 3. Push `main` and the tag. The Publish workflow builds the package and publishes it to npm through trusted publishing.
-   A tag older than the package's latest release, such as tokens 0.1.1 from the `tokens-0.1` branch, goes out under
-   the dist-tag `tokens-0.1`, so `latest` stays on the newest. A ui release that needs newer tokens releases tokens
-   first.
+   A tag older than the latest release, such as 0.5.1 from a `ui-0.5` branch, goes out under the dist-tag `ui-0.5`, so
+   `latest` stays on the newest.
 
-To publish a tag again, run `gh workflow run publish.yml -R vieo-io/vieo-design-system -f tag=<tag>`. `vieo-publish
-<name>` publishes the newest tag from this machine instead, which needs an npm login and a browser approval.
+To publish a tag again, run `gh workflow run publish.yml -R vieo-io/vieo-design-system -f tag=<tag>`.
 
 ## Where shared UI goes
 

@@ -1,5 +1,5 @@
 /*
- * The update card, drawn from @vieo-io/tokens. An app puts it under its own bar with --vieo-update-notice-top.
+ * The update card, drawn from the tokens. An app puts it under its own bar with --vieo-update-notice-top.
  * Each rule names the card, so an app's own button and link styles do not change it.
  */
 .vieo-update-notice {

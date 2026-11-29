@@ -1,8 +1,18 @@
 # Changelog
 
-What changed in Vieo's shared design packages. Each package has its own version, named in each release heading.
+What changed in Vieo's shared design packages. Since `@vieo-io/ui` 0.6.0 there is one package, `@vieo-io/ui`; before
+that each package had its own version, named in each release heading.
 
 ## Unreleased
+
+### Changed
+
+- `@vieo-io/ui`: the tokens and the fonts are in `@vieo-io/ui`, at `@vieo-io/ui/tokens.css`, `designs.css`, `palettes.css`, and `fonts.css`, and `DESIGNS`, `PALETTES`, and `PALETTE_COLOURS` at `@vieo-io/ui/tokens`. The files are those of `@vieo-io/tokens` 0.3.0 and `@vieo-io/fonts` 0.2.0, apart from the first comment line of each generated file. Those two packages take no more releases.
+
+### Removed
+
+- `@vieo-io/ui`: the `@vieo-io/tokens` peer dependency.
+- The token source JSON and `@vieo-io/tokens/schema.json` no longer ship. They stay in the repository under `packages/ui/tokens/`.
 
 ## @vieo-io/ui 0.5.0 (2026-11-29)
 

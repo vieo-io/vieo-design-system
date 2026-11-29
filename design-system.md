@@ -1,20 +1,22 @@
 # The Vieo design system
 
 What a Vieo app looks like, as tokens. `design-review` reads this file when it fixes a page, so each section says what a
-token is for and when to reach for it. The values themselves are in `packages/tokens/src/`, and the CSS an app loads is
-generated from them.
+token is for and when to reach for it. The values themselves are in `packages/ui/tokens/src/`, and the CSS an app loads
+is generated from them.
 
 ## How an app uses it
 
 ```css
-@import "@vieo-io/tokens/tokens.css";
-@import "@vieo-io/tokens/designs.css";
-@import "@vieo-io/tokens/palettes.css";
+@import "@vieo-io/ui/fonts.css";
+@import "@vieo-io/ui/tokens.css";
+@import "@vieo-io/ui/designs.css";
+@import "@vieo-io/ui/palettes.css";
 /* the app's own CSS after these */
 ```
 
-Load the three files in that order, before any component CSS. The palettes override the base colours at equal
-specificity, so they must come after `tokens.css`, and a component rule that reads a token must come after all three.
+Load the fonts, then the three token files in that order, before any component CSS. The palettes override the base
+colours at equal specificity, so they must come after `tokens.css`, and a component rule that reads a token must come
+after all three.
 
 The root element carries three attributes, and each one's absence is a choice in its own right:
 
@@ -24,7 +26,7 @@ The root element carries three attributes, and each one's absence is a choice in
 | `data-palette` | `ember`, `clay`, `tangerine`, `marigold`, `fern`, `lagoon`, `zinc`, `ink`, `lavender`, `violet`, `orchid`, `rose` | Paper, the base colours         |
 | `data-theme`   | `light`, `dark`                                                                                                   | Follow the machine's preference |
 
-`import { DESIGNS, PALETTES, PALETTE_COLOURS } from '@vieo-io/tokens'` gives the same lists in order, with Classic and
+`import { DESIGNS, PALETTES, PALETTE_COLOURS } from '@vieo-io/ui/tokens'` gives the same lists in order, with Classic and
 Paper in their places, and each palette's colours in each theme for drawing a swatch. An app's picker reads these
 rather than keeping its own list. Labels and descriptions are the app's own.
 

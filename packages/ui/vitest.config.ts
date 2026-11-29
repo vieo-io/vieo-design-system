@@ -12,8 +12,16 @@ export default defineConfig({
 					environment: 'jsdom',
 					globals: true,
 					include: ['test/**/*.test.{ts,tsx}'],
-					exclude: ['test/react/**'],
+					exclude: ['test/react/**', 'test/package.test.ts'],
 					setupFiles: ['test/setup.ts'],
+				},
+			},
+			{
+				test: {
+					name: 'node',
+					environment: 'node',
+					globals: true,
+					include: ['tokens/test/**/*.test.ts', 'test/package.test.ts'],
 				},
 			},
 			{

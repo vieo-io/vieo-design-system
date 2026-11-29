@@ -6,6 +6,9 @@ date: 2026-11-28
 
 # `@vieo-io/ui` is a framework-free core with Solid and React bindings
 
+Amended by [The tokens and the fonts ship in `@vieo-io/ui`](2026-11-29-tokens-and-fonts-ship-in-ui.md): the tokens the
+stylesheet reads are in this package.
+
 Amends [Components are Solid 2.0](2026-11-21-components-are-solid-2-on-primitives.md), which said "React apps keep
 their own components until each one moves to Solid". Supersedes vieo-core's
 `docs/adrs/2026-11-27-the-update-flow-is-a-shared-package.md`.
