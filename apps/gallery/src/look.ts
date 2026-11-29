@@ -1,4 +1,4 @@
-import { DESIGNS, PALETTES } from '@vieo-io/tokens'
+import { DESIGNS, PALETTES } from '@vieo-io/ui/tokens'
 
 export type Look = { design: string; palette: string; theme: string }
 

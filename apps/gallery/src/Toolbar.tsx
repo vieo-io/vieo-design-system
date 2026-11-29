@@ -1,5 +1,5 @@
 import { For } from '@solidjs/web'
-import { DESIGNS, PALETTES } from '@vieo-io/tokens'
+import { DESIGNS, PALETTES } from '@vieo-io/ui/tokens'
 import { type Look, label } from './look'
 
 type Props = { look: Look; onChange: (look: Look) => void }

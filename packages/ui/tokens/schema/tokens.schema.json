@@ -2,7 +2,7 @@
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://vieo.io/schema/tokens.schema.json",
 	"title": "Vieo token source",
-	"description": "The files under @vieo-io/tokens' src/. Tokens follow the W3C Design Tokens format, with each $value written as the CSS it becomes and {group.token} for a reference.",
+	"description": "The files under @vieo-io/ui's tokens/src/. Tokens follow the W3C Design Tokens format, with each $value written as the CSS it becomes and {group.token} for a reference.",
 	"$defs": {
 		"type": {
 			"type": "string",

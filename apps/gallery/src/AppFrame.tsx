@@ -1,5 +1,4 @@
 import { Switch as Choose, For, Match } from '@solidjs/web'
-import { DESIGNS, PALETTES } from '@vieo-io/tokens'
 import {
 	type App,
 	AppShell,
@@ -26,6 +25,7 @@ import {
 	type TreeNode,
 	toast,
 } from '@vieo-io/ui'
+import { DESIGNS, PALETTES } from '@vieo-io/ui/tokens'
 import { createSignal } from 'solid-js'
 import { ConnectForm } from './ConnectForm'
 import { applyLook, label, lookFromUrl } from './look'

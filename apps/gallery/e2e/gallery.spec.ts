@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
-import { DESIGNS } from '@vieo-io/tokens'
+import { DESIGNS } from '@vieo-io/ui/tokens'
 
 /** Where the screenshots go. Each run overwrites the last. */
 const SHOTS = process.env.GALLERY_SHOTS ?? join(import.meta.dirname, '..', 'shots')

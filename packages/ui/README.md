@@ -1,20 +1,24 @@
 # @vieo-io/ui
 
-Vieo's shared UI: behaviour with no framework, the Solid components, React bindings, and one stylesheet for all of
-them. Everything is styled by `@vieo-io/tokens`, so it follows whichever design, palette, and theme the root element
-carries.
+Vieo's design system: the design tokens, the fonts, behaviour with no framework, the Solid components, React bindings,
+and one stylesheet for all of them. Everything is styled by the tokens, so it follows whichever design, palette, and theme
+the root element carries.
 
-| Entry                                | Holds                                                                                                                             |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `@vieo-io/ui` or `@vieo-io/ui/solid` | The Solid components: `Button`, `Icon`, `Dialog`, `Popover`, `Tooltip`, `Menu`, `Tabs`, `Listbox`, `CommandPalette`, and the rest |
-| `@vieo-io/ui/react`                  | `SettingsSearch` and its row hook, and the update card                                                                            |
-| `@vieo-io/ui/core`                   | What the bindings share: settings search and its ranking, revealing a setting, the update flow, and `aria`                        |
-| `@vieo-io/ui/styles.css`             | Every style, for either binding                                                                                                   |
+| Entry                                                   | Holds                                                                                                                             |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `@vieo-io/ui` or `@vieo-io/ui/solid`                    | The Solid components: `Button`, `Icon`, `Dialog`, `Popover`, `Tooltip`, `Menu`, `Tabs`, `Listbox`, `CommandPalette`, and the rest |
+| `@vieo-io/ui/react`                                     | `SettingsSearch` and its row hook, and the update card                                                                            |
+| `@vieo-io/ui/core`                                      | What the bindings share: settings search and its ranking, revealing a setting, the update flow, and `aria`                        |
+| `@vieo-io/ui/styles.css`                                | Every style, for either binding                                                                                                   |
+| `@vieo-io/ui/tokens.css`, `designs.css`, `palettes.css` | The design tokens, with the designs and the palettes. [`tokens/`](tokens) says how they're made                                   |
+| `@vieo-io/ui/tokens`                                    | `DESIGNS`, `PALETTES`, and `PALETTE_COLOURS`, for an app's pickers                                                                |
+| `@vieo-io/ui/fonts.css`                                 | Geist and Geist Mono. [`fonts/`](fonts) says where they come from                                                                 |
 
 ```css
-@import "@vieo-io/tokens/tokens.css";
-@import "@vieo-io/tokens/designs.css";
-@import "@vieo-io/tokens/palettes.css";
+@import "@vieo-io/ui/fonts.css";
+@import "@vieo-io/ui/tokens.css";
+@import "@vieo-io/ui/designs.css";
+@import "@vieo-io/ui/palettes.css";
 @import "@vieo-io/ui/styles.css";
 ```
 

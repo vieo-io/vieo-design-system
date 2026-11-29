@@ -6,6 +6,9 @@ date: 2026-11-22
 
 # The fonts ship in their own package
 
+Where the fonts ship is superseded by [The tokens and the fonts ship in `@vieo-io/ui`](2026-11-29-tokens-and-fonts-ship-in-ui.md).
+Their build, checks, and licence stand.
+
 ## Context
 
 The faces changed to Geist and Geist Mono in [the Vieo design is set in Geist](2026-11-23-the-vieo-design-is-set-in-geist.md).
