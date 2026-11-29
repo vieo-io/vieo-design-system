@@ -44,11 +44,13 @@ Each package has its own version. For each one being released, `<name>` being `t
 1. Move `CHANGELOG.md`'s Unreleased entries under a heading naming each package and version, then the date, such as
    `## @vieo-io/tokens 0.2.0 (<date>)`, and set each package's `version` to match.
 2. Commit it as "Release @vieo-io/<name> <version>", and tag it `<name>-v<version>`.
-3. From `main`, `pnpm --filter @vieo-io/<name> publish --access public`. Tokens and ui build first through
-   `prepublishOnly`, and fonts ships its committed files. A ui release that needs newer tokens releases tokens first.
+3. Push `main` and the tag. The Publish workflow builds the package and publishes it to npm through trusted publishing.
+   A tag older than the package's latest release, such as tokens 0.1.1 from the `tokens-0.1` branch, goes out under
+   the dist-tag `tokens-0.1`, so `latest` stays on the newest. A ui release that needs newer tokens releases tokens
+   first.
 
-A release for an older line, such as tokens 0.1.1 from the `tokens-0.1` branch, publishes from that branch's worktree with
-`--tag <branch> --publish-branch <branch>`, so `latest` stays on the newest release.
+To publish a tag again, run `gh workflow run publish.yml -R vieo-io/vieo-design-system -f tag=<tag>`. `vieo-publish
+<name>` publishes the newest tag from this machine instead, which needs an npm login and a browser approval.
 
 ## Where shared UI goes
 
