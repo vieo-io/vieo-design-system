@@ -4,6 +4,8 @@ What changed in Vieo's shared design packages. Each package has its own version,
 
 ## Unreleased
 
+## @vieo-io/ui 0.4.0 (2026-11-29)
+
 ### Added
 
 - `@vieo-io/ui`: breadcrumbs, as a Solid component and a React binding drawing the same markup. The last crumb is the current page, and it is cut short before the crumbs above it.
