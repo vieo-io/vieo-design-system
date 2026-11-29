@@ -1,6 +1,6 @@
 {
 	"name": "@vieo-io/ui",
-	"version": "0.6.0",
+	"version": "0.7.0",
 	"description": "Vieo's design system: the design tokens, the fonts, and a framework-free core with Solid and React bindings",
 	"license": "MPL-2.0 AND OFL-1.1",
 	"type": "module",
@@ -54,11 +54,23 @@
 		"prepublishOnly": "pnpm build"
 	},
 	"peerDependencies": {
+		"@floating-ui/dom": "^1.8.0",
+		"@solid-primitives/focus": "^1.0.0",
+		"@solid-primitives/presence": "^1.0.0",
 		"@solidjs/web": "^2.0.3",
 		"react": "^18.3 || ^19",
 		"solid-js": "^2.0.3"
 	},
 	"peerDependenciesMeta": {
+		"@floating-ui/dom": {
+			"optional": true
+		},
+		"@solid-primitives/focus": {
+			"optional": true
+		},
+		"@solid-primitives/presence": {
+			"optional": true
+		},
 		"@solidjs/web": {
 			"optional": true
 		},
@@ -69,14 +81,10 @@
 			"optional": true
 		}
 	},
-	"dependencies": {
+	"devDependencies": {
 		"@floating-ui/dom": "1.8.0",
 		"@solid-primitives/focus": "1.0.0",
-		"@solid-primitives/media": "4.0.0",
 		"@solid-primitives/presence": "1.0.0",
-		"@solid-primitives/resize-observer": "4.0.0"
-	},
-	"devDependencies": {
 		"@solidjs/testing-library": "1.0.0-rc.2",
 		"@solidjs/vite-plugin": "3.0.1",
 		"@solidjs/web": "2.0.3",

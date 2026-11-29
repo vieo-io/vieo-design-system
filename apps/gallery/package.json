@@ -11,6 +11,9 @@
 		"test": "tsc --noEmit -p ."
 	},
 	"dependencies": {
+		"@floating-ui/dom": "1.8.0",
+		"@solid-primitives/focus": "1.0.0",
+		"@solid-primitives/presence": "1.0.0",
 		"@solidjs/web": "2.0.3",
 		"@vieo-io/ui": "workspace:*",
 		"solid-js": "2.0.3"
