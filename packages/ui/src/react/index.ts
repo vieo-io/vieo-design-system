@@ -1,3 +1,4 @@
+export { type BreadcrumbItem, Breadcrumbs, type BreadcrumbsProps } from './Breadcrumbs.js'
 export {
 	SettingsSearch,
 	type SettingsSearchProps,

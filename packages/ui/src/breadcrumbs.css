@@ -1,0 +1,104 @@
+.vds-breadcrumbs {
+	min-width: 0;
+	color: var(--muted);
+	font-size: var(--font-ui);
+}
+
+.vds-breadcrumbs__list {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	overflow-x: clip;
+}
+
+.vds-breadcrumbs__item {
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	min-width: 0;
+}
+
+/* Shrinking is weighted by width, so a long current crumb would take a sliver from each crumb above it and set off
+   their ellipses. A ratio this large makes that sliver round to nothing. */
+.vds-breadcrumbs__item--current {
+	flex-shrink: 1000000;
+}
+
+.vds-breadcrumbs__separator {
+	flex: none;
+	margin: 0 var(--space-1);
+	color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+.vds-breadcrumbs__crumb {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-width: 0;
+	max-width: 220px;
+	height: var(--control-height-sm);
+	padding: 0 var(--space-2);
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.vds-breadcrumbs__item--current > .vds-breadcrumbs__crumb {
+	max-width: none;
+	color: var(--text);
+	font-weight: var(--weight-strong);
+}
+
+:is(a, button).vds-breadcrumbs__crumb {
+	cursor: pointer;
+}
+
+:is(a, button).vds-breadcrumbs__crumb:hover {
+	background: var(--bg-hover);
+	color: var(--text);
+}
+
+.vds-breadcrumbs__crumb:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-ring);
+}
+
+.vds-breadcrumbs__label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vds-breadcrumbs__leading,
+.vds-breadcrumbs__trailing {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+}
+
+/* What a finger can hit. The list clips sideways, so a crumb is drawn as wide as a touch and its area reaches only
+   above and below it. */
+@media (pointer: coarse) {
+	:is(a, button).vds-breadcrumbs__crumb {
+		justify-content: center;
+		min-width: var(--hit-min);
+	}
+
+	:is(a, button).vds-breadcrumbs__crumb::before {
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: 100%;
+		height: max(100%, var(--hit-min));
+		content: "";
+		transform: translateY(-50%);
+	}
+}

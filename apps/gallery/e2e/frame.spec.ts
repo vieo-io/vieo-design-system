@@ -29,9 +29,7 @@ for (const [width, device] of [
 					// The toast comes from choosing System, which keeps the theme the journey is shot in.
 					await page.emulateMedia({ colorScheme: theme as 'light' | 'dark' })
 					await page.goto(`/?page=frame&design=${design}&theme=${theme}`)
-					await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-						'Design direction',
-					)
+					await expect(currentPage(page)).toHaveText('Design direction')
 					await audit(page, 'note')
 					await shoot(page, join(dir, 'note.png'))
 
@@ -42,7 +40,7 @@ for (const [width, device] of [
 						await shoot(page, join(dir, 'drawer.png'))
 					}
 					await page.getByRole('treeitem', { name: 'Settings' }).click()
-					await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings')
+					await expect(currentPage(page)).toHaveText('Settings')
 					await expect(page.getByRole('dialog', { name: 'Pages' })).toHaveCount(0)
 					await audit(page, 'settings')
 					await shoot(page, join(dir, 'settings.png'))
@@ -304,7 +302,7 @@ test.describe('on a phone', () => {
 		const drawer = page.getByRole('dialog', { name: 'Pages' })
 		await drawer.getByRole('treeitem', { name: 'Plans' }).click()
 		await expect(drawer).toHaveCount(0)
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plans')
+		await expect(currentPage(page)).toHaveText('Plans')
 		await expect(page.getByRole('main'), 'navigating moves focus to the page').toBeFocused()
 	})
 
@@ -345,7 +343,80 @@ test.describe('on a phone', () => {
 		await share.focus()
 		await expect(page.getByRole('tooltip')).toHaveText('Share')
 	})
+
+	test('a touch 21px from the centre of a crumb, even the icon-only Home, still reaches it', async ({
+		page,
+	}) => {
+		await page.goto('/?page=frame&design=vieo&theme=light&open=standup')
+		await expect(currentPage(page)).toHaveText('Standup')
+		expect(await misses(page, '.vds-breadcrumbs :is(a, button)')).toEqual([])
+	})
+
+	test('the Vieo toolbar is 53px tall: a 36px control, 8px above and below it, and its rule', async ({
+		page,
+	}) => {
+		await page.goto('/?page=frame&design=vieo&theme=light')
+		expect((await page.locator('.vds-toolbar').boundingBox())?.height).toBe(53)
+	})
+
+	for (const design of DESIGNS)
+		test(`the toolbar is as tall as --vds-toolbar-height in ${design}`, async ({ page }) => {
+			await page.goto(`/?page=frame&design=${design}&theme=light`)
+			expect((await page.locator('.vds-toolbar').boundingBox())?.height).toBe(
+				await toolbarHeight(page),
+			)
+		})
 })
+
+test('the Vieo toolbar is 49px tall: a 32px control, 8px above and below it, and its rule', async ({
+	page,
+}) => {
+	await page.goto('/?page=frame&design=vieo&theme=light')
+	expect((await page.locator('.vds-toolbar').boundingBox())?.height).toBe(49)
+})
+
+for (const design of DESIGNS)
+	test(`on a desktop the toolbar is as tall as --vds-toolbar-height in ${design}`, async ({
+		page,
+	}) => {
+		await page.goto(`/?page=frame&design=${design}&theme=light`)
+		expect((await page.locator('.vds-toolbar').boundingBox())?.height).toBe(
+			await toolbarHeight(page),
+		)
+	})
+
+test('the Home crumb, pressed from the keyboard, opens its page and moves focus to it', async ({
+	page,
+}) => {
+	await page.goto('/?page=frame&design=vieo&theme=light&open=standup')
+	await page.getByRole('button', { name: 'Home', exact: true }).focus()
+	await page.keyboard.press('Enter')
+	await expect(currentPage(page)).toHaveText('Design direction')
+	await expect(page.locator('main')).toBeFocused()
+})
+
+for (const width of [900, 390])
+	test(`at ${width}px a long trail keeps one row and cuts the current crumb short before the ones above it`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 700 })
+		await page.goto('/?page=frame&design=vieo&theme=light&open=standup')
+		await currentPage(page)
+			.locator('.vds-breadcrumbs__label')
+			.evaluate((label) => {
+				label.textContent =
+					'Standup notes from the whole of the autumn planning week, with every action we agreed'
+			})
+		const [trail, crumb] = await Promise.all([
+			page.locator('.vds-breadcrumbs').boundingBox(),
+			currentPage(page).boundingBox(),
+		])
+		expect.soft(trail?.height, 'one row').toBe(crumb?.height)
+		const cut = await page
+			.locator('.vds-breadcrumbs__label')
+			.evaluateAll((labels) => labels.map((label) => label.scrollWidth > label.clientWidth))
+		expect(cut).toEqual([false, false, true])
+	})
 
 test('on a desktop a labelled toolbar button shows its label and no tooltip', async ({ page }) => {
 	await page.goto('/?page=frame&design=vieo&theme=light')
@@ -407,6 +478,23 @@ async function backgroundOf(page: Page, selector: string): Promise<string> {
 		.locator(selector)
 		.first()
 		.evaluate((element) => getComputedStyle(element).backgroundColor)
+}
+
+/** `--vds-toolbar-height` in the page's design, in pixels. */
+async function toolbarHeight(page: Page): Promise<number> {
+	return page.evaluate(() => {
+		const probe = document.createElement('div')
+		probe.style.height = 'var(--vds-toolbar-height)'
+		document.body.append(probe)
+		const { height } = probe.getBoundingClientRect()
+		probe.remove()
+		return height
+	})
+}
+
+/** The toolbar trail's last crumb, which names the open page. */
+function currentPage(page: Page) {
+	return page.locator('.vds-toolbar [aria-current="page"]')
 }
 
 /** Shoots with transitions finished, so a toast that is fading in shows, and colours have settled. */

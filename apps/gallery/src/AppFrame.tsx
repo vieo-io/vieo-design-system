@@ -5,9 +5,12 @@ import {
 	AppShell,
 	AppSwitcher,
 	Badge,
+	type BreadcrumbItem,
+	Breadcrumbs,
 	Button,
 	Dialog,
 	EmptyState,
+	Icon,
 	IconButton,
 	Kbd,
 	ObjectCard,
@@ -64,14 +67,15 @@ const CARDS: ObjectCardData[] = [
 	},
 ]
 
+/** The page the frame opens on, and the one its Home crumb opens. */
+const HOME = 'direction'
+
 const THEMES = ['system', 'light', 'dark']
 
 export function AppFrame() {
 	const [look, setLook] = createSignal(lookFromUrl())
 	applyLook(lookFromUrl())
-	const [page, setPage] = createSignal(
-		new URL(location.href).searchParams.get('open') ?? 'direction',
-	)
+	const [page, setPage] = createSignal(new URL(location.href).searchParams.get('open') ?? HOME)
 	const [expanded, setExpanded] = createSignal(['notes'])
 	const [width, setWidth] = createSignal(256)
 	const [collapsed, setCollapsed] = createSignal(false)
@@ -90,7 +94,19 @@ export function AppFrame() {
 	}
 	let main: HTMLElement | undefined
 	let navigated = false
-	const title = () => findPage([...PAGES, ...CHATS], page())?.label ?? ''
+	/** Home, then the folders above the page as text, then the page. */
+	const trail = (): BreadcrumbItem[] => [
+		{
+			label: 'Home',
+			iconOnly: true,
+			leading: <Icon name='home' />,
+			onSelect: () => {
+				setPage(HOME)
+				main?.focus()
+			},
+		},
+		...pathTo([...PAGES, ...CHATS], page()).map((node) => ({ label: node.label })),
+	]
 	const changeLook = (key: 'design' | 'palette' | 'theme', value: string) => {
 		const before = look()
 		const next = { ...before, [key]: value }
@@ -170,8 +186,10 @@ export function AppFrame() {
 			>
 				<Toolbar
 					label='Page'
-					title={title()}
-					subtitle={findPage(PAGES, page())?.icon === 'document' ? 'Note' : undefined}
+					trail={<Breadcrumbs label='Where you are' items={trail()} />}
+					subtitle={
+						pathTo(PAGES, page()).at(-1)?.icon === 'document' ? 'Note' : undefined
+					}
 					leading={
 						<IconButton
 							icon='menu'
@@ -321,11 +339,12 @@ export function AppFrame() {
 	)
 }
 
-function findPage(nodes: TreeNode[], id: string): TreeNode | undefined {
+/** The page and the folders above it, outermost first, or nothing when no page has the id. */
+function pathTo(nodes: TreeNode[], id: string): TreeNode[] {
 	for (const node of nodes) {
-		if (node.id === id) return node
-		const found = findPage(node.children ?? [], id)
-		if (found) return found
+		if (node.id === id) return [node]
+		const below = pathTo(node.children ?? [], id)
+		if (below.length) return [node, ...below]
 	}
-	return undefined
+	return []
 }

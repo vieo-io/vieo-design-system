@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal } from 'solid-js'
 import { describe, expect, it } from 'vitest'
+import { Breadcrumbs } from '../../src/solid/Breadcrumbs'
 import { Button } from '../../src/solid/Button'
 import { Toolbar } from '../../src/solid/Toolbar'
 import { settle } from '../settle'
@@ -87,5 +88,34 @@ describe('Toolbar', () => {
 		one.focus()
 		fireEvent.keyDown(one, { key: 'ArrowRight' })
 		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Three' }))
+	})
+
+	it("draws its trail before its heading, and the trail's crumbs take arrow keys with the other controls", async () => {
+		render(() => (
+			<Toolbar
+				label='Page'
+				title='Release notes'
+				leading={<Button>Back</Button>}
+				trail={
+					<Breadcrumbs
+						label='Where you are'
+						items={[{ label: 'Notes', onSelect: () => {} }, { label: 'Autumn' }]}
+					/>
+				}
+			>
+				<Button>Share</Button>
+			</Toolbar>
+		))
+		await settle()
+		const title = document.querySelector('.vds-toolbar__title') as HTMLElement
+		expect([...title.children].map((child) => child.tagName)).toEqual(['NAV', 'H1'])
+		const back = screen.getByRole('button', { name: 'Back' })
+		back.focus()
+		fireEvent.keyDown(back, { key: 'ArrowRight' })
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Notes' }))
+		fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowRight' })
+		expect(document.activeElement, 'the current crumb is text, so it is skipped').toBe(
+			screen.getByRole('button', { name: 'Share' }),
+		)
 	})
 })

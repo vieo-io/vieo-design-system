@@ -4,6 +4,16 @@ What changed in Vieo's shared design packages. Each package has its own version,
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: breadcrumbs, as a Solid component and a React binding drawing the same markup. The last crumb is the current page, and it is cut short before the crumbs above it.
+- `@vieo-io/ui`: `Toolbar` takes a `trail`, drawn before its title.
+- `@vieo-io/ui`: `--vds-toolbar-height`, for an app's other heads to line up with the toolbar.
+
+### Fixed
+
+- `@vieo-io/ui`: the toolbar is 49px tall with a mouse in the Vieo design, and 53px on touch. It had added its padding to its minimum height and come out 65px and 69px.
+
 ## @vieo-io/ui 0.3.0 (2026-11-28)
 
 ### Added

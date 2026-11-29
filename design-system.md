@@ -174,6 +174,12 @@ The shell puts the sidebar on `--ground` and the page, toolbar included, on `--s
 light the ground is the raised colour and the panel the page colour. In dark they swap, so the panel reads as lifted
 rather than as a hole. Dialogs and popovers sit on `--raised`, which in dark is a step lighter than the panel.
 
+The toolbar is `--vds-toolbar-height` tall: a control, `--space-2` above and below it, and its 1px rule, so 49px with a
+mouse in the Vieo design and 53px on touch. An app's other heads in the same row, such as a sidebar head or a side
+panel's tabs, take the same height. A head outside the inset panel adds `--shell-inset` on top, and the panel's
+border where an app draws one, so its rule lines up with the toolbar's. A page's title can be a trail, `Breadcrumbs`, whose last crumb names the
+page and is cut short first.
+
 The type is Geist, and Geist Mono for code, with no OpenType features set. On 2026-11-23 Callum swapped them in for Inter
 and JetBrains Mono: "Change the font in the design system to Geist instead, as per the alternative option in the
 mockups". The sizes are 14px for the chrome, 13px secondary, 12px smallest, 24px titles, and 16px reading text at a line

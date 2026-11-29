@@ -12,6 +12,8 @@ export type ToolbarProps = {
 	/** Beside the title in muted text, such as what kind of page it is. */
 	subtitle?: string
 	title?: string
+	/** Before the title, such as `Breadcrumbs` leading to the page. */
+	trail?: JSX.Element
 }
 
 const CONTROLS = 'button, a[href], input, select, textarea, [role="button"], [role="switch"]'
@@ -79,6 +81,7 @@ export function Toolbar(props: ToolbarProps) {
 				<div class='vds-toolbar__leading'>{props.leading}</div>
 			</Show>
 			<div class='vds-toolbar__title'>
+				{props.trail}
 				<Show when={props.title}>
 					<h1 class='vds-toolbar__heading'>{props.title}</h1>
 				</Show>
