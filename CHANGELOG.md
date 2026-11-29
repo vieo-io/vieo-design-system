@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.6.0 (2026-11-29)
+
 ### Changed
 
 - `@vieo-io/ui`: the tokens and the fonts are in `@vieo-io/ui`, at `@vieo-io/ui/tokens.css`, `designs.css`, `palettes.css`, and `fonts.css`, and `DESIGNS`, `PALETTES`, and `PALETTE_COLOURS` at `@vieo-io/ui/tokens`. The files are those of `@vieo-io/tokens` 0.3.0 and `@vieo-io/fonts` 0.2.0, apart from the first comment line of each generated file. Those two packages take no more releases.
