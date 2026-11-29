@@ -15,10 +15,12 @@ export type BreadcrumbsProps = {
 	items: readonly BreadcrumbItem[]
 	/** Names the trail for assistive technology. */
 	label: string
+	/** The trail's first item, before the crumbs, such as an app's own Home button. */
+	start?: ReactNode
 }
 
 /** A trail of pages leading to the current one. The current one is cut short first when the trail runs out of room. */
-export function Breadcrumbs({ className, id, items, label }: BreadcrumbsProps) {
+export function Breadcrumbs({ className, id, items, label, start }: BreadcrumbsProps) {
 	return (
 		<nav
 			className={className ? `vds-breadcrumbs ${className}` : 'vds-breadcrumbs'}
@@ -26,6 +28,7 @@ export function Breadcrumbs({ className, id, items, label }: BreadcrumbsProps) {
 			aria-label={label}
 		>
 			<ol className='vds-breadcrumbs__list'>
+				{start ? <li className='vds-breadcrumbs__item'>{start}</li> : null}
 				{items.map((item, index) => {
 					const current = index === items.length - 1
 					return (
@@ -41,11 +44,11 @@ export function Breadcrumbs({ className, id, items, label }: BreadcrumbsProps) {
 									: 'vds-breadcrumbs__item'
 							}
 						>
-							{index > 0 && (
+							{index > 0 || start ? (
 								<span className='vds-breadcrumbs__separator' aria-hidden='true'>
 									/
 								</span>
-							)}
+							) : null}
 							<Crumb item={item} current={current} />
 						</li>
 					)

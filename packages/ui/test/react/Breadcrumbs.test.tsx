@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Breadcrumbs } from '../../src/react/Breadcrumbs'
-import { shapeOf, TRAIL_SHAPE } from '../breadcrumbsShape'
+import { START_SHAPE, shapeOf, TRAIL_SHAPE } from '../breadcrumbsShape'
 
 afterEach(cleanup)
 
@@ -51,4 +51,19 @@ it('a trail naming the same page twice draws every crumb, with no key warning', 
 it('a mark that is 0 draws nothing, as in Solid', () => {
 	render(<Breadcrumbs label='Trail' items={[{ label: 'Page', leading: 0, trailing: 0 }]} />)
 	expect(screen.getByRole('navigation').textContent).toBe('Page')
+})
+
+it('draws its start first, with a separator before the first crumb', () => {
+	render(
+		<Breadcrumbs
+			label='Trail'
+			start={
+				<button type='button' aria-label='Home'>
+					⌂
+				</button>
+			}
+			items={[{ label: 'Page' }]}
+		/>,
+	)
+	expect(shapeOf(screen.getByRole('navigation'))).toEqual(START_SHAPE)
 })

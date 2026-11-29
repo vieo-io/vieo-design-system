@@ -16,6 +16,18 @@ export const TRAIL_SHAPE = [
 	'span.vds-breadcrumbs__trailing',
 ]
 
+/** A trail with an app's own button in its first item, before the crumbs. */
+export const START_SHAPE = [
+	'nav.vds-breadcrumbs[aria-label=Trail]',
+	'ol.vds-breadcrumbs__list',
+	'li.vds-breadcrumbs__item',
+	'button[aria-label=Home][type=button]',
+	'li.vds-breadcrumbs__item.vds-breadcrumbs__item--current',
+	'span.vds-breadcrumbs__separator[aria-hidden=true]',
+	'span.vds-breadcrumbs__crumb[aria-current=page][title=Page]',
+	'span.vds-breadcrumbs__label',
+]
+
 /** The trail's `nav` and each element under it, as its tag, id, classes, and the attributes a binding sets. */
 export function shapeOf(nav: Element): string[] {
 	return [nav, ...nav.querySelectorAll('*')].map(describe)

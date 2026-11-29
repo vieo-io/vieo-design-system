@@ -15,6 +15,8 @@ export type BreadcrumbsProps = {
 	items: BreadcrumbItem[]
 	/** Names the trail for assistive technology. */
 	label: string
+	/** The trail's first item, before the crumbs, such as an app's own Home button. */
+	start?: JSX.Element
 }
 
 /** A trail of pages leading to the current one. The current one is cut short first when the trail runs out of room. */
@@ -23,6 +25,9 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
 	return (
 		<nav class={['vds-breadcrumbs', props.class]} id={props.id} aria-label={props.label}>
 			<ol class='vds-breadcrumbs__list'>
+				<Show when={props.start}>
+					<li class='vds-breadcrumbs__item'>{props.start}</li>
+				</Show>
 				<For each={props.items}>
 					{(item, index) => (
 						<li
@@ -31,7 +36,7 @@ export function Breadcrumbs(props: BreadcrumbsProps) {
 								{ 'vds-breadcrumbs__item--current': isCurrent(index()) },
 							]}
 						>
-							<Show when={index() > 0}>
+							<Show when={index() > 0 || props.start}>
 								<span class='vds-breadcrumbs__separator' aria-hidden='true'>
 									/
 								</span>

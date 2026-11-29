@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 import { Breadcrumbs } from '../../src/solid/Breadcrumbs'
-import { shapeOf, TRAIL_SHAPE } from '../breadcrumbsShape'
+import { START_SHAPE, shapeOf, TRAIL_SHAPE } from '../breadcrumbsShape'
 import { settle } from '../settle'
 
 describe('Breadcrumbs', () => {
@@ -68,5 +68,20 @@ describe('Breadcrumbs', () => {
 			'Notes',
 			'Plans',
 		])
+	})
+
+	it('draws its start first, with a separator before the first crumb', () => {
+		render(() => (
+			<Breadcrumbs
+				label='Trail'
+				start={
+					<button type='button' aria-label='Home'>
+						⌂
+					</button>
+				}
+				items={[{ label: 'Page' }]}
+			/>
+		))
+		expect(shapeOf(screen.getByRole('navigation'))).toEqual(START_SHAPE)
 	})
 })
