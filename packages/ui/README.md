@@ -22,7 +22,9 @@ the root element carries.
 @import "@vieo-io/ui/styles.css";
 ```
 
-`solid-js`, `@solidjs/web`, and `react` are optional peers. Install the ones your binding needs.
+Every package ui uses is an optional peer, so install the ones your binding needs. The core needs none. React needs
+`react`. Solid needs `solid-js`, `@solidjs/web`, `@floating-ui/dom`, `@solid-primitives/focus`, and
+`@solid-primitives/presence`.
 
 ## Solid
 

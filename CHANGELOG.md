@@ -5,6 +5,14 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Changed
+
+- `@vieo-io/ui`: `@floating-ui/dom`, `@solid-primitives/focus`, and `@solid-primitives/presence` are optional peers, which the Solid binding needs and an app using it installs. A React app no longer installs them, or `solid-js` and `@solidjs/web` through them.
+
+### Removed
+
+- `@vieo-io/ui`: the `@solid-primitives/media` and `@solid-primitives/resize-observer` dependencies, which nothing used.
+
 ## @vieo-io/ui 0.6.0 (2026-11-29)
 
 ### Changed

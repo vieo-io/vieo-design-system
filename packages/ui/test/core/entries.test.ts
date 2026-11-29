@@ -1,6 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
+type Manifest = {
+	dependencies?: Record<string, string>
+	peerDependencies: Record<string, string>
+	peerDependenciesMeta: Record<string, { optional?: boolean }>
+}
+
 const SRC = resolve(__dirname, '../../src')
 
 /** Every bare package each entry's source reaches through its relative imports. */
@@ -28,6 +34,14 @@ function packagesReached(entry: string): Set<string> {
 	return packages
 }
 
+function packagesReachedByCoreOrReact(): Set<string> {
+	return new Set([...packagesReached('core'), ...packagesReached('react')])
+}
+
+function readManifest(): Manifest {
+	return JSON.parse(readFileSync(resolve(__dirname, '../../package.json'), 'utf8'))
+}
+
 function sourceOf(specifier: string): string {
 	const path = specifier.replace(/\.js$/, '')
 	for (const candidate of [`${path}.ts`, `${path}.tsx`, join(path, 'index.ts')]) {
@@ -46,6 +60,49 @@ it.each([
 ])('the %s entry reaches none of %j', (entry, forbidden) => {
 	const reached = packagesReached(entry)
 	expect(forbidden.filter((name) => reached.has(name))).toEqual([])
+})
+
+// An app installs every dependency, whichever entry it imports.
+it('every dependency is a package the core entry reaches', () => {
+	const reached = packagesReached('core')
+	expect(
+		Object.keys(readManifest().dependencies ?? {}).filter((name) => !reached.has(name)),
+	).toEqual([])
+})
+
+it.each(['core', 'react', 'solid'])(
+	'every package the %s entry reaches is a dependency or a peer',
+	(entry) => {
+		const { dependencies = {}, peerDependencies } = readManifest()
+		const undeclared = [...packagesReached(entry)].filter(
+			(name) => !(name in dependencies) && !(name in peerDependencies),
+		)
+		expect(undeclared).toEqual([])
+	},
+)
+
+it('the core and React entries reach no peer but react', () => {
+	const { peerDependencies } = readManifest()
+	const peers = [...packagesReachedByCoreOrReact()].filter(
+		(name) => name in peerDependencies && name !== 'react',
+	)
+	expect(peers).toEqual([])
+})
+
+it('every peer is optional', () => {
+	const { peerDependencies, peerDependenciesMeta } = readManifest()
+	expect(
+		Object.keys(peerDependencies).filter((name) => !peerDependenciesMeta[name]?.optional),
+	).toEqual([])
+})
+
+it('every peer is a package an entry reaches', () => {
+	const reached = new Set(
+		['core', 'react', 'solid'].flatMap((entry) => [...packagesReached(entry)]),
+	)
+	expect(
+		Object.keys(readManifest().peerDependencies).filter((name) => !reached.has(name)),
+	).toEqual([])
 })
 
 // Node, which loads a dependency's built files in an app's tests, resolves a relative import only by its full name.
