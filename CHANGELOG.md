@@ -4,6 +4,12 @@ What changed in Vieo's shared design packages. Each package has its own version,
 
 ## Unreleased
 
+## @vieo-io/ui 0.5.0 (2026-11-29)
+
+### Added
+
+- `@vieo-io/ui`: `Breadcrumbs` takes a `start`, drawn as the trail's first item before the crumbs, for an app's own control such as a Home button with its tooltip.
+
 ## @vieo-io/ui 0.4.0 (2026-11-29)
 
 ### Added
