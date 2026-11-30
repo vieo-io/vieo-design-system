@@ -5,6 +5,10 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Fixed
+
+- `@vieo-io/ui`: an icon-only crumb that is the current page is named for screen readers. Every icon-only crumb now carries its label as hidden text rather than an `aria-label`, which a crumb with no link or action ignored.
+
 ## @vieo-io/ui 0.7.1 (2026-11-30)
 
 ### Fixed

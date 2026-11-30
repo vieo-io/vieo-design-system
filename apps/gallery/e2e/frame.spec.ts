@@ -395,6 +395,25 @@ test('the Home crumb, pressed from the keyboard, opens its page and moves focus 
 	await expect(page.locator('main')).toBeFocused()
 })
 
+test('the icon-only Home crumb draws only its icon, and its hidden label names it', async ({
+	page,
+}) => {
+	await page.goto('/?page=frame&design=vieo&theme=light&open=standup')
+	const home = page.getByRole('button', { name: 'Home', exact: true })
+	await home.evaluate((crumb) => crumb.removeAttribute('title'))
+	await expect.soft(home).toHaveAccessibleName('Home')
+	const [content, icon] = await home.evaluate((crumb) => {
+		const style = getComputedStyle(crumb)
+		const padding = Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.paddingRight)
+		const leading = crumb.querySelector('.vds-breadcrumbs__leading')
+		return [
+			crumb.getBoundingClientRect().width - padding,
+			leading?.getBoundingClientRect().width,
+		]
+	})
+	expect(content).toBeCloseTo(icon ?? 0, 1)
+})
+
 for (const width of [900, 390])
 	test(`at ${width}px a long trail keeps one row and cuts the current crumb short before the ones above it`, async ({
 		page,
@@ -413,7 +432,7 @@ for (const width of [900, 390])
 		])
 		expect.soft(trail?.height, 'one row').toBe(crumb?.height)
 		const cut = await page
-			.locator('.vds-breadcrumbs__label')
+			.locator('.vds-breadcrumbs__label:not(.vds-breadcrumbs__label--hidden)')
 			.evaluateAll((labels) => labels.map((label) => label.scrollWidth > label.clientWidth))
 		expect(cut).toEqual([false, false, true])
 	})
