@@ -1,7 +1,20 @@
 export { aria } from './aria.js'
+export { byRank, frecency, type Opened, type Rank } from './frecency.js'
+export {
+	compact,
+	isInitials,
+	type NameMatch,
+	type NameWords,
+	nameMatcher,
+	nameMatches,
+	nameMatchMarks,
+	nameWords,
+} from './nameMatch.js'
+export { hitRanker, nameFilter, nameRanker, rankByName } from './nameRank.js'
 export { revealSetting } from './reveal.js'
 export { matchWords, normalise } from './search.js'
 export { type SettingItem, searchSettings, settingAnchor } from './settingsSearch.js'
+export { slipsFrom } from './slipsFrom.js'
 export {
 	type BuildWatch,
 	checkForNewBuild,

@@ -5,6 +5,10 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui/core`: `nameRanker` ranks a title and path against a query in Vieo Know's tiers, from both equal to the query down to a typing slip. `nameFilter`, `hitRanker`, and `rankByName` build on it, and `nameMatcher`, `nameMatchMarks`, and `slipsFrom` match words joined, split, by initials, or with a slip. `frecency` and `byRank` order hits by tier, then by how often and how lately this device opened them, then by their last change.
+
 ## @vieo-io/ui 0.7.2 (2026-11-30)
 
 ### Fixed
