@@ -18,18 +18,18 @@ type PreparedName = {
 
 const COMPOUND = 7
 
-/** How many names `nameFilter` keeps prepared, enough for every name in a large workspace. */
+/** How many names `nameFilter` and `nameRanker` keep prepared, enough for every name in a large workspace. */
 const KEPT_NAMES = 50_000
 
 const NO_MATCH = 6
 
-/** Each name `nameFilter` has prepared, by its path, since a search reads every name again for each keystroke. */
+/** Each name `nameFilter` and `nameRanker` have prepared, by its path, since a search reads every name again for each keystroke. */
 const PREPARED = new Map<string, PreparedName>()
 
 const SLIP = 8
 
 /**
- * `nameRanker`'s tier for a hit, and no lower than tier 6 when its snippet holds `snippetOpen`, the mark a search puts
+ * `nameRanker`'s tier for a hit, and no worse than tier 6 when its snippet holds `snippetOpen`, the mark a search puts
  * before a match in its text.
  */
 export function hitRanker(

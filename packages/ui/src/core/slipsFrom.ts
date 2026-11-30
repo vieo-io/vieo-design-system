@@ -35,7 +35,7 @@ export function slipsFrom(word: string): ((candidate: string) => boolean) | unde
 	}
 }
 
-/** A distance table's cell. Every cell `editDistance` reads is filled, so a missing one never wins a minimum. */
+/** `row[at]`, which `editDistance` always fills. The fallback is for the type checker, and never wins a minimum. */
 function cell(row: number[], at: number): number {
 	return row[at] ?? Number.POSITIVE_INFINITY
 }
