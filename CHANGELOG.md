@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.7.1 (2026-11-30)
+
 ### Fixed
 
 - `@vieo-io/ui`: once the update card finds nothing newer, it follows the next update another viewer starts, for a viewer who may update the server. Before, it ignored every later update until the installed version changed.
