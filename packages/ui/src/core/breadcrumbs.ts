@@ -2,9 +2,11 @@
 export type CrumbBase = {
 	/** Set on the crumb's element. */
 	id?: string
-	/** The crumb's name, and its accessible name when `iconOnly` hides it. */
 	label: string
-	/** Hides the label and shows `leading`, such as a Home icon. */
+	/**
+	 * Hides the label from sight, leaving it as the crumb's accessible name.
+	 * Pair it with `leading`, such as a Home icon.
+	 */
 	iconOnly?: boolean
 	/** The hover text. Defaults to the label, which an ellipsis may have cut short. */
 	title?: string

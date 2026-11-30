@@ -59,16 +59,20 @@ function Crumb(props: { current: boolean; item: BreadcrumbItem }) {
 			href={props.item.href}
 			type={crumbElement(props.item) === 'button' ? 'button' : undefined}
 			title={props.item.title ?? props.item.label}
-			aria-label={props.item.iconOnly ? props.item.label : undefined}
 			aria-current={props.current ? 'page' : undefined}
 			onClick={props.item.onSelect}
 		>
 			<Show when={props.item.leading}>
 				<span class='vds-breadcrumbs__leading'>{props.item.leading}</span>
 			</Show>
-			<Show when={!props.item.iconOnly}>
-				<span class='vds-breadcrumbs__label'>{props.item.label}</span>
-			</Show>
+			<span
+				class={[
+					'vds-breadcrumbs__label',
+					{ 'vds-breadcrumbs__label--hidden': props.item.iconOnly },
+				]}
+			>
+				{props.item.label}
+			</span>
 			<Show when={props.item.trailing}>
 				<span class='vds-breadcrumbs__trailing'>{props.item.trailing}</span>
 			</Show>

@@ -67,12 +67,19 @@ function Crumb({ current, item }: { current: boolean; item: BreadcrumbItem }) {
 			href={item.href}
 			type={Element === 'button' ? 'button' : undefined}
 			title={item.title ?? item.label}
-			aria-label={item.iconOnly ? item.label : undefined}
 			aria-current={current ? 'page' : undefined}
 			onClick={item.onSelect}
 		>
 			{item.leading ? <span className='vds-breadcrumbs__leading'>{item.leading}</span> : null}
-			{!item.iconOnly && <span className='vds-breadcrumbs__label'>{item.label}</span>}
+			<span
+				className={
+					item.iconOnly
+						? 'vds-breadcrumbs__label vds-breadcrumbs__label--hidden'
+						: 'vds-breadcrumbs__label'
+				}
+			>
+				{item.label}
+			</span>
 			{item.trailing ? (
 				<span className='vds-breadcrumbs__trailing'>{item.trailing}</span>
 			) : null}

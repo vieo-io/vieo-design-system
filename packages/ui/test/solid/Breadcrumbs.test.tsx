@@ -37,6 +37,16 @@ describe('Breadcrumbs', () => {
 		expect(current.map((crumb) => crumb.textContent)).toEqual(['Three'])
 	})
 
+	it('an icon-only crumb that is the current page is named by its hidden label', () => {
+		render(() => (
+			<Breadcrumbs label='Trail' items={[{ label: 'Home', iconOnly: true, leading: '⌂' }]} />
+		))
+		const current = screen.getByText('Home')
+		expect(current.className).toBe('vds-breadcrumbs__label vds-breadcrumbs__label--hidden')
+		expect(current.parentElement?.getAttribute('aria-current')).toBe('page')
+		expect(current.parentElement?.hasAttribute('aria-label')).toBe(false)
+	})
+
 	it('a crumb with an action calls it when pressed', () => {
 		const onSelect = vi.fn()
 		render(() => (
