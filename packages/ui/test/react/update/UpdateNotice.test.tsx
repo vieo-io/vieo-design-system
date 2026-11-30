@@ -17,6 +17,15 @@ type Server = {
 
 const CHECK = 'test:check-build'
 
+const FOUND_NOTHING = {
+	state: 'current',
+	exit: 0,
+	output: '',
+	from: '0.2.31',
+	to: '0.2.31',
+	at: 9,
+} as const
+
 const LOADED = 'build-1'
 
 const BUILD: BuildWatch = {
@@ -359,6 +368,36 @@ it('a run found by a viewer who may not update the server is not followed', asyn
 	expect(card().textContent).not.toContain('Updating the server…')
 	expect(server.source.read).toHaveBeenCalledOnce()
 })
+
+it.each([
+	[
+		'a followed run that finds nothing newer',
+		async () => {
+			server.now = status({ running: true })
+			await drawn()
+			server.now = status({ last: FOUND_NOTHING })
+			await settle(2000)
+		},
+	],
+	[
+		'a press the server answers current',
+		async () => {
+			server.answer = 'current'
+			await drawn()
+			press()
+			await settle(0)
+		},
+	],
+])(
+	'after %s, a run another viewer starts on the same version is followed',
+	async (_, foundNothing) => {
+		await foundNothing()
+		server.now = status({ running: true, last: FOUND_NOTHING })
+		window.dispatchEvent(new Event(CHECK))
+		await settle(0)
+		expect(card().textContent).toBe('Updating the server…')
+	},
+)
 
 it('a release put off stays hidden when the page loads again', async () => {
 	await drawn()

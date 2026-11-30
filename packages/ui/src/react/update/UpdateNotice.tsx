@@ -157,8 +157,9 @@ function useServerFlow({
 		return served !== null && served !== build.loaded
 	}
 
-	function settle(end: UpdateStatus): void {
-		setEndedOn({ read: current.current, installed: end.installed })
+	/** `installed` is null when nothing newer was installed. */
+	function settle(installed: string | null): void {
+		setEndedOn({ read: current.current, installed })
 		setStep(null)
 		setTaken(null)
 		readAgain()
@@ -170,7 +171,7 @@ function useServerFlow({
 			setStopped(`The server’s update hasn’t finished in ${FOLLOW_FOR_MS / 60_000} minutes.`)
 			return
 		}
-		const { progress, status: final } = end
+		const { progress } = end
 		if (progress.kind === 'failed') {
 			setStep(null)
 			setStopped(`The server’s update stopped: ${progress.reason}`)
@@ -178,7 +179,7 @@ function useServerFlow({
 		}
 		const reloads = pressed && (progress.kind === 'updated' || (await servesNewerBuild()))
 		if (!reloads) {
-			settle(final)
+			settle(progress.kind === 'updated' ? progress.version : null)
 			checkForNewBuild(build.checkEvent, build.channel)
 			return
 		}
@@ -213,7 +214,7 @@ function useServerFlow({
 		}
 		if (answer === 'current') {
 			if (await servesNewerBuild()) await reloadAfterUpdate()
-			else settle(offered)
+			else settle(null)
 			return
 		}
 		await follow(offered, true)
