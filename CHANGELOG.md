@@ -5,6 +5,10 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Changed
+
+- `@vieo-io/ui`: a trail's slash has no margin of its own, so it sits one crumb's padding from the names either side of it, 8px in Vieo's design rather than 12px.
+
 ## @vieo-io/ui 0.8.0 (2026-11-30)
 
 ### Added

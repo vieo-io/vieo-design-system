@@ -29,7 +29,6 @@
 
 .vds-breadcrumbs__separator {
 	flex: none;
-	margin: 0 var(--space-1);
 	color: color-mix(in srgb, var(--muted) 70%, transparent);
 }
 
