@@ -414,6 +414,25 @@ test('the icon-only Home crumb draws only its icon, and its hidden label names i
 	expect(content).toBeCloseTo(icon ?? 0, 1)
 })
 
+test('a slash touches the crumbs either side of it, so only their padding spaces it from the names', async ({
+	page,
+}) => {
+	await page.goto('/?page=frame&design=vieo&theme=light&open=standup')
+	const gaps = await page.locator('.vds-breadcrumbs__separator').evaluateAll((slashes) =>
+		slashes.map((slash) => {
+			const own = slash.getBoundingClientRect()
+			const before = slash.parentElement?.previousElementSibling?.lastElementChild
+			const after = slash.nextElementSibling
+			return [
+				own.left - (before?.getBoundingClientRect().right ?? Number.NaN),
+				(after?.getBoundingClientRect().left ?? Number.NaN) - own.right,
+			]
+		}),
+	)
+	expect(gaps.length).toBeGreaterThan(0)
+	for (const gap of gaps.flat()) expect(gap).toBeCloseTo(0, 0)
+})
+
 for (const width of [900, 390])
 	test(`at ${width}px a long trail keeps one row and cuts the current crumb short before the ones above it`, async ({
 		page,
