@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.8.2 (2026-12-02)
+
 ### Changed
 
 - `@vieo-io/ui`: `nameRanker` ranks a name that matches once spaces, punctuation, and accents are taken out in the tier it would have spelt the way it was typed, so `hifi` finds `Hi-Fi Buying` as the start of its title, in tier 3, rather than in tier 7 below every page its text matched. Initials stay in tier 7 and slips in tier 8.
