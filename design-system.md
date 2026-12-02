@@ -84,6 +84,8 @@ contrast or uses forced colours.
   peaks at four fifths of it.
 - `--wash` is the three radial gradients, ready for a `background`. An app that draws its own backdrop uses it over
   `--ground`.
+- Over the wash, the inset page's 1px edge is `--border-strong` rather than `--border`, because the page has no fill
+  to set it apart.
 - Inside a gradient shell `--muted` is `--muted-on-wash`, because the wash darkens or lightens the ground enough to
   take muted text below 4.5:1 in most palettes.
 

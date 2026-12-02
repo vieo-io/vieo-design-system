@@ -63,6 +63,13 @@
 			background: transparent;
 		}
 
+		/* With no fill of its own, the page shows where it sits by its edge alone. */
+		@media (min-width: 640px) {
+			.vds-app-shell--gradient .vds-app-shell__main {
+				box-shadow: 0 0 0 1px var(--border-strong);
+			}
+		}
+
 		/* The drawer is a sidebar too, so this follows the transparent rule above to keep it opaque. */
 		.vds-app-shell--gradient .vds-drawer {
 			background: var(--wash), var(--raised);

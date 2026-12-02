@@ -93,6 +93,15 @@ test.describe('the gradient', () => {
 		for (const selector of ['.vds-sidebar', '.vds-toolbar', '.vds-app-shell__main'])
 			expect.soft(await backgroundOf(page, selector), selector).toBe('rgba(0, 0, 0, 0)')
 
+		const [edge, strong] = await page.locator('.vds-app-shell__main').evaluate((main) => {
+			const probe = main.appendChild(document.createElement('span'))
+			probe.style.color = 'var(--border-strong)'
+			const colour = getComputedStyle(probe).color
+			probe.remove()
+			return [getComputedStyle(main).boxShadow, colour]
+		})
+		expect.soft(edge, 'the page is edged in --border-strong').toBe(`${strong} 0px 0px 0px 1px`)
+
 		const [muted, mutedOnWash] = await page.evaluate(() => [
 			getComputedStyle(document.querySelector('.vds-app-shell') as Element)
 				.getPropertyValue('--muted')
