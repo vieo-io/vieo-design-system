@@ -47,9 +47,14 @@ describe('nameRanker', () => {
 		['a word neither has', 'MD-2603 Request traits', 'a.md', 'traits list', 6],
 		['the file extension', 'Thursday', 'projects/decomp/day.md', 'md', 6],
 		['an empty query', 'MD-2603 Request traits', 'a.md', '  ', 6],
-		['a joined compound', 'Hi-Fi', 'a.md', 'hifi', 7],
-		['a split compound', 'HiFi', 'a.md', 'hi fi', 7],
-		['a compound folder', 'Amps', 'hi-fi/amps.md', 'hifi amps', 7],
+		['a joined compound', 'Hi-Fi', 'a.md', 'hifi', 2],
+		['a split compound', 'HiFi', 'a.md', 'hi fi', 2],
+		['a joined compound at the start of the title', 'Hi-Fi Buying', 'a.md', 'hifi', 3],
+		['a title without its accents', 'Café notes', 'a.md', 'cafe', 3],
+		['a joined compound later in the title', 'Hi-Fi Collection', 'a.md', 'collection hifi', 4],
+		['a compound folder', 'Amps', 'hi-fi/amps.md', 'hifi amps', 5],
+		['a split compound out of order', 'HiFi Log', 'a.md', 'log hi fi', 7],
+		['a joined compound that starts inside a word', 'Sushi-Fish', 'a.md', 'hifi', 6],
 		['a slip', 'Collection', 'a.md', 'colection', 8],
 		['initials', 'Christmas Ideas 2025', 'a.md', 'ci2', 7],
 		['a page with no title', '', 'projects/decomp/day.md', 'list', 6],
@@ -70,29 +75,34 @@ describe('rankByName', () => {
 		])
 	})
 
-	it('keeps a hit its text matched above one found only by its name, though its title is a slip', () => {
+	it('keeps a hit its text matched above one found only by its initials, though its title is a slip', () => {
 		const hits = [
 			{
 				title: 'Hifo',
 				path: 'a.md',
 				snippet: `${SNIPPET_OPEN}hifi${SNIPPET_CLOSE}`,
 			},
-			{ title: 'Hi-Fi', path: 'b.md', snippet: '' },
+			{ title: 'Hot Iron Fire Ice', path: 'b.md', snippet: '' },
 		]
 		expect(rankByName(hits, 'hifi', SNIPPET_OPEN).map((hit) => hit.title)).toEqual([
 			'Hifo',
-			'Hi-Fi',
+			'Hot Iron Fire Ice',
 		])
 	})
 
-	it('puts compound and then slip matches below a page that does not match by name', () => {
-		const hits = ['Hifo', 'Hi-Fi', 'Mentions it'].map((title) => ({
-			title,
-			path: 'a.md',
-		}))
+	it('puts a joined compound above a page its text matched, and a slip below it', () => {
+		const hits = [
+			{ title: 'Hifo', path: 'a.md' },
+			{
+				title: 'Headphones',
+				path: 'b.md',
+				snippet: `${SNIPPET_OPEN}hifiman${SNIPPET_CLOSE}`,
+			},
+			{ title: 'Hi-Fi Buying', path: 'c.md' },
+		]
 		expect(rankByName(hits, 'hifi', SNIPPET_OPEN).map((hit) => hit.title)).toEqual([
-			'Mentions it',
-			'Hi-Fi',
+			'Hi-Fi Buying',
+			'Headphones',
 			'Hifo',
 		])
 	})

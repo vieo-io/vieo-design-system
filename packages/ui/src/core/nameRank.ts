@@ -1,9 +1,10 @@
-import { type NameWords, nameMatcher, nameWords } from './nameMatch.js'
+import { compact, type NameWords, nameMatcher, nameWords } from './nameMatch.js'
 
 /**
  * A name as `nameFilter` and `nameRanker` read it. `heading` and `named` are the title's words and the title's and
  * path's words, each joined by spaces after a leading space, and `files` the path, with and without its extension and
- * its folders, as words joined by spaces.
+ * its folders, as words joined by spaces. `compactHeading` and `compactNamed` are the same words compacted, each joined
+ * from every word on.
  */
 type PreparedName = {
 	title: string
@@ -14,6 +15,8 @@ type PreparedName = {
 	heading: string
 	named: string
 	files: string[]
+	compactHeading: string[]
+	compactNamed: string[]
 }
 
 const COMPOUND = 7
@@ -70,10 +73,12 @@ export function nameFilter(query: string): (title: string, path: string) => bool
  * - 4: the title has every query word
  * - 5: the title and path between them have every query word
  * - 6: none of these
- * - 7: the title and path match by `nameMatches` with words joined, split, without accents, or by their initials
+ * - 7: the title and path match by `nameMatches` some other way, such as by their initials
  * - 8: they match by `nameMatches` with a typing slip
  *
  * Tiers 3 to 5 match words by prefix, so `MD-26` finds `MD-2603`.
+ * Tiers 2 to 5 also hold a name that matches once spaces, punctuation, and accents are taken out of both, so `hifi`
+ * and `hi fi` rank `Hi-Fi Buying` in tier 3, as `hi-fi` does. A whole title matched that way is tier 2.
  * Tiers 7 and 8 guess at what was meant, so they rank below a page that matches by none of the others.
  */
 export function nameRanker(query: string): (title: string, path: string) => number {
@@ -102,6 +107,20 @@ export function rankByName<T extends { title: string; path: string; snippet?: st
 		.map(({ hit }) => hit)
 }
 
+/** Tiers 2 to 5 for the query's `tokens` and the name, each compacted, or none when they match in none of them. */
+function compactTier(name: PreparedName, tokens: string[]): number | undefined {
+	const asked = tokens.map(compact).filter(Boolean)
+	const query = asked.join('')
+	const [title = ''] = name.compactHeading
+	if (title === query) return 2
+	if (title.startsWith(query)) return 3
+	const holds = (from: string[]) =>
+		asked.every((word) => from.some((run) => run.startsWith(word)))
+	if (holds(name.compactHeading)) return 4
+	if (holds(name.compactNamed)) return 5
+	return undefined
+}
+
 function isTitleAndFolders(heading: string[], folders: string[], asked: string[]): boolean {
 	if (!heading.length) return false
 	const rest = [...asked]
@@ -111,6 +130,12 @@ function isTitleAndFolders(heading: string[], folders: string[], asked: string[]
 		rest.splice(at, 1)
 	}
 	return rest.every((word) => folders.some((part) => part.startsWith(word)))
+}
+
+/** Each of `parts` compacted and joined from that word to the last, so a prefix of one starts at a word. */
+function joinedFrom(parts: string[]): string[] {
+	const compacted = parts.map(compact)
+	return compacted.map((_, at) => compacted.slice(at).join(''))
 }
 
 function lastPart(path: string): string {
@@ -136,7 +161,8 @@ function nameTier(
 	if (tokens.every((token) => name.named.includes(token))) return 5
 	const intent = matcher(name.words)
 	if (!intent) return NO_MATCH
-	return intent === 'slip' ? SLIP : COMPOUND
+	if (intent === 'slip') return SLIP
+	return compactTier(name, tokens) ?? COMPOUND
 }
 
 function prepared(title: string, path: string): PreparedName {
@@ -157,6 +183,8 @@ function prepared(title: string, path: string): PreparedName {
 		files: [path, location, lastPart(path), lastPart(location)].map((file) =>
 			words(file).join(' '),
 		),
+		compactHeading: joinedFrom(titleWords),
+		compactNamed: joinedFrom([...titleWords, ...folderWords]),
 	}
 	PREPARED.set(path, name)
 	return name
