@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.8.3 (2026-12-02)
+
 ### Changed
 
 - `@vieo-io/ui`: with the gradient on, the inset page's edge is `--border-strong`, so the page stands out from the wash and the gap around it reads as a frame. A phone, where the page fills the window, has no edge as before.
