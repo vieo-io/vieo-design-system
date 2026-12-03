@@ -8,7 +8,10 @@ import {
 	iconNames,
 	Listbox,
 	Menu,
+	type MenuItem,
 	Popover,
+	SplitButton,
+	type Tab,
 	Tabs,
 	Tooltip,
 } from '@vieo-io/ui'
@@ -60,6 +63,21 @@ const OPTIONS = [
 	{ value: 'bin', label: 'Bin' },
 ]
 
+const PAGE_KINDS: MenuItem[] = [
+	{ label: 'Folder', icon: 'folder', onSelect: () => {} },
+	{ label: 'Log', icon: 'log', onSelect: () => {} },
+	{ label: 'Canvas', icon: 'canvas', onSelect: () => {} },
+	{ label: 'Collection', icon: 'collection', onSelect: () => {} },
+]
+
+const PAGES: Tab[] = [
+	{ value: 'tracker', label: 'Know tracker', icon: 'tracker', pinned: true },
+	{ value: 'plan', label: 'Weekly plan', icon: 'calendar', pinned: true },
+	{ value: 'presents', label: 'Presents 2025', icon: 'document' },
+	{ value: 'food', label: 'Food plan', icon: 'document' },
+	{ value: 'recipes', label: 'Recipes', icon: 'collection', preview: true },
+]
+
 const TABS = [
 	{ value: 'overview', label: 'Overview' },
 	{ value: 'history', label: 'History' },
@@ -71,6 +89,15 @@ export function Gallery() {
 	const [look, setLook] = createSignal(lookFromUrl())
 	const [tab, setTab] = createSignal('overview')
 	const [folder, setFolder] = createSignal('inbox')
+	const [pages, setPages] = createSignal(PAGES)
+	const [page, setPage] = createSignal('presents')
+	const closePage = (value: string) => {
+		const open = pages()
+		const at = open.findIndex((tab) => tab.value === value)
+		const rest = open.filter((tab) => tab.value !== value)
+		if (value === page()) setPage(rest[Math.min(at, rest.length - 1)]?.value ?? '')
+		setPages(rest)
+	}
 	const [dialogOpen, setDialogOpen] = createSignal(false)
 	const changeLook = (next: ReturnType<typeof lookFromUrl>) => {
 		applyLook(next)
@@ -119,6 +146,65 @@ export function Gallery() {
 					<Tabs label='Page details' tabs={TABS} value={tab()} onChange={setTab}>
 						<p class='gallery-text'>The {tab()} panel.</p>
 					</Tabs>
+					<div class='gallery-ground'>
+						<Tabs
+							label='Open pages'
+							variant='pills'
+							tabs={pages()}
+							value={page()}
+							panelId='gallery-pane'
+							onChange={setPage}
+							onClose={closePage}
+						/>
+						<Tabs
+							label='Open pages in the other pane'
+							variant='pills'
+							unfocused
+							tabs={PAGES.slice(2)}
+							value='food'
+							panelId='gallery-pane'
+							onChange={() => {}}
+						/>
+						<p id='gallery-pane' class='gallery-text'>
+							Pills for a pane's open pages. The second strip's pane doesn't have
+							focus.
+						</p>
+					</div>
+				</Section>
+				<Section name='split-button' title='Split button'>
+					<div class='gallery-row'>
+						<SplitButton
+							icon='document-plus'
+							label='New page'
+							menuLabel='More page types'
+							items={PAGE_KINDS}
+							onClick={() => {}}
+						/>
+						<SplitButton
+							size='sm'
+							icon='document-plus'
+							label='New'
+							menuLabel='More page types, small'
+							items={PAGE_KINDS}
+							onClick={() => {}}
+						/>
+						<SplitButton
+							variant='primary'
+							icon='document-plus'
+							label='New page'
+							menuLabel='More page types, primary'
+							items={PAGE_KINDS}
+							onClick={() => {}}
+						/>
+						<SplitButton
+							disabled
+							icon='document-plus'
+							label='Read only'
+							menuLabel='More page types, read only'
+							items={PAGE_KINDS}
+							onClick={() => {}}
+						/>
+					</div>
 				</Section>
 				<Section name='listbox' title='Listbox'>
 					<div class='gallery-narrow'>

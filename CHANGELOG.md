@@ -5,6 +5,17 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui/react`: `Toolbar` and `Tabs`, drawing the markup the Solid components draw, with the same keys.
+- `@vieo-io/ui`: `Tabs` takes `variant='pills'` for a pane's open pages: pills on the ground in a strip `--vds-tab-strip-height` tall, the open one with the panel's fill. A tab can have an icon, be pinned to its icon alone, or be a preview in italics. With `onClose`, each unpinned tab has a close mark, and Delete or Backspace closes the focused one and moves focus to the tab the app selects next. `unfocused` quietens the open pill of a pane that doesn't have focus, and `panelId` points the tabs at a panel the app draws.
+- `@vieo-io/ui` and `@vieo-io/ui/react`: `SplitButton`, a main part with an icon and a label, and a 24px caret opening a menu of the rest, inside one outline. On touch the caret's touch area grows away from the main part.
+- `design-system.md`: the shell every Vieo app uses, the inset panes with their tab strips and the compact sidebar top, with each row's height.
+
+### Changed
+
+- `@vieo-io/ui`: an underline tab lays out its contents in a row, so an icon sits beside its label.
+
 ## @vieo-io/ui 0.8.3 (2026-12-02)
 
 ### Changed

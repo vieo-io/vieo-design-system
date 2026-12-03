@@ -1,0 +1,130 @@
+.vds-split-button {
+	display: inline-flex;
+	flex: none;
+	align-items: stretch;
+	box-sizing: border-box;
+	height: var(--control-height);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	color: var(--text);
+}
+
+.vds-split-button__main,
+.vds-split-button__caret {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	line-height: var(--line-ui);
+	letter-spacing: var(--tracking-ui);
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background var(--dur) var(--ease);
+}
+
+.vds-split-button__main {
+	gap: var(--space-2);
+	padding: 0 var(--control-px);
+	border-radius: calc(var(--radius-sm) - 1px) 0 0 calc(var(--radius-sm) - 1px);
+	font-size: var(--font-ui);
+}
+
+.vds-split-button__caret {
+	--vds-icon-size: var(--icon-size-sm);
+
+	flex: none;
+	justify-content: center;
+	/* The narrowest target WCAG 2.2 allows beside another. */
+	width: 24px;
+	padding: 0;
+	border-left: 1px solid var(--border);
+	border-radius: 0 calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0;
+	color: var(--muted);
+}
+
+.vds-split-button__icon {
+	display: inline-flex;
+	flex: none;
+	color: var(--muted);
+}
+
+.vds-split-button__main:hover:not(:disabled),
+.vds-split-button__caret:hover:not(:disabled),
+.vds-split-button__caret[aria-expanded="true"] {
+	background: var(--bg-hover);
+}
+
+.vds-split-button__main:focus-visible,
+.vds-split-button__caret:focus-visible {
+	z-index: 1;
+	outline: none;
+	box-shadow: var(--focus-ring);
+}
+
+.vds-split-button__main:disabled,
+.vds-split-button__caret:disabled {
+	color: var(--muted);
+	cursor: not-allowed;
+}
+
+.vds-split-button--sm {
+	height: var(--control-height-sm);
+}
+
+.vds-split-button--sm .vds-split-button__icon {
+	--vds-icon-size: var(--icon-size-sm);
+}
+
+.vds-split-button--sm .vds-split-button__main {
+	gap: var(--space-1);
+	padding: 0 var(--space-2);
+	font-size: var(--font-sm);
+}
+
+.vds-split-button--primary {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--accent-ink);
+}
+
+.vds-split-button--primary .vds-split-button__icon,
+.vds-split-button--primary .vds-split-button__caret {
+	color: inherit;
+}
+
+.vds-split-button--primary .vds-split-button__caret {
+	border-left-color: color-mix(in srgb, var(--accent-ink) 35%, var(--accent));
+}
+
+.vds-split-button--primary .vds-split-button__main:hover:not(:disabled),
+.vds-split-button--primary .vds-split-button__caret:hover:not(:disabled),
+.vds-split-button--primary .vds-split-button__caret[aria-expanded="true"] {
+	background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+/* The caret is drawn narrow, and its touch area reaches --hit-min by growing away from the main part. */
+@media (pointer: coarse) {
+	.vds-split-button__main::before,
+	.vds-split-button__caret::before {
+		position: absolute;
+		top: 50%;
+		height: max(100%, var(--hit-min));
+		content: "";
+		transform: translateY(-50%);
+	}
+
+	.vds-split-button__main::before {
+		right: 0;
+		left: 0;
+	}
+
+	.vds-split-button__caret::before {
+		left: 0;
+		width: max(100%, var(--hit-min));
+	}
+}
