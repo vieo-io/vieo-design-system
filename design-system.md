@@ -179,9 +179,10 @@ light the ground is the raised colour and the panel the page colour. In dark the
 rather than as a hole. Dialogs and popovers sit on `--raised`, which in dark is a step lighter than the panel.
 
 The toolbar is `--vds-toolbar-height` tall: a control, `--space-2` above and below it, and its 1px rule, so 49px with a
-mouse in the Vieo design and 53px on touch. An app's other heads in the same row, such as a sidebar head or a side
-panel's tabs, take the same height. A head outside the inset panel adds `--shell-inset` on top, and the panel's
-border where an app draws one, so its rule lines up with the toolbar's. A page's title can be a trail, `Breadcrumbs`, whose last crumb names the
+mouse in the Vieo design and 53px on touch. An app's other heads in the same row, such as a side panel's tabs, take
+the same height. Where the panel has no tab strip above it, a head outside the panel, such as the sidebar's, adds
+`--shell-inset` on top, and the panel's border where an app draws one, so its rule lines up with the toolbar's. Where
+it has one, the sidebar's head matches the strip instead, as "The shell every Vieo app uses" says. A page's title can be a trail, `Breadcrumbs`, whose last crumb names the
 page and is cut short first.
 
 The type is Geist, and Geist Mono for code, with no OpenType features set. On 2026-11-23 Callum swapped them in for Inter
@@ -191,6 +192,56 @@ height of 1.6. Rows are 30px.
 
 On a coarse pointer its controls draw at 36px, 32px small, inside the 44px touch area every control has. Fields,
 selects, and rows stay 44px tall.
+
+## The shell every Vieo app uses
+
+Vieo Know, Vieo Dev, and Vieo Catch lay out their window the same way. Callum asked for it on 2026-12-02: "This
+should be a Vieo level design - Vieo Dev and Vieo Catch should have the same rules". The mockups he approved on
+2026-12-03 are in the knowledge base at `projects/vieo-know/todo-31-chrome/`. The sizes below are the Vieo design's,
+with a mouse and then on touch.
+
+### The inset layout
+
+- The sidebar and every tab strip sit on `--ground`. Each pane is a panel on `--surface`, set `--shell-inset` (8px)
+  in from the window, with `--shell-radius` (12px) corners. `AppShell` draws one pane this way.
+- Two panes side by side are two panels `--shell-inset` apart, each with its own tab strip above it.
+- A pane with a tab strip has the strip on the ground above its panel, and the panel starts under the strip. A pane
+  without one is set `--shell-inset` in at the top as well.
+- Over the gradient the strips and the panels have no fill of their own, so the wash shows through, and a panel's 1px
+  edge is `--border-strong`.
+- Below 640px there is one pane and no tab strip, and the panel takes the whole window.
+
+### Tabs
+
+- A pane's open pages are `Tabs` with `variant='pills'`, in a strip `--vds-tab-strip-height` tall: a pill at
+  `--control-height-sm`, with `--space-3` to share above and below it. That's 28px pills in a 40px strip with a mouse,
+  and 32px pills in a 44px strip on touch.
+- The open pill takes the panel's fill. A pinned tab shrinks to its icon. A preview tab's
+  name is in italics.
+- With two panes, the pane without focus passes `unfocused`, so its open pill is a quiet fill and only the focused
+  pane's has the accent icon.
+- Views of one thing inside a page, such as Home's views, stay underline `Tabs`.
+
+### The sidebar top
+
+Search and Home are pinned in one compact block, and everything else scrolls. Pinning only those two leaves the tree
+most of the sidebar's height on a phone.
+
+| Row, top to bottom                      | Mouse | Touch | What it holds                                                         |
+| --------------------------------------- | ----- | ----- | --------------------------------------------------------------------- |
+| Head, `--vds-tab-strip-height`          | 40px  | 44px  | Hide the sidebar, Back, Forward, and the app's own toggles at the end |
+| Search, `--control-height`              | 32px  | 36px  | The search field, with its shortcut                                   |
+| Home, `--row-height`                    | 30px  | 44px  | Home, then `--space-2` before the scrolling list                      |
+| The scrolling list, rows `--row-height` | 30px  | 44px  | Recent, Agent, Favourites, Pages and its tree, then Archive and Bin   |
+
+- The head row is as tall as the tab strip, so Search lines up with the top of the panel beside it.
+- A section head in the list, such as Pages, sticks to the top as it scrolls. It has the sidebar's solid fill, or the
+  drawer's on a phone, so rows never show under it.
+- In the phone drawer, the head row holds Close, the search field, and the app's toggles, and Home follows it. On a
+  412 × 915 phone that shows 14 rows of the list, 82% of the height, where five stacked rows showed 11.
+- The Pages head's add control is a small `SplitButton` labelled "New", with the other kinds of page in its caret's
+  menu. A folder's own view uses the default size, labelled "New page". The caret is 24px wide, the narrowest target
+  WCAG 2.2 allows beside another.
 
 ## What to avoid
 

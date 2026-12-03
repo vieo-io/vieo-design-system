@@ -7,7 +7,7 @@ the root element carries.
 | Entry                                                   | Holds                                                                                                                             |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `@vieo-io/ui` or `@vieo-io/ui/solid`                    | The Solid components: `Button`, `Icon`, `Dialog`, `Popover`, `Tooltip`, `Menu`, `Tabs`, `Listbox`, `CommandPalette`, and the rest |
-| `@vieo-io/ui/react`                                     | `SettingsSearch` and its row hook, and the update card                                                                            |
+| `@vieo-io/ui/react`                                     | `Toolbar`, `Tabs`, `SplitButton`, `Breadcrumbs`, `SettingsSearch` and its row hook, and the update card                           |
 | `@vieo-io/ui/core`                                      | What the bindings share: settings search and its ranking, revealing a setting, the update flow, and `aria`                        |
 | `@vieo-io/ui/styles.css`                                | Every style, for either binding                                                                                                   |
 | `@vieo-io/ui/tokens.css`, `designs.css`, `palettes.css` | The design tokens, with the designs and the palettes. [`tokens/`](tokens) says how they're made                                   |
@@ -44,6 +44,45 @@ The Solid entry ships JSX source under the `solid` export condition, which the a
 Components that open something take a `trigger` render function and hand it the props to spread on the trigger
 element: its ref, ARIA state, and handlers. `Dialog` is controlled by `open` and `onOpenChange` instead, so any
 button can open it.
+
+## Pane tabs and the split button
+
+Both bindings draw the same markup and classes, so an app with its own tab strip, such as one with drag and drop, can
+use the classes alone.
+
+```tsx
+import { SplitButton, Tabs } from '@vieo-io/ui/react'
+
+// A pane's open pages, over a panel the app draws with id `pane-1`.
+<Tabs
+	label='Open pages'
+	variant='pills'
+	tabs={[{ value: 'notes', label: 'Notes', icon: <NoteIcon />, pinned: true }, …]}
+	value={open}
+	panelId='pane-1'
+	unfocused={!paneHasFocus}
+	onChange={setOpen}
+	onClose={close}
+/>
+
+// The caret is a plain button, so a menu library's trigger can take it as its child.
+<SplitButton
+	size='sm'
+	label='New'
+	menuLabel='More page types'
+	icon={<PlusIcon />}
+	onClick={newPage}
+	menu={(caret) => (
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger asChild>{caret}</DropdownMenu.Trigger>
+			…
+		</DropdownMenu.Root>
+	)}
+/>
+```
+
+The Solid `SplitButton` takes the menu's `items` instead, and opens them in its own `Menu`. A tab's close mark is drawn
+inside the tab and hidden from assistive technology. Delete on the focused tab closes it from the keyboard.
 
 ## Settings search
 

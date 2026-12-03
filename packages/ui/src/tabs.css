@@ -1,3 +1,7 @@
+:root {
+	--vds-tab-strip-height: calc(var(--control-height-sm) + var(--space-3));
+}
+
 .vds-tabs__list {
 	display: flex;
 	gap: var(--space-1);
@@ -5,6 +9,10 @@
 }
 
 .vds-tabs__tab {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
 	height: var(--control-height);
 	margin-bottom: -1px;
 	padding: 0 var(--control-px);
@@ -14,6 +22,7 @@
 	color: var(--muted);
 	font: inherit;
 	font-size: var(--font-ui);
+	white-space: nowrap;
 	cursor: pointer;
 }
 
@@ -38,7 +47,139 @@
 	opacity: 0.5;
 }
 
+.vds-tabs__icon {
+	--vds-icon-size: var(--icon-size-sm);
+
+	display: inline-flex;
+	flex: none;
+}
+
+.vds-tabs__label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vds-tabs__label--hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.vds-tabs__tab--preview .vds-tabs__label {
+	font-style: italic;
+}
+
+/* Positioned, so it sits over the touch area a pill spreads across itself. */
+.vds-tabs__close {
+	--vds-icon-size: 12px;
+
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	padding: 2px;
+	border-radius: var(--radius-xs);
+	opacity: 0;
+}
+
+.vds-tabs__tab[aria-selected="true"] .vds-tabs__close,
+.vds-tabs__tab:hover .vds-tabs__close {
+	opacity: 0.8;
+}
+
+.vds-tabs__tab .vds-tabs__close:hover {
+	background: color-mix(in srgb, var(--text) 10%, transparent);
+	opacity: 1;
+}
+
 .vds-tabs__panel {
 	padding: var(--space-4) 0;
 	border-radius: var(--radius-xs);
+}
+
+/* Pills: a pane's open pages, on the ground with no fill of their own, so a gradient shows through. The open pill
+   takes the panel's fill. */
+.vds-tabs--pills .vds-tabs__list {
+	align-items: center;
+	min-height: var(--vds-tab-strip-height);
+	overflow-x: auto;
+	border-bottom: 0;
+	scrollbar-width: none;
+}
+
+.vds-tabs--pills .vds-tabs__tab {
+	flex: 0 1 auto;
+	box-sizing: border-box;
+	min-width: 0;
+	max-width: 200px;
+	height: var(--control-height-sm);
+	margin: 0;
+	padding: 0 var(--space-1) 0 var(--space-2);
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm);
+	font-size: var(--font-sm);
+}
+
+.vds-tabs--pills .vds-tabs__tab:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.vds-tabs--pills .vds-tabs__tab[aria-selected="true"] {
+	border-color: var(--border);
+	background: var(--surface);
+	box-shadow: var(--shadow-2);
+	font-weight: inherit;
+}
+
+.vds-tabs--pills .vds-tabs__tab[aria-selected="true"] .vds-tabs__icon {
+	color: var(--accent);
+}
+
+.vds-tabs--pills .vds-tabs__tab--pinned:has(> .vds-tabs__icon) {
+	flex: none;
+	justify-content: center;
+	width: var(--control-height-sm);
+	padding: 0;
+}
+
+/* A pill may be drawn shorter than a finger, so it takes a touch over at least --hit-min. */
+@media (pointer: coarse) {
+	.vds-tabs--pills .vds-tabs__tab::before {
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: 100%;
+		height: max(100%, var(--hit-min));
+		content: "";
+		transform: translateY(-50%);
+	}
+}
+
+/* The other pane's open pill is a quiet fill, so only the pane with focus marks where you are. */
+.vds-tabs--pills.vds-tabs--unfocused .vds-tabs__tab[aria-selected="true"] {
+	border-color: transparent;
+	background: color-mix(in srgb, var(--text) 7%, transparent);
+	box-shadow: none;
+}
+
+.vds-tabs--pills.vds-tabs--unfocused .vds-tabs__tab[aria-selected="true"] .vds-tabs__icon {
+	color: inherit;
+}
+
+@media not (prefers-contrast: more) {
+	@media (forced-colors: none) {
+		.vds-app-shell--gradient .vds-tabs--pills .vds-tabs__tab[aria-selected="true"] {
+			border-color: var(--border-strong);
+			background: color-mix(in srgb, var(--surface) 80%, transparent);
+		}
+
+		.vds-app-shell--gradient
+			.vds-tabs--pills.vds-tabs--unfocused
+			.vds-tabs__tab[aria-selected="true"] {
+			border-color: transparent;
+			background: color-mix(in srgb, var(--text) 7%, transparent);
+		}
+	}
 }

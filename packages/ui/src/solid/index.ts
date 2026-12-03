@@ -24,6 +24,7 @@ export {
 export { Select, type SelectOption, type SelectProps } from './Select'
 export { type SettingControlProps, SettingRow, type SettingRowProps } from './SettingRow'
 export { Sidebar, type SidebarProps } from './Sidebar'
+export { SplitButton, type SplitButtonProps } from './SplitButton'
 export { Switch, type SwitchProps } from './Switch'
 export { type Tab, Tabs, type TabsProps } from './Tabs'
 export { TextField, type TextFieldProps } from './TextField'

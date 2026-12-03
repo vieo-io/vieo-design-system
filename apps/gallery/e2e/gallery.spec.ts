@@ -13,7 +13,18 @@ const DIAGNOSTIC = /^\[[A-Z][A-Z_]+\]/
 /** WCAG 2.2 A and AA. axe's best-practice rules, such as every node sitting in a landmark, aren't held here. */
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
-const SECTIONS = ['button', 'icon', 'tabs', 'listbox', 'palette', 'settings-search', 'overlays']
+const SECTIONS = [
+	'button',
+	'icon',
+	'tabs',
+	'split-button',
+	'listbox',
+	'palette',
+	'settings-search',
+	'overlays',
+]
+
+const TABLET = { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true }
 
 for (const design of DESIGNS)
 	for (const theme of ['light', 'dark'])
@@ -76,6 +87,78 @@ for (const design of DESIGNS)
 
 			expect.soft(diagnostics, 'Solid dev diagnostics').toEqual([])
 		})
+
+for (const design of DESIGNS)
+	test(`a split button's caret is at most half its main part's width, at each size, in ${design}`, async ({
+		page,
+	}) => {
+		await page.goto(`/?design=${design}`)
+		const section = page.locator("[data-component='split-button']")
+		for (const split of await section.locator('.vds-split-button').all()) {
+			const main = await split.locator('.vds-split-button__main').boundingBox()
+			const caret = await split.locator('.vds-split-button__caret').boundingBox()
+			const whole = await split.boundingBox()
+			expect.soft(caret && main && caret.width / main.width).toBeLessThanOrEqual(0.5)
+			expect.soft(caret?.height, 'both parts fill the outline').toBe(main?.height)
+			expect
+				.soft(
+					whole && main && caret && whole.width - main.width - caret.width,
+					'only the outline is left over',
+				)
+				.toBe(2)
+		}
+	})
+
+test('the open split button menu passes axe, and its caret says it is open', async ({ page }) => {
+	await page.goto('/?design=vieo')
+	const caret = page.getByRole('button', { name: 'More page types', exact: true })
+	await caret.click()
+	await expect(page.getByRole('menu', { name: 'More page types' })).toBeVisible()
+	await expect(caret).toHaveAttribute('aria-expanded', 'true')
+	await audit(page, 'split button menu')
+})
+
+for (const [pointer, device] of [
+	['fine', {}],
+	['coarse', TABLET],
+] as const)
+	test.describe(`with a ${pointer} pointer`, () => {
+		test.use(device)
+		test("Vieo's pills are small controls in a strip --space-3 taller than them", async ({
+			page,
+		}) => {
+			await page.goto('/?design=vieo')
+			const strip = page.getByRole('tablist', { name: 'Open pages', exact: true })
+			const sizes = await strip.evaluate((list) => ({
+				strip: list.getBoundingClientRect().height,
+				pill: list.querySelector('[role=tab]')?.getBoundingClientRect().height,
+				control: Number.parseFloat(
+					getComputedStyle(list).getPropertyValue('--control-height-sm'),
+				),
+			}))
+			expect(sizes.control).toBe(pointer === 'coarse' ? 32 : 28)
+			expect(sizes.pill).toBe(sizes.control)
+			expect(sizes.strip).toBe(sizes.control + 12)
+		})
+
+		test("pressing the open pill's close mark closes it rather than selecting it", async ({
+			page,
+		}) => {
+			await page.goto('/?design=vieo')
+			const strip = page.getByRole('tablist', { name: 'Open pages', exact: true })
+			const mark = strip
+				.getByRole('tab', { name: 'Presents 2025' })
+				.locator('.vds-tabs__close')
+			if (pointer === 'coarse') await mark.tap()
+			else await mark.click()
+			await expect(strip.getByRole('tab')).toHaveText([
+				'Know tracker',
+				'Weekly plan',
+				'Food plan',
+				'Recipes',
+			])
+		})
+	})
 
 async function audit(page: Page, state: string) {
 	const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
