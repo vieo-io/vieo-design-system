@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.9.0 (2026-12-03)
+
 ### Added
 
 - `@vieo-io/ui/react`: `Toolbar` and `Tabs`, drawing the markup the Solid components draw, with the same keys.
