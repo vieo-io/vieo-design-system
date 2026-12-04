@@ -75,6 +75,21 @@
 	white-space: pre;
 }
 
+.vds-menu__group {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+}
+
+.vds-menu__group:not(:first-child) {
+	margin-top: var(--space-1);
+}
+
+.vds-menu__item .vds-menu__check {
+	margin-inline-start: auto;
+	color: var(--accent);
+}
+
 .vds-menu__section {
 	flex: none;
 	padding: var(--space-1) var(--space-2);

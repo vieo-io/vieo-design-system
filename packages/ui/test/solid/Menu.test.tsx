@@ -90,4 +90,36 @@ describe('Menu', () => {
 		expect(screen.getByTestId('mark')).toBeTruthy()
 		expect(entry.querySelectorAll('svg')).toHaveLength(0)
 	})
+
+	it('an item with checked set is a radio item, and only the checked one is marked', () => {
+		renderMenu([
+			{ ...item('Notes'), checked: true },
+			{ ...item('Plans'), checked: false },
+			item('Settings'),
+		])
+		expect(
+			screen.getByRole('menuitemradio', { name: 'Notes' }).getAttribute('aria-checked'),
+		).toBe('true')
+		expect(
+			screen.getByRole('menuitemradio', { name: 'Plans' }).getAttribute('aria-checked'),
+		).toBe('false')
+		expect(
+			screen.getByRole('menuitem', { name: 'Settings' }).hasAttribute('aria-checked'),
+		).toBe(false)
+	})
+
+	it('items that share a section sit in a group under its heading, and arrow keys cross from one group to the next', () => {
+		renderMenu([
+			{ ...item('Notes'), section: 'Yours', checked: true },
+			{ ...item('Plans'), section: 'Shared with you', checked: false },
+			{ ...item('Team'), section: 'Shared with you', checked: false },
+		])
+		const shared = screen.getByRole('group', { name: 'Shared with you' })
+		expect(
+			[...shared.querySelectorAll('[role=menuitemradio]')].map((row) => row.textContent),
+		).toEqual(['Plans', 'Team'])
+		expect(screen.getAllByText('Shared with you')).toHaveLength(1)
+		fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowDown' })
+		expect(document.activeElement?.textContent).toBe('Plans')
+	})
 })

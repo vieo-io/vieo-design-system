@@ -71,6 +71,18 @@ const PAGE_KINDS: MenuItem[] = [
 	{ label: 'Collection', icon: 'collection', onSelect: () => {} },
 ]
 
+const WORKSPACES: MenuItem[] = [
+	{ label: 'Personal notes', section: 'Your workspaces', checked: true, onSelect: () => {} },
+	{ label: 'Archive', section: 'Your workspaces', checked: false, onSelect: () => {} },
+	{
+		label: 'Launch plan',
+		description: 'Shared by Ada',
+		section: 'Shared with you',
+		checked: false,
+		onSelect: () => {},
+	},
+]
+
 const PAGES: Tab[] = [
 	{ value: 'tracker', label: 'Know tracker', icon: 'tracker', pinned: true },
 	{ value: 'plan', label: 'Weekly plan', icon: 'calendar', pinned: true },
@@ -252,6 +264,16 @@ export function Gallery() {
 							trigger={(trigger) => (
 								<Button {...trigger}>
 									Page actions
+									<Icon name='chevron-down' />
+								</Button>
+							)}
+						/>
+						<Menu
+							label='Workspaces'
+							items={WORKSPACES}
+							trigger={(trigger) => (
+								<Button {...trigger} icon='folder'>
+									Workspaces
 									<Icon name='chevron-down' />
 								</Button>
 							)}
