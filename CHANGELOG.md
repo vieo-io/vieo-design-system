@@ -5,6 +5,10 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: `TextField` passes `autocomplete`, `inputMode`, `minLength`, `maxLength`, and `required` to its input, so a sign-in form keeps the browser's autofill and a phone's number keyboard. `autofocus` focuses the input once it's drawn.
+
 ## @vieo-io/ui 0.10.2 (2026-12-04)
 
 ### Added

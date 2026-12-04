@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 import { TextField } from '../../src/solid/TextField'
+import { settle } from '../settle'
 
 function described(element: Element) {
 	return (element.getAttribute('aria-describedby') ?? '')
@@ -86,5 +87,27 @@ describe('TextField', () => {
 	it('a field with no hint or error has no description', () => {
 		render(() => <TextField label='Name' value='x' onChange={() => {}} />)
 		expect(screen.getByRole('textbox').hasAttribute('aria-describedby')).toBe(false)
+	})
+
+	it('passes the form hints to the input, and autofocus focuses it once drawn', async () => {
+		render(() => (
+			<TextField
+				label='Email code'
+				value=''
+				autocomplete='one-time-code'
+				autofocus
+				inputMode='numeric'
+				maxLength={6}
+				minLength={6}
+				required
+				onChange={() => {}}
+			/>
+		))
+		const input = screen.getByRole('textbox', { name: 'Email code' }) as HTMLInputElement
+		await settle()
+		expect(input.autocomplete).toBe('one-time-code')
+		expect(input.inputMode).toBe('numeric')
+		expect([input.minLength, input.maxLength, input.required]).toEqual([6, 6, true])
+		expect(document.activeElement).toBe(input)
 	})
 })

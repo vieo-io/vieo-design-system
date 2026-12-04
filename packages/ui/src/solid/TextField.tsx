@@ -1,12 +1,20 @@
 import { Show } from '@solidjs/web'
-import { createSignal, createUniqueId } from 'solid-js'
+import { createSignal, createUniqueId, onSettled } from 'solid-js'
 import { aria } from '../core/aria'
 
 export type TextFieldProps = {
+	/** The browser's autofill hint, such as `email`, `current-password`, or `one-time-code`. */
+	autocomplete?: string
+	/** Focuses the input once it's drawn. */
+	autofocus?: boolean
 	disabled?: boolean
 	error?: string
 	hint?: string
+	/** Which on-screen keyboard a phone shows, such as `numeric` for a code. */
+	inputMode?: 'decimal' | 'email' | 'numeric' | 'search' | 'tel' | 'text' | 'url'
 	label: string
+	maxLength?: number
+	minLength?: number
 	/** A textarea rather than a single line. */
 	multiline?: boolean
 	/** Called with the text once it's committed: on blur, or Enter in a single line. */
@@ -14,6 +22,7 @@ export type TextFieldProps = {
 	/** Called on every keystroke, for a caller that validates as the person types. */
 	onInput?: (value: string) => void
 	placeholder?: string
+	required?: boolean
 	type?: 'text' | 'email' | 'password' | 'search' | 'url'
 	value: string
 }
@@ -24,6 +33,10 @@ export type TextFieldProps = {
  */
 export function TextField(props: TextFieldProps) {
 	const id = createUniqueId()
+	let field: HTMLInputElement | HTMLTextAreaElement | undefined
+	onSettled(() => {
+		if (props.autofocus) field?.focus()
+	})
 	const [draft, setDraft] = createSignal(() => props.value)
 	const describedBy = () =>
 		[props.hint && `${id}-hint`, props.error && `${id}-error`].filter(Boolean).join(' ') ||
@@ -47,6 +60,12 @@ export function TextField(props: TextFieldProps) {
 					<input
 						id={`${id}-input`}
 						class='vds-field__input'
+						ref={(element) => (field = element)}
+						autocomplete={props.autocomplete}
+						inputmode={props.inputMode}
+						minlength={props.minLength}
+						maxlength={props.maxLength}
+						required={props.required}
 						type={props.type ?? 'text'}
 						value={draft()}
 						placeholder={props.placeholder}
@@ -61,6 +80,12 @@ export function TextField(props: TextFieldProps) {
 				<textarea
 					id={`${id}-input`}
 					class='vds-field__input vds-field__input--multiline'
+					ref={(element) => (field = element)}
+					autocomplete={props.autocomplete}
+					inputmode={props.inputMode}
+					minlength={props.minLength}
+					maxlength={props.maxLength}
+					required={props.required}
 					value={draft()}
 					placeholder={props.placeholder}
 					disabled={props.disabled}
