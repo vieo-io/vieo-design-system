@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.13.0 (2026-12-04)
+
 ### Added
 
 - `@vieo-io/ui`: icons for an app's shell: `branch`, `clock`, `cloud-off`, `file`, `history`, `layout-compact`, `layout-grid`, `layout-list`, `lightbulb`, `message-alert`, `octagon-alert`, `page`, `printer`, `refresh`, `sidebar`, `sidebar-right`, and `triangle-alert`. `file` and `page` draw `document`.
