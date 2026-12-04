@@ -223,3 +223,9 @@ code {
 		flex: 1;
 	}
 }
+
+/* Narrow enough that a pane's strip of tabs scrolls. */
+.gallery-strip {
+	max-width: 26rem;
+	border-bottom: 1px solid var(--border);
+}

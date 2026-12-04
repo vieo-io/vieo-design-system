@@ -1,5 +1,6 @@
 import {
 	closeClicked,
+	closesOnAuxClick,
 	focusSelectedTab,
 	type TabBase,
 	tabKey,
@@ -25,6 +26,28 @@ it.each([
 	['another key does nothing', 'a', 1, true, undefined],
 ])('%s', (_name, key, focused, closes, expected) => {
 	expect(tabKey(key, TABS, focused, closes)).toEqual(expected)
+})
+
+it.each([
+	['Enter selects the focused tab', 'Enter', 1, { select: 1 }],
+	['Space selects the focused tab', ' ', 3, { select: 3 }],
+	['Enter leaves a disabled tab', 'Enter', 2, undefined],
+])('with pressable tabs, %s', (_name, key, focused, expected) => {
+	expect(tabKey(key, TABS, focused, true, true)).toEqual(expected)
+})
+
+it('Enter does nothing to a tab a button already presses', () => {
+	expect(tabKey('Enter', TABS, 1, true)).toBeUndefined()
+})
+
+it.each([
+	['the middle button closes an unpinned tab', 1, 'open', true, true],
+	['the middle button leaves a pinned tab', 1, 'pinned', true, false],
+	['the middle button does nothing where tabs do not close', 1, 'open', false, false],
+	['the back button does nothing', 3, 'open', true, false],
+] as const)('%s', (_name, button, value, closes, expected) => {
+	const tab = TABS.find((each) => each.value === value) as TabBase
+	expect(closesOnAuxClick(button, tab, closes)).toBe(expected)
 })
 
 it('no key selects anything when every tab is disabled', () => {

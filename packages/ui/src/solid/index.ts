@@ -39,7 +39,7 @@ export {
 	SettingTargetProvider,
 	useSettingTarget,
 } from './settingsSearch'
-export { type Tab, Tabs, type TabsProps } from './Tabs'
+export { type Tab, type TabAttributes, Tabs, type TabsProps } from './Tabs'
 export { TextField, type TextFieldProps } from './TextField'
 export { dismissToast, Toaster, type ToastKind, type ToastOptions, toast } from './Toast'
 export { Toolbar, type ToolbarProps } from './Toolbar'

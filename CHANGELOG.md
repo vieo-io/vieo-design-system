@@ -10,6 +10,13 @@ that each package had its own version, named in each release heading.
 - `@vieo-io/ui`: icons for an app's shell: `branch`, `clock`, `cloud-off`, `file`, `history`, `layout-compact`, `layout-grid`, `layout-list`, `lightbulb`, `message-alert`, `octagon-alert`, `page`, `printer`, `refresh`, `sidebar`, `sidebar-right`, and `triangle-alert`. `file` and `page` draw `document`.
 - `@vieo-io/ui`: `ContextMenu`, a `Menu` the app opens at a client point, such as where the pointer right-clicked, with `at={{ x, y, target }}` (a `MouseEvent` will do) and closes from `onClose`. It has a `Menu`'s keys, typeahead, and closing, and Escape or a choice puts focus back where it was. A `Popover` or `Menu` holding `target` counts the menu as inside, so a click in it leaves them open.
 - `@vieo-io/ui`: a Solid `Tooltip`'s `content` can be a function drawing richer content, such as a folder path before a name. The trigger's accessible description is that content's text. `vds-tooltip__muted` sets a part of it quieter, and `strong` is drawn at the strong weight.
+- `@vieo-io/ui`: a Solid `Tabs` can host a pane's tab strip. `tabAttributes(tab)` gives each tab's element a ref, a class, `data-*` attributes, and handlers of its own, and runs once for each tab value, so what it makes for the tab, such as a drag registration, lives as long as the tab. A tab's `tooltip`, text or rich content, opens from its label, or from its icon when it is pinned. `closeButtons` draws each close mark as a button named `Close <label>`, outside the tab order, and makes the tab a `div` that Enter and Space select. `scrollLabel` lets the list scroll sideways with an arrow on each side that has more, a fade, and the selected tab or one reached by keyboard scrolled into view. `trailing` draws something straight after the tabs, and `class` and `ref` go on the root.
+- `@vieo-io/ui`: with `onClose`, a middle click closes an unpinned tab, without the browser's autoscroll or the paste it does on Linux.
+- `@vieo-io/ui/core`: `watchTabScroll`, `scrollTabs`, and `revealTab`, for a tab list an app scrolls itself.
+
+### Changed
+
+- `@vieo-io/ui`: a Solid `Tabs` keys its tabs by `value`, so a tab passed as a fresh object keeps its element and its focus.
 
 ## @vieo-io/ui 0.12.0 (2026-12-04)
 

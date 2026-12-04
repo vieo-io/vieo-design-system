@@ -12,6 +12,11 @@ export type TabBase = {
 
 export type TabsVariant = 'underline' | 'pills'
 
+/** Whether a press of a mouse button other than the main one closes `tab`. The middle button closes an unpinned tab. */
+export function closesOnAuxClick(button: number, tab: TabBase, closes: boolean): boolean {
+	return closes && button === 1 && !tab.pinned
+}
+
 export function closeClicked(event: Event): boolean {
 	return event.target instanceof Element && event.target.closest('.vds-tabs__close') !== null
 }
@@ -29,18 +34,22 @@ export function focusSelectedTab(list: HTMLElement | null | undefined): void {
 
 /**
  * What a key pressed on a tab does: select a tab, close the focused one, or nothing. Delete and Backspace
- * close only when the list closes tabs, and never a pinned tab.
+ * close only when the list closes tabs, and never a pinned tab. With `pressable`, for a tab that isn't a `<button>`,
+ * Enter and Space select the focused tab.
  */
 export function tabKey(
 	key: string,
 	tabs: readonly TabBase[],
 	focused: number,
 	closes: boolean,
+	pressable = false,
 ): { select: number } | { close: number } | undefined {
-	if (key === 'Delete' || key === 'Backspace') {
-		const tab = tabs[focused]
+	const tab = tabs[focused]
+	if (key === 'Delete' || key === 'Backspace')
 		return closes && tab && !tab.pinned ? { close: focused } : undefined
-	}
+
+	if (key === 'Enter' || key === ' ')
+		return pressable && tab && !tab.disabled ? { select: focused } : undefined
 
 	const move = moveFor(key, tabs, focused, 'horizontal')
 	return move === undefined || move < 0 ? undefined : { select: move }

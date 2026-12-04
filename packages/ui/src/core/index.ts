@@ -16,6 +16,7 @@ export { revealSetting } from './reveal.js'
 export { matchWords, normalise } from './search.js'
 export { type SettingItem, searchSettings, settingAnchor } from './settingsSearch.js'
 export { slipsFrom } from './slipsFrom.js'
+export { revealTab, type ScrollEdges, scrollTabs, watchTabScroll } from './tabScroll.js'
 export {
 	type BuildWatch,
 	checkForNewBuild,

@@ -11,14 +11,13 @@ import {
 	type MenuItem,
 	Popover,
 	SplitButton,
-	type Tab,
-	Tabs,
 	Tooltip,
 } from '@vieo-io/ui'
 import { createSignal } from 'solid-js'
 import { EditorListStory } from './EditorListStory'
 import { applyLook, isDark, lookFromUrl } from './look'
 import { SettingsSearchStory } from './SettingsSearchStory'
+import { TabsStory } from './TabsStory'
 import { Toolbar } from './Toolbar'
 
 const COMMANDS: Command[] = [
@@ -83,34 +82,9 @@ const WORKSPACES: MenuItem[] = [
 	},
 ]
 
-const PAGES: Tab[] = [
-	{ value: 'tracker', label: 'Know tracker', icon: 'tracker', pinned: true },
-	{ value: 'plan', label: 'Weekly plan', icon: 'calendar', pinned: true },
-	{ value: 'presents', label: 'Presents 2025', icon: 'document' },
-	{ value: 'food', label: 'Food plan', icon: 'document' },
-	{ value: 'recipes', label: 'Recipes', icon: 'collection', preview: true },
-]
-
-const TABS = [
-	{ value: 'overview', label: 'Overview' },
-	{ value: 'history', label: 'History' },
-	{ value: 'sharing', label: 'Sharing' },
-	{ value: 'locked', label: 'Locked', disabled: true },
-]
-
 export function Gallery() {
 	const [look, setLook] = createSignal(lookFromUrl())
-	const [tab, setTab] = createSignal('overview')
 	const [folder, setFolder] = createSignal('inbox')
-	const [pages, setPages] = createSignal(PAGES)
-	const [page, setPage] = createSignal('presents')
-	const closePage = (value: string) => {
-		const open = pages()
-		const at = open.findIndex((tab) => tab.value === value)
-		const rest = open.filter((tab) => tab.value !== value)
-		if (value === page()) setPage(rest[Math.min(at, rest.length - 1)]?.value ?? '')
-		setPages(rest)
-	}
 	const [dialogOpen, setDialogOpen] = createSignal(false)
 	const changeLook = (next: ReturnType<typeof lookFromUrl>) => {
 		applyLook(next)
@@ -162,33 +136,7 @@ export function Gallery() {
 					</ul>
 				</Section>
 				<Section name='tabs' title='Tabs'>
-					<Tabs label='Page details' tabs={TABS} value={tab()} onChange={setTab}>
-						<p class='gallery-text'>The {tab()} panel.</p>
-					</Tabs>
-					<div class='gallery-ground'>
-						<Tabs
-							label='Open pages'
-							variant='pills'
-							tabs={pages()}
-							value={page()}
-							panelId='gallery-pane'
-							onChange={setPage}
-							onClose={closePage}
-						/>
-						<Tabs
-							label='Open pages in the other pane'
-							variant='pills'
-							unfocused
-							tabs={PAGES.slice(2)}
-							value='food'
-							panelId='gallery-pane'
-							onChange={() => {}}
-						/>
-						<p id='gallery-pane' class='gallery-text'>
-							Pills for a pane's open pages. The second strip's pane doesn't have
-							focus.
-						</p>
-					</div>
+					<TabsStory />
 				</Section>
 				<Section name='split-button' title='Split button'>
 					<div class='gallery-row'>
@@ -299,6 +247,21 @@ export function Gallery() {
 							{(trigger) => (
 								<Button {...trigger} variant='ghost' aria-label='Favourite'>
 									<Icon name='star' />
+								</Button>
+							)}
+						</Tooltip>
+						<Tooltip
+							placement='bottom-start'
+							content={() => (
+								<>
+									<span class='vds-tooltip__muted'>Home / Plans / </span>
+									<strong>Weekly plan</strong>
+								</>
+							)}
+						>
+							{(trigger) => (
+								<Button {...trigger} variant='ghost' icon='calendar'>
+									Weekly plan
 								</Button>
 							)}
 						</Tooltip>
