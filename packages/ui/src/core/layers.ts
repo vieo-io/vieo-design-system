@@ -8,6 +8,9 @@ import {
 	shift,
 } from '@floating-ui/dom'
 
+/** How long after a touch lands the click that ends its tap may arrive. */
+const TAP_CLICK_MS = 1000
+
 /** Open modal dialogs, oldest first, so only the top one answers Escape. */
 const DIALOGS: object[] = []
 
@@ -21,15 +24,34 @@ const ORIGINS = new Map<Element, Element>()
  */
 export function closeOnOutside(
 	inside: () => (Element | undefined)[],
-	close: () => void,
+	close: (event: PointerEvent) => void,
 ): () => void {
 	const onPointerDown = (event: PointerEvent) => {
 		const target = event.target as Node | null
 		if (target && withinLayers(target, inside())) return
-		close()
+		close(event)
 	}
 	document.addEventListener('pointerdown', onPointerDown, true)
 	return () => document.removeEventListener('pointerdown', onPointerDown, true)
+}
+
+/**
+ * Calls `close` when the page moves under a layer opened at a point: a wheel turned or a touch moved outside it, or a
+ * resized window. A scroll alone leaves it open, since the app may scroll for reasons of its own.
+ */
+export function closeOnPan(layer: Element, close: () => void): () => void {
+	const outside = (event: Event) => {
+		if (!(event.target instanceof Node && withinLayers(event.target, [layer]))) close()
+	}
+	const options = { capture: true, passive: true }
+	window.addEventListener('wheel', outside, options)
+	window.addEventListener('touchmove', outside, options)
+	window.addEventListener('resize', close)
+	return () => {
+		window.removeEventListener('wheel', outside, options)
+		window.removeEventListener('touchmove', outside, options)
+		window.removeEventListener('resize', close)
+	}
 }
 
 export function isTopDialog(dialog: object): boolean {
@@ -65,6 +87,26 @@ export function pushDialog(dialog: object): () => void {
 		const at = DIALOGS.indexOf(dialog)
 		if (at >= 0) DIALOGS.splice(at, 1)
 	}
+}
+
+/**
+ * Stops the next click, which ends the tap whose touch just closed a layer, so that tap only closes it. The next press,
+ * or a second passing, disarms it, for a tap that sends no click.
+ */
+export function swallowNextClick(): void {
+	const swallow = (event: Event) => {
+		event.preventDefault()
+		event.stopPropagation()
+		disarm()
+	}
+	const disarm = () => {
+		clearTimeout(timer)
+		window.removeEventListener('click', swallow, true)
+		window.removeEventListener('pointerdown', disarm, true)
+	}
+	const timer = setTimeout(disarm, TAP_CLICK_MS)
+	window.addEventListener('click', swallow, true)
+	window.addEventListener('pointerdown', disarm, true)
 }
 
 function follow(

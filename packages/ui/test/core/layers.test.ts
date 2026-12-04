@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { closeOnOutside, openedFrom } from '../../src/core/layers'
+import { closeOnOutside, closeOnPan, openedFrom, swallowNextClick } from '../../src/core/layers'
 
 /** Draws `markup` in the body and returns a finder for its `data-name` elements. */
 function layers(markup: string): (name: string) => HTMLElement {
@@ -86,5 +86,80 @@ describe('closeOnOutside', () => {
 		forget()
 		press()
 		expect(close).toHaveBeenCalledTimes(1)
+	})
+})
+
+describe('closeOnPan', () => {
+	let stop: () => void = () => undefined
+	afterEach(() => {
+		stop()
+		document.body.innerHTML = ''
+	})
+
+	it.each([
+		['a wheel turned outside', 'page', 'wheel', 1],
+		['a wheel turned over the menu, which scrolls it', 'menu', 'wheel', 0],
+		['a wheel turned over a submenu it opened', 'submenu', 'wheel', 0],
+		['a touch moved outside', 'page', 'touchmove', 1],
+		['a touch moved over the menu', 'menu', 'touchmove', 0],
+		['a scroll of the page', 'page', 'scroll', 0],
+	])('%s', (_case, where, type, closes) => {
+		const named = layers(
+			`<p data-name="page">Page</p>
+			 <div data-name="menu"><button aria-expanded="true" aria-controls="submenu">Move to</button></div>
+			 <div id="submenu"><button data-name="submenu">Archive</button></div>`,
+		)
+		const close = vi.fn()
+		stop = closeOnPan(named('menu'), close)
+		named(where).dispatchEvent(new Event(type, { bubbles: true }))
+		expect(close).toHaveBeenCalledTimes(closes)
+	})
+
+	it('a resized window closes it, until its cleanup runs', () => {
+		const named = layers('<div data-name="menu"></div>')
+		const close = vi.fn()
+		stop = closeOnPan(named('menu'), close)
+		window.dispatchEvent(new Event('resize'))
+		stop()
+		window.dispatchEvent(new Event('resize'))
+		named('menu').ownerDocument.body.dispatchEvent(new Event('wheel', { bubbles: true }))
+		expect(close).toHaveBeenCalledTimes(1)
+	})
+})
+
+describe('swallowNextClick', () => {
+	afterEach(() => {
+		vi.useRealTimers()
+		document.body.innerHTML = ''
+	})
+
+	/** A button that counts the clicks that reach it. */
+	function counted() {
+		const named = layers('<button data-name="under">Under</button>')
+		const onClick = vi.fn()
+		named('under').addEventListener('click', onClick)
+		return { under: named('under'), onClick }
+	}
+
+	it('stops the one click that ends the tap, and lets the next through', () => {
+		const { under, onClick } = counted()
+		swallowNextClick()
+		const first = new MouseEvent('click', { bubbles: true, cancelable: true })
+		under.dispatchEvent(first)
+		under.click()
+		expect(onClick).toHaveBeenCalledTimes(1)
+		expect(first.defaultPrevented).toBe(true)
+	})
+
+	it.each([
+		['the next press', () => window.dispatchEvent(new Event('pointerdown'))],
+		['a second passing', () => vi.advanceTimersByTime(1000)],
+	])('is disarmed by %s, for a tap that sent no click', (_case, disarm) => {
+		vi.useFakeTimers()
+		const { under, onClick } = counted()
+		swallowNextClick()
+		disarm()
+		under.click()
+		expect(onClick).toHaveBeenCalledTimes(1)
 	})
 })

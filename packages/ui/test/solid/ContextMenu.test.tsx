@@ -12,7 +12,7 @@ const item = (label: string, disabled?: boolean): MenuItem => ({
 })
 
 /** A row that opens the menu where it is right-clicked, as an app would, passing the event as the point. */
-function renderContextMenu(items: MenuItem[]) {
+function renderContextMenu(items: MenuItem[], returnFocus?: boolean) {
 	const [at, setAt] = createSignal<MenuPoint>()
 	const onClose = vi.fn(() => setAt(undefined))
 	render(() => (
@@ -26,7 +26,13 @@ function renderContextMenu(items: MenuItem[]) {
 			>
 				Row
 			</button>
-			<ContextMenu label='Row actions' items={items} at={at()} onClose={onClose} />
+			<ContextMenu
+				label='Row actions'
+				items={items}
+				at={at()}
+				onClose={onClose}
+				returnFocus={returnFocus}
+			/>
 		</>
 	))
 	const row = screen.getByRole('button', { name: 'Row' })
@@ -171,5 +177,36 @@ describe('ContextMenu in a Popover', () => {
 	it('without the target the popover counts the menu as outside', () => {
 		renderInPopover(false)
 		expect(screen.queryByRole('dialog', { name: 'Details' })).toBeNull()
+	})
+})
+
+describe('ContextMenu at a point that moves', () => {
+	it.each([
+		['a wheel turned over the page', () => fireEvent.wheel(document.body), 1],
+		['a wheel turned over the menu', () => fireEvent.wheel(screen.getByRole('menu')), 0],
+		['a touch moved on the page', () => fireEvent.touchMove(document.body), 1],
+		['a resized window', () => fireEvent(window, new Event('resize')), 1],
+		['a scroll of the page', () => fireEvent.scroll(window), 0],
+	])('%s', async (_case, move, closes) => {
+		const { row, open, onClose } = renderContextMenu([item('Copy')])
+		row.focus()
+		await open(10, 10)
+		move()
+		expect(onClose).toHaveBeenCalledTimes(closes)
+	})
+
+	it('with returnFocus off, a choice leaves focus where the item put it', async () => {
+		const field = document.createElement('input')
+		document.body.append(field)
+		const { row, open } = renderContextMenu(
+			[{ label: 'Rename', onSelect: () => field.focus() }],
+			false,
+		)
+		row.focus()
+		await open(10, 10)
+		fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }))
+		await settle()
+		expect(document.activeElement).toBe(field)
+		field.remove()
 	})
 })

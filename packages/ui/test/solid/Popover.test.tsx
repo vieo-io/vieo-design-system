@@ -28,4 +28,24 @@ describe('Popover', () => {
 		flush()
 		expect(screen.queryByRole('dialog', { name: 'Details' })).toBeNull()
 	})
+
+	it('a press on the header of a menu opened inside it keeps it open', () => {
+		render(() => (
+			<Popover label='Details' trigger={(trigger) => <button {...trigger}>Details</button>}>
+				<Menu
+					label='More'
+					header={<input aria-label='Filter' />}
+					items={[{ label: 'Rename', onSelect: () => undefined }]}
+					trigger={(trigger) => <button {...trigger}>More</button>}
+				/>
+			</Popover>
+		))
+		fireEvent.click(screen.getByRole('button', { name: 'Details' }))
+		flush()
+		fireEvent.click(screen.getByRole('button', { name: 'More' }))
+		flush()
+		fireEvent.pointerDown(screen.getByRole('textbox', { name: 'Filter' }))
+		flush()
+		expect(screen.queryByRole('dialog', { name: 'Details' })).not.toBeNull()
+	})
 })

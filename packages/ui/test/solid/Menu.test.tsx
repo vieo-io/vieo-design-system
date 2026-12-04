@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { flush } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
-import { Menu, type MenuItem } from '../../src/solid/Menu'
+import { Menu, type MenuItem, type MenuProps } from '../../src/solid/Menu'
 import { settle } from '../settle'
 
 function renderMenu(items: MenuItem[]) {
@@ -122,4 +122,191 @@ describe('Menu', () => {
 		fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowDown' })
 		expect(document.activeElement?.textContent).toBe('Plans')
 	})
+})
+
+/** A menu over `items`, with `extra` over its props, opened from its trigger. */
+function openMenu(items: MenuItem[], extra: Partial<MenuProps> = {}) {
+	render(() => (
+		<Menu
+			label='Actions'
+			items={items}
+			trigger={(trigger) => <button {...trigger}>Actions</button>}
+			{...extra}
+		/>
+	))
+	const trigger = screen.getByRole('button', { name: 'Actions' })
+	trigger.focus()
+	fireEvent.click(trigger)
+	flush()
+	return trigger
+}
+
+describe('Menu for an app shell', () => {
+	const moveTo = () => ({
+		label: 'Move to',
+		items: [item('Home'), item('Archive')],
+	})
+
+	it('a submenu opens on hover with focus left on its item, and a plain item closes it', () => {
+		openMenu([item('Rename'), moveTo(), item('Delete')])
+		const parent = screen.getByRole('menuitem', { name: 'Move to' })
+		expect(parent.getAttribute('aria-haspopup')).toBe('menu')
+		fireEvent.pointerEnter(parent)
+		flush()
+		const submenu = screen.getByRole('menu', { name: 'Move to' })
+		expect(parent.getAttribute('aria-expanded')).toBe('true')
+		expect(parent.getAttribute('aria-controls')).toBe(submenu.id)
+		expect(document.activeElement?.textContent).toBe('Rename')
+
+		fireEvent.pointerEnter(screen.getByRole('menuitem', { name: 'Delete' }))
+		flush()
+		expect(screen.queryByRole('menu', { name: 'Move to' })).toBeNull()
+		expect(parent.getAttribute('aria-expanded')).toBe('false')
+	})
+
+	it('the Right arrow opens a submenu on its first item, and the Left arrow and Escape go back to its item', () => {
+		openMenu([moveTo(), item('Delete')])
+		const parent = screen.getByRole('menuitem', { name: 'Move to' })
+		fireEvent.keyDown(parent, { key: 'ArrowRight' })
+		flush()
+		expect(document.activeElement?.textContent).toBe('Home')
+		fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowDown' })
+		expect(document.activeElement?.textContent).toBe('Archive')
+		fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowLeft' })
+		flush()
+		expect(screen.queryByRole('menu', { name: 'Move to' })).toBeNull()
+		expect(document.activeElement).toBe(parent)
+
+		fireEvent.keyDown(parent, { key: 'Enter' })
+		flush()
+		fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' })
+		flush()
+		expect(screen.queryByRole('menu', { name: 'Move to' })).toBeNull()
+		expect(screen.getByRole('menu', { name: 'Actions' })).toBeTruthy()
+		expect(document.activeElement).toBe(parent)
+	})
+
+	it("a submenu's item runs once and closes every menu, and a press inside the submenu closes nothing", async () => {
+		const items = [moveTo()]
+		const trigger = openMenu(items)
+		fireEvent.click(screen.getByRole('menuitem', { name: 'Move to' }))
+		flush()
+		const archive = screen.getByRole('menuitem', { name: 'Archive' })
+		fireEvent.pointerDown(archive)
+		flush()
+		expect(screen.getByRole('menu', { name: 'Actions' })).toBeTruthy()
+		fireEvent.click(archive)
+		await settle()
+		expect(items[0]?.items?.[1]?.onSelect).toHaveBeenCalledTimes(1)
+		expect(screen.queryByRole('menu')).toBeNull()
+		expect(document.activeElement).toBe(trigger)
+	})
+
+	it('an item with keepOpen runs and leaves the menu open, focused where it was', async () => {
+		const toggle = { ...item('Show archived'), keepOpen: true }
+		openMenu([item('Rename'), toggle])
+		const row = screen.getByRole('menuitem', { name: 'Show archived' })
+		row.focus()
+		fireEvent.keyDown(row, { key: 'Enter' })
+		await settle()
+		expect(toggle.onSelect).toHaveBeenCalledTimes(1)
+		expect(screen.getByRole('menu')).toBeTruthy()
+		expect(document.activeElement).toBe(row)
+	})
+
+	it('draws a title on an item, and a rule above one with separator', () => {
+		openMenu([
+			item('Rename'),
+			{ ...item('Delete'), separator: true, title: 'Moves it to the bin' },
+		])
+		const remove = screen.getByRole('menuitem', { name: 'Delete' })
+		expect(remove.title).toBe('Moves it to the bin')
+		expect(remove.previousElementSibling?.tagName).toBe('HR')
+		expect(screen.getAllByRole('separator')).toHaveLength(1)
+	})
+
+	it('draws a header and a footer around the items, where a press and the typed keys stay theirs', () => {
+		openMenu([item('Copy'), item('Cut')], {
+			header: <input aria-label='Filter' />,
+			footer: <span>2 actions</span>,
+		})
+		const menu = screen.getByRole('menu', { name: 'Actions' })
+		const frame = menu.parentElement as HTMLElement
+		expect([...frame.children].map((child) => child.className)).toEqual([
+			'vds-menu__header',
+			'vds-menu__items',
+			'vds-menu__footer',
+		])
+		expect(frame.classList.contains('vds-menu')).toBe(true)
+		const filter = screen.getByRole('textbox', { name: 'Filter' })
+		fireEvent.pointerDown(filter)
+		filter.focus()
+		fireEvent.keyDown(filter, { key: 'c' })
+		fireEvent.keyDown(filter, { key: 'Tab' })
+		flush()
+		expect(document.activeElement).toBe(filter)
+		fireEvent.keyDown(filter, { key: 'Escape' })
+		flush()
+		expect(screen.queryByRole('menu')).toBeNull()
+	})
+
+	it('opens and closes when the app says, and asks through onOpenChange', () => {
+		const [open, setOpen] = createSignal(true)
+		const onOpenChange = vi.fn()
+		render(() => (
+			<Menu
+				label='Actions'
+				items={[item('Copy')]}
+				open={open()}
+				onOpenChange={onOpenChange}
+				trigger={(trigger) => <button {...trigger}>Actions</button>}
+			/>
+		))
+		flush()
+		expect(screen.getByRole('menu')).toBeTruthy()
+		fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+		flush()
+		expect(onOpenChange).toHaveBeenCalledWith(false)
+		expect(screen.getByRole('menu'), 'open until the app closes it').toBeTruthy()
+		setOpen(false)
+		flush()
+		expect(screen.queryByRole('menu')).toBeNull()
+		fireEvent.click(screen.getByRole('button', { name: 'Actions' }))
+		expect(onOpenChange).toHaveBeenLastCalledWith(true)
+	})
+
+	it('with returnFocus off, a choice leaves focus where the item put it', async () => {
+		const field = document.createElement('input')
+		document.body.append(field)
+		const trigger = openMenu([{ label: 'Rename', onSelect: () => field.focus() }], {
+			returnFocus: false,
+		})
+		fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }))
+		await settle()
+		expect(document.activeElement).toBe(field)
+		expect(document.activeElement).not.toBe(trigger)
+		field.remove()
+	})
+
+	it.each([
+		['a tap', 'touch', 0],
+		['a mouse press', 'mouse', 1],
+	])(
+		'%s outside closes the menu, and only a mouse click reaches what is under it',
+		(_case, pointerType, clicks) => {
+			const under = vi.fn()
+			render(() => (
+				<button type='button' onClick={under}>
+					Under
+				</button>
+			))
+			openMenu([item('Copy')])
+			const button = screen.getByRole('button', { name: 'Under' })
+			fireEvent.pointerDown(button, { pointerType })
+			flush()
+			fireEvent.click(button)
+			expect(screen.queryByRole('menu')).toBeNull()
+			expect(under).toHaveBeenCalledTimes(clicks)
+		},
+	)
 })
