@@ -57,7 +57,7 @@ function withinLayers(target: Node, layers: (Element | undefined)[]): boolean {
 		if (layer.contains(target)) return true
 
 		for (const trigger of layer.querySelectorAll("[aria-expanded='true'][aria-controls]"))
-			for (const id of trigger.getAttribute('aria-controls')!.split(/\s+/)) {
+			for (const id of (trigger.getAttribute('aria-controls') ?? '').split(/\s+/)) {
 				const opened = document.getElementById(id)
 				if (opened) queue.push(opened)
 			}

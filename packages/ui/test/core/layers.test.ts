@@ -1,15 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { closeOnOutside } from '../../src/core/layers'
 
-/** A layer's content with a trigger in it that opens `controls`, and the layer it opens, portalled to the body. */
-function layers(markup: string): Record<string, HTMLElement> {
+/** Draws `markup` in the body and returns a finder for its `data-name` elements. */
+function layers(markup: string): (name: string) => HTMLElement {
 	document.body.innerHTML = markup
-	return Object.fromEntries(
-		[...document.body.querySelectorAll<HTMLElement>('[data-name]')].map((element) => [
-			element.dataset.name,
-			element,
-		]),
-	)
+	return (name) => {
+		const element = document.body.querySelector<HTMLElement>(`[data-name="${name}"]`)
+		if (!element) throw new Error(`No element named ${name}`)
+		return element
+	}
 }
 
 describe('closeOnOutside', () => {
@@ -61,11 +60,11 @@ describe('closeOnOutside', () => {
 			true,
 		],
 	])('a pointerdown in %s', (_name, markup, closes) => {
-		const { popover, target } = layers(markup)
+		const named = layers(markup)
 		const close = vi.fn()
-		stop = closeOnOutside(() => [popover], close)
+		stop = closeOnOutside(() => [named('popover')], close)
 
-		target!.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+		named('target').dispatchEvent(new Event('pointerdown', { bubbles: true }))
 
 		expect(close).toHaveBeenCalledTimes(closes ? 1 : 0)
 	})
