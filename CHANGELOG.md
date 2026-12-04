@@ -13,10 +13,16 @@ that each package had its own version, named in each release heading.
 - `@vieo-io/ui`: a Solid `Tabs` can host a pane's tab strip. `tabAttributes(tab)` gives each tab's element a ref, a class, `data-*` attributes, and handlers of its own, and runs once for each tab value, so what it makes for the tab, such as a drag registration, lives as long as the tab. A tab's `tooltip`, text or rich content, opens from its label, or from its icon when it is pinned. `closeButtons` draws each close mark as a button named `Close <label>`, outside the tab order, and makes the tab a `div` that Enter and Space select. `scrollLabel` lets the list scroll sideways with an arrow on each side that has more, a fade, and the selected tab or one reached by keyboard scrolled into view. `trailing` draws something straight after the tabs, and `class` and `ref` go on the root.
 - `@vieo-io/ui`: with `onClose`, a middle click closes an unpinned tab, without the browser's autoscroll or the paste it does on Linux.
 - `@vieo-io/ui/core`: `watchTabScroll`, `scrollTabs`, and `revealTab`, for a tab list an app scrolls itself.
+- `@vieo-io/ui`: a Solid `Tree` can draw an app's sidebar. `rowProps(node)` gives each row a ref, a class, a title, `data-*` attributes, and handlers that run as well as the tree's, once for each node id. `TreeNode<T>` takes the app's own record as `data`. A node with `expandable` is a folder before its children load, and opens to an empty group. `onExpandedChange` is told `{ deep: true }` for an Alt-click on a folder or its twisty. `before(parentId, level)` draws a row first in the tree and in each open group, such as one naming a new folder. A node takes `trailing`, beside the label and outside its name, `iconClass`, and `disabled`, which can't be opened and which type-ahead passes over. `currentKind='true'` marks the current row for a picker. `--vds-tree-inset`, `--vds-tree-font-size`, and `--vds-tree-twisty-size` set a row's inset, text size, and twisty.
 
 ### Changed
 
 - `@vieo-io/ui`: a Solid `Tabs` keys its tabs by `value`, so a tab passed as a fresh object keeps its element and its focus.
+- `@vieo-io/ui`: a Solid `Tree` keys its rows by node id, so a refetch that returns fresh nodes keeps the rows and their focus. Each row and its group sit in a `vds-tree__branch` with role `none`, so a row can stick to the top of its own branch.
+
+### Fixed
+
+- `@vieo-io/ui`: a `Tree` row whose id holds a space keeps its name, and a click among a row's actions no longer opens the row.
 
 ## @vieo-io/ui 0.12.0 (2026-12-04)
 

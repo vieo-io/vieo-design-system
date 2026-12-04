@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal, flush } from 'solid-js'
+import { createSignal, flush, onCleanup } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 import { Icon } from '../../src/solid/Icon'
-import { Tree, type TreeNode } from '../../src/solid/Tree'
+import { Tree, type TreeNode, type TreeProps } from '../../src/solid/Tree'
 
 const NODES: TreeNode[] = [
 	{
@@ -210,3 +210,202 @@ function renderRows(nodes: TreeNode[]) {
 		/>
 	))
 }
+
+type Page = { path: string }
+
+const PAGES: TreeNode<Page>[] = [
+	{ id: 'folder:Home', label: 'Home', expandable: true, data: { path: 'Home' } },
+	{ id: 'page:x/Row 00.md', label: 'Row 00', meta: 'Today', data: { path: 'x/Row 00.md' } },
+	{ id: 'page:Locked', label: 'Locked', disabled: true, data: { path: 'Locked' } },
+	{ id: 'page:Later', label: 'Later', data: { path: 'Later' } },
+]
+
+/** A tree of `PAGES` whose expansion follows its own calls, with `extra` over the props. */
+function renderPages(extra: Partial<TreeProps<Page>> = {}, initial: string[] = []) {
+	const [expanded, setExpanded] = createSignal(initial)
+	const onExpandedChange = vi.fn((id: string, open: boolean) =>
+		setExpanded((ids) => (open ? [...ids, id] : ids.filter((other) => other !== id))),
+	)
+	const onOpen = vi.fn()
+	render(() => (
+		<Tree<Page>
+			label='Pages'
+			nodes={PAGES}
+			expanded={expanded()}
+			onExpandedChange={onExpandedChange}
+			onOpen={onOpen}
+			{...extra}
+		/>
+	))
+	const item = (name: string) => screen.getByRole('treeitem', { name })
+	return { item, onExpandedChange, onOpen }
+}
+
+describe('Tree for an app sidebar', () => {
+	it("spreads rowProps on each row beside the tree's own handlers, with the node's data", () => {
+		const refs: HTMLElement[] = []
+		const menu = vi.fn()
+		const { item, onOpen } = renderPages({
+			rowProps: (node) => ({
+				ref: (element) => refs.push(element),
+				class: 'tree-row',
+				title: node().data?.path,
+				'data-path': node().data?.path,
+				onContextMenu: () => menu(node().data?.path),
+				onClick: () => menu('clicked'),
+			}),
+		})
+		const row = item('Row 00 Today')
+		expect(refs).toEqual(screen.getAllByRole('treeitem'))
+		expect(row.className).toBe('vds-tree__item tree-row')
+		expect([row.title, row.dataset.path]).toEqual(['x/Row 00.md', 'x/Row 00.md'])
+		fireEvent.contextMenu(row)
+		fireEvent.click(row)
+		expect(menu.mock.calls).toEqual([['x/Row 00.md'], ['clicked']])
+		expect(onOpen).toHaveBeenCalledWith(
+			expect.objectContaining({ data: { path: 'x/Row 00.md' } }),
+		)
+	})
+
+	it('keeps each row, its focus, and what rowProps made when the app passes fresh nodes', () => {
+		const [nodes, setNodes] = createSignal(PAGES)
+		const made = vi.fn()
+		const gone = vi.fn()
+		render(() => (
+			<Tree<Page>
+				label='Pages'
+				nodes={nodes()}
+				expanded={[]}
+				onExpandedChange={() => {}}
+				onOpen={() => {}}
+				rowProps={(node) => {
+					made()
+					onCleanup(gone)
+					return {
+						get title() {
+							return node().label
+						},
+					}
+				}}
+			/>
+		))
+		const row = screen.getByRole('treeitem', { name: 'Later' })
+		row.focus()
+		setNodes(
+			PAGES.map((node) => ({ ...node, label: node.label === 'Later' ? 'Soon' : node.label })),
+		)
+		flush()
+		expect(screen.getByRole('treeitem', { name: 'Soon' })).toBe(row)
+		expect(document.activeElement).toBe(row)
+		expect(row.title).toBe('Soon')
+		expect(made).toHaveBeenCalledTimes(4)
+
+		setNodes(PAGES.slice(0, 3))
+		flush()
+		expect(gone).toHaveBeenCalledTimes(1)
+	})
+
+	it('names a row whose id holds a space by its label and meta', () => {
+		const { item } = renderPages()
+		expect(item('Row 00 Today').id).not.toMatch(/\s/)
+	})
+
+	it('an expandable node with no children is a folder, and opens to an empty group', () => {
+		const { item, onExpandedChange } = renderPages()
+		const home = item('Home')
+		expect(home.getAttribute('aria-expanded')).toBe('false')
+		expect(home.querySelector('.vds-tree__twisty svg')).not.toBeNull()
+		home.focus()
+		fireEvent.keyDown(home, { key: 'ArrowRight' })
+		flush()
+		expect(onExpandedChange).toHaveBeenCalledWith('folder:Home', true)
+		expect(home.getAttribute('aria-expanded')).toBe('true')
+		const group = document.getElementById(home.getAttribute('aria-owns') ?? '')
+		expect(group?.getAttribute('role')).toBe('group')
+	})
+
+	it('Alt-click on a twisty or a folder row asks for a deep change, and a plain twisty click a shallow one', () => {
+		const { item, onExpandedChange, onOpen } = renderPages()
+		const twisty = () => item('Home').querySelector('.vds-tree__twisty') as Element
+		fireEvent.click(twisty(), { altKey: true })
+		flush()
+		fireEvent.click(twisty())
+		flush()
+		fireEvent.click(item('Home'), { altKey: true })
+		flush()
+		expect(onExpandedChange.mock.calls).toEqual([
+			['folder:Home', true, { deep: true }],
+			['folder:Home', false, { deep: false }],
+			['folder:Home', true, { deep: true }],
+		])
+		expect(onOpen).not.toHaveBeenCalled()
+	})
+
+	it('draws before first in the tree and first in each open group', () => {
+		renderPages(
+			{
+				before: (parent, level) => (
+					<div>
+						New folder in {parent ?? 'the root'} at {level}
+					</div>
+				),
+			},
+			['folder:Home'],
+		)
+		const tree = screen.getByRole('tree')
+		expect(tree.firstElementChild?.textContent).toBe('New folder in the root at 1')
+		const group = tree.querySelector('.vds-tree__group')
+		expect(group?.firstElementChild?.textContent).toBe('New folder in folder:Home at 2')
+	})
+
+	it("draws trailing beside the label and outside the row's name, and iconClass on the icon", () => {
+		renderRows([
+			{
+				id: 'plans',
+				label: 'Plans',
+				icon: 'folder',
+				iconClass: 'kind-log',
+				trailing: <b>Shared</b>,
+			},
+		])
+		const row = screen.getByRole('treeitem', { name: 'Plans' })
+		expect(row.querySelector('.vds-tree__line .vds-tree__trailing')?.textContent).toBe('Shared')
+		expect(row.querySelector('.vds-tree__icon')?.classList.contains('kind-log')).toBe(true)
+	})
+
+	it('a disabled row does not open, is marked disabled, and type-ahead passes over it', () => {
+		const { item, onOpen } = renderPages()
+		const locked = item('Locked')
+		expect(locked.getAttribute('aria-disabled')).toBe('true')
+		fireEvent.click(locked)
+		fireEvent.keyDown(locked, { key: 'Enter' })
+		expect(onOpen).not.toHaveBeenCalled()
+
+		item('Home').focus()
+		fireEvent.keyDown(item('Home'), { key: 'l' })
+		expect(document.activeElement).toBe(item('Later'))
+		fireEvent.keyDown(item('Later'), { key: 'ArrowUp' })
+		expect(document.activeElement, 'arrows still reach it').toBe(locked)
+	})
+
+	it('wraps each row and its group in a branch that has no role of its own', () => {
+		const { item } = renderPages({}, ['folder:Home'])
+		const branch = item('Home').parentElement
+		expect(branch?.className).toBe('vds-tree__branch')
+		expect(branch?.getAttribute('role')).toBe('none')
+		expect(branch?.querySelector(':scope > .vds-tree__group')).not.toBeNull()
+	})
+
+	it('a click among the actions does not open the row', () => {
+		const { onOpen } = renderPages({
+			actions: (node) => <button type='button'>More for {node.label}</button>,
+		})
+		fireEvent.click(screen.getByRole('button', { name: 'More for Later' }))
+		expect(onOpen).not.toHaveBeenCalled()
+	})
+
+	it('marks the current row with the aria-current it is given', () => {
+		const { item } = renderPages({ current: 'page:Later', currentKind: 'true' })
+		expect(item('Later').getAttribute('aria-current')).toBe('true')
+	})
+})
