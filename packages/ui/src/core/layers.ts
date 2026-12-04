@@ -3,13 +3,17 @@ import { autoUpdate, computePosition, flip, offset, type Placement, shift } from
 /** Open modal dialogs, oldest first, so only the top one answers Escape. */
 const DIALOGS: object[] = []
 
+/**
+ * Calls `close` on a pointerdown outside `inside`. A layer opened from inside, such as a menu portalled to the body,
+ * counts as inside, however deep, whatever drew it: the expanded trigger's `aria-controls` names it.
+ */
 export function closeOnOutside(
 	inside: () => (Element | undefined)[],
 	close: () => void,
 ): () => void {
 	const onPointerDown = (event: PointerEvent) => {
 		const target = event.target as Node | null
-		if (target && inside().some((element) => element?.contains(target))) return
+		if (target && withinLayers(target, inside())) return
 		close()
 	}
 	document.addEventListener('pointerdown', onPointerDown, true)
@@ -41,4 +45,23 @@ export function pushDialog(dialog: object): () => void {
 		const at = DIALOGS.indexOf(dialog)
 		if (at >= 0) DIALOGS.splice(at, 1)
 	}
+}
+
+function withinLayers(target: Node, layers: (Element | undefined)[]): boolean {
+	const seen = new Set<Element>()
+	const queue = layers.filter((layer) => layer !== undefined)
+	for (let layer = queue.pop(); layer; layer = queue.pop()) {
+		if (seen.has(layer)) continue
+
+		seen.add(layer)
+		if (layer.contains(target)) return true
+
+		for (const trigger of layer.querySelectorAll("[aria-expanded='true'][aria-controls]"))
+			for (const id of trigger.getAttribute('aria-controls')!.split(/\s+/)) {
+				const opened = document.getElementById(id)
+				if (opened) queue.push(opened)
+			}
+	}
+
+	return false
 }
