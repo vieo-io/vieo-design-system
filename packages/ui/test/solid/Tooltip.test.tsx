@@ -57,4 +57,26 @@ describe('Tooltip', () => {
 		flush()
 		expect(screen.queryByRole('tooltip')).toBeNull()
 	})
+
+	it('draws rich content from a function, and the trigger is described by its text', () => {
+		render(() => (
+			<Tooltip
+				content={() => (
+					<>
+						<span class='vds-tooltip__muted'>Notes / Plans /</span>{' '}
+						<strong>Weekly plan</strong>
+					</>
+				)}
+			>
+				{(trigger) => <button {...trigger}>Weekly plan</button>}
+			</Tooltip>
+		))
+		const button = screen.getByRole('button', { name: 'Weekly plan' })
+		fireEvent.focus(button)
+		flush()
+		const tooltip = screen.getByRole('tooltip')
+		expect(tooltip.querySelector('strong')?.textContent).toBe('Weekly plan')
+		expect(button.getAttribute('aria-describedby')).toBe(tooltip.id)
+		expect(tooltip.textContent).toBe('Notes / Plans / Weekly plan')
+	})
 })

@@ -12,3 +12,12 @@
 	line-height: var(--line-ui);
 	pointer-events: none;
 }
+
+/* The quieter part of rich content, such as the folders before a name. */
+.vds-tooltip__muted {
+	color: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+.vds-tooltip strong {
+	font-weight: var(--weight-strong);
+}

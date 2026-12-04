@@ -9,6 +9,7 @@ that each package had its own version, named in each release heading.
 
 - `@vieo-io/ui`: icons for an app's shell: `branch`, `clock`, `cloud-off`, `file`, `history`, `layout-compact`, `layout-grid`, `layout-list`, `lightbulb`, `message-alert`, `octagon-alert`, `page`, `printer`, `refresh`, `sidebar`, `sidebar-right`, and `triangle-alert`. `file` and `page` draw `document`.
 - `@vieo-io/ui`: `ContextMenu`, a `Menu` the app opens at a client point, such as where the pointer right-clicked, with `at={{ x, y, target }}` (a `MouseEvent` will do) and closes from `onClose`. It has a `Menu`'s keys, typeahead, and closing, and Escape or a choice puts focus back where it was. A `Popover` or `Menu` holding `target` counts the menu as inside, so a click in it leaves them open.
+- `@vieo-io/ui`: a Solid `Tooltip`'s `content` can be a function drawing richer content, such as a folder path before a name. The trigger's accessible description is that content's text. `vds-tooltip__muted` sets a part of it quieter, and `strong` is drawn at the strong weight.
 
 ## @vieo-io/ui 0.12.0 (2026-12-04)
 

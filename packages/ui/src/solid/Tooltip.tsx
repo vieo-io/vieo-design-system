@@ -6,7 +6,11 @@ import type { TriggerProps } from './trigger'
 
 export type TooltipProps = {
 	children: (props: TriggerProps) => JSX.Element
-	content: string
+	/**
+	 * Text, or a function drawing richer content, such as a folder path before a name. The trigger's accessible
+	 * description is the text of whatever it draws.
+	 */
+	content: string | (() => JSX.Element)
 	placement?: Placement
 	/** Asked as the tooltip is about to open, which it does only on true. */
 	when?: () => boolean
@@ -58,7 +62,7 @@ export function Tooltip(props: TooltipProps) {
 			<Show when={open()}>
 				<Portal>
 					<div ref={setContent} id={id} class='vds-tooltip' role='tooltip'>
-						{props.content}
+						{typeof props.content === 'function' ? props.content() : props.content}
 					</div>
 				</Portal>
 			</Show>
