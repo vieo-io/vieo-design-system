@@ -5,6 +5,10 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: a `Menu` item with `checked` is a radio item, one of a set the person picks one of, and the checked one has a check at its end. Items with a `section` sit in a group under its heading, so a menu can list a person's own workspaces and those shared with them apart.
+
 ## @vieo-io/ui 0.10.1 (2026-12-04)
 
 ### Added

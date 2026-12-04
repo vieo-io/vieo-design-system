@@ -62,6 +62,12 @@ for (const design of DESIGNS)
 			await page.screenshot({ path: join(dir, 'menu.png') })
 			await page.keyboard.press('Escape')
 
+			await page.getByRole('button', { name: 'Workspaces' }).click()
+			await expect(page.getByRole('group', { name: 'Shared with you' })).toBeVisible()
+			await audit(page, 'menu with groups')
+			await page.screenshot({ path: join(dir, 'menu-groups.png') })
+			await page.keyboard.press('Escape')
+
 			await page.getByRole('button', { name: 'Share' }).click()
 			await expect(page.getByRole('dialog', { name: 'Share' })).toBeVisible()
 			await audit(page, 'popover')
