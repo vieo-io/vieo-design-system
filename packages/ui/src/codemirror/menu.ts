@@ -1,11 +1,11 @@
 import type { autocompletion, Completion, CompletionSection } from '@codemirror/autocomplete'
 import { EditorView } from '@codemirror/view'
-import { PATHS } from '../core/paths.js'
+import { type IconName, iconElement } from '../core/icon.js'
 
 export type MenuCompletion = Completion & {
 	/** A quiet note at the row's end, such as the Markdown a block writes. */
 	hint?: string
-	vdsIcon?: keyof typeof PATHS
+	vdsIcon?: IconName
 }
 
 type CompletionConfig = NonNullable<Parameters<typeof autocompletion>[0]>
@@ -19,7 +19,7 @@ export const menuAutocompletion = {
 	optionClass: () => 'vds-menu__item',
 	icons: false,
 	addToOptions: [
-		{ render: (completion: MenuCompletion) => iconElement(completion.vdsIcon), position: 20 },
+		{ render: (completion: MenuCompletion) => iconFor(completion.vdsIcon), position: 20 },
 		{ render: (completion: MenuCompletion) => hintElement(completion.hint), position: 90 },
 	],
 } satisfies CompletionConfig
@@ -76,8 +76,6 @@ export const menuTheme: ReturnType<typeof EditorView.theme> = EditorView.theme({
 	},
 })
 
-const SVG = 'http://www.w3.org/2000/svg'
-
 /**
  * Ranks each named section by where its first completion comes, and gives it a `vds-menu__section` heading, unless the
  * section already has a rank or a heading of its own. CodeMirror otherwise sorts the sections by name, and draws a
@@ -109,24 +107,8 @@ function hintElement(hint: string | undefined): HTMLElement | null {
 	return element
 }
 
-/** The `Icon` components' SVG, built without a framework. */
-function iconElement(name: keyof typeof PATHS | undefined): SVGElement | null {
-	if (!name) return null
-	const svg = document.createElementNS(SVG, 'svg')
-	for (const [attribute, value] of Object.entries({
-		class: 'vds-icon',
-		viewBox: '0 0 24 24',
-		fill: 'none',
-		stroke: 'currentColor',
-		'stroke-width': '1.7',
-		'stroke-linecap': 'round',
-		'stroke-linejoin': 'round',
-		'aria-hidden': 'true',
-	}))
-		svg.setAttribute(attribute, value)
-	const path = svg.appendChild(document.createElementNS(SVG, 'path'))
-	path.setAttribute('d', PATHS[name])
-	return svg
+function iconFor(name: IconName | undefined): SVGSVGElement | null {
+	return name ? iconElement(name) : null
 }
 
 function sectionHeader(section: CompletionSection): HTMLElement {

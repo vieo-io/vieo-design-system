@@ -5,6 +5,10 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui/core`: `iconElement(name)` draws an icon's SVG without a framework, for markup an app builds itself, such as a CodeMirror panel.
+
 ## @vieo-io/ui 0.10.0 (2026-12-04)
 
 ### Added
