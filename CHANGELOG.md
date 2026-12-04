@@ -5,6 +5,12 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.13.1 (2026-12-04)
+
+### Fixed
+
+- `@vieo-io/ui`: a Solid `Menu` or `ContextMenu` given its items from a signal or memo opens without Solid's dev warning about a value read outside a tracking scope.
+
 ## @vieo-io/ui 0.13.0 (2026-12-04)
 
 ### Added
