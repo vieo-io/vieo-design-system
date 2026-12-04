@@ -16,7 +16,8 @@ import {
 	Tooltip,
 } from '@vieo-io/ui'
 import { createSignal } from 'solid-js'
-import { applyLook, lookFromUrl } from './look'
+import { EditorListStory } from './EditorListStory'
+import { applyLook, isDark, lookFromUrl } from './look'
 import { SettingsSearchStory } from './SettingsSearchStory'
 import { Toolbar } from './Toolbar'
 
@@ -288,6 +289,9 @@ export function Gallery() {
 							</Button>
 						</div>
 					</Dialog>
+				</Section>
+				<Section name='editor-list' title='Editor list'>
+					<EditorListStory dark={isDark(look())} />
 				</Section>
 			</main>
 		</>

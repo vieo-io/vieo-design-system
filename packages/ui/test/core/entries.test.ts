@@ -54,6 +54,7 @@ function sourceOf(specifier: string): string {
 }
 
 it.each([
+	['codemirror', ['solid-js', '@solidjs/web', 'react']],
 	['core', ['solid-js', '@solidjs/web', 'react']],
 	['react', ['solid-js', '@solidjs/web']],
 	['solid', ['react']],
@@ -70,7 +71,7 @@ it('every dependency is a package the core entry reaches', () => {
 	).toEqual([])
 })
 
-it.each(['core', 'react', 'solid'])(
+it.each(['codemirror', 'core', 'react', 'solid'])(
 	'every package the %s entry reaches is a dependency or a peer',
 	(entry) => {
 		const { dependencies = {}, peerDependencies } = readManifest()
@@ -98,7 +99,7 @@ it('every peer is optional', () => {
 
 it('every peer is a package an entry reaches', () => {
 	const reached = new Set(
-		['core', 'react', 'solid'].flatMap((entry) => [...packagesReached(entry)]),
+		['codemirror', 'core', 'react', 'solid'].flatMap((entry) => [...packagesReached(entry)]),
 	)
 	expect(
 		Object.keys(readManifest().peerDependencies).filter((name) => !reached.has(name)),
@@ -106,15 +107,18 @@ it('every peer is a package an entry reaches', () => {
 })
 
 // Node, which loads a dependency's built files in an app's tests, resolves a relative import only by its full name.
-it.each(['core', 'react'])('every relative import in the %s entry names its .js file', (entry) => {
-	const files = readdirSync(join(SRC, entry), { recursive: true, encoding: 'utf8' }).filter(
-		(file) => /\.tsx?$/.test(file),
-	)
-	const bare = files.flatMap((file) =>
-		[...readFileSync(join(SRC, entry, file), 'utf8').matchAll(/from '(\.[^']+)'/g)]
-			.map(([, from]) => from)
-			.filter((from) => !from?.endsWith('.js'))
-			.map((from) => `${file}: ${from}`),
-	)
-	expect(bare).toEqual([])
-})
+it.each(['codemirror', 'core', 'react'])(
+	'every relative import in the %s entry names its .js file',
+	(entry) => {
+		const files = readdirSync(join(SRC, entry), { recursive: true, encoding: 'utf8' }).filter(
+			(file) => /\.tsx?$/.test(file),
+		)
+		const bare = files.flatMap((file) =>
+			[...readFileSync(join(SRC, entry, file), 'utf8').matchAll(/from '(\.[^']+)'/g)]
+				.map(([, from]) => from)
+				.filter((from) => !from?.endsWith('.js'))
+				.map((from) => `${file}: ${from}`),
+		)
+		expect(bare).toEqual([])
+	},
+)

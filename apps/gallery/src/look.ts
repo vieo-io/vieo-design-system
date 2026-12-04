@@ -27,6 +27,12 @@ export function applyLook(look: Look): void {
 	history.replaceState(null, '', url)
 }
 
+/** Whether the look draws dark, as the system theme does when the machine prefers it. */
+export function isDark(look: Look): boolean {
+	if (look.theme === 'system') return matchMedia('(prefers-color-scheme: dark)').matches
+	return look.theme === 'dark'
+}
+
 export function label(name: string): string {
 	return name.charAt(0).toUpperCase() + name.slice(1)
 }

@@ -7,5 +7,5 @@
 		"outDir": "dist",
 		"types": []
 	},
-	"include": ["src/react"]
+	"include": ["src/react", "src/codemirror"]
 }

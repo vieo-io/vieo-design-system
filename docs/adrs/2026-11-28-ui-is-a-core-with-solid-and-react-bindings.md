@@ -8,7 +8,9 @@ date: 2026-11-28
 
 Amended by [The tokens and the fonts ship in `@vieo-io/ui`](2026-11-29-tokens-and-fonts-ship-in-ui.md): the tokens the
 stylesheet reads are in this package. Amended by [A binding's packages are optional peers](2026-11-29-a-bindings-packages-are-optional-peers.md):
-the Solid binding's other packages are optional peers too, and ui has no dependencies.
+the Solid binding's other packages are optional peers too, and ui has no dependencies. Extended by
+[CodeMirror's lists draw as a `vds-menu`](2026-12-04-codemirror-lists-draw-as-a-vds-menu.md): a fifth entry,
+`@vieo-io/ui/codemirror`, holds CodeMirror config.
 
 Amends [Components are Solid 2.0](2026-11-21-components-are-solid-2-on-primitives.md), which said "React apps keep
 their own components until each one moves to Solid". Supersedes vieo-core's

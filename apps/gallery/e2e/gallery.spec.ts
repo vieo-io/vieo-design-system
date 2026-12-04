@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 import { DESIGNS } from '@vieo-io/ui/tokens'
 
 /** Where the screenshots go. Each run overwrites the last. */
@@ -22,7 +22,14 @@ const SECTIONS = [
 	'palette',
 	'settings-search',
 	'overlays',
+	'editor-list',
 ]
+
+/**
+ * axe expects a scrollable region to take focus. An editor's list stays unfocusable so typing stays in the editor, and
+ * the editor's arrow and page keys scroll it.
+ */
+const SCROLLED_FROM_THE_EDITOR = 'scrollable-region-focusable'
 
 const TABLET = { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true }
 
@@ -73,6 +80,15 @@ for (const design of DESIGNS)
 			await page.keyboard.press('Escape')
 			await expect(page.getByRole('dialog')).toHaveCount(0)
 
+			const list = await openSlashList(page)
+			await audit(page, 'editor list', [SCROLLED_FROM_THE_EDITOR])
+			await page.screenshot({ path: join(dir, 'editor-list-open.png') })
+			await page.keyboard.press('PageDown')
+			await expect
+				.poll(() => list.getByRole('listbox').evaluate((box) => box.scrollTop))
+				.toBeGreaterThan(0)
+			await page.keyboard.press('Escape')
+
 			const search = page.locator("[data-component='settings-search']")
 			await search.getByRole('option', { name: /Text colour/ }).click()
 			await expect(page.locator('#setting-text-colour')).toBeFocused()
@@ -87,6 +103,43 @@ for (const design of DESIGNS)
 
 			expect.soft(diagnostics, 'Solid dev diagnostics').toEqual([])
 		})
+
+for (const design of DESIGNS)
+	for (const theme of ['light', 'dark'])
+		test(`the editor's / list draws as the Menu does, in ${design}, ${theme}`, async ({
+			page,
+		}) => {
+			await page.goto(`/?design=${design}&theme=${theme}`)
+			await page.getByRole('button', { name: 'Page actions' }).click()
+			const menu = await menuLook(page.getByRole('menu'), page.getByRole('menuitem').first())
+			const maxHeight = await page
+				.getByRole('menu')
+				.evaluate((box) => getComputedStyle(box).maxHeight)
+			await page.keyboard.press('Escape')
+			const list = await openSlashList(page)
+			expect(await menuLook(list, list.locator('li[aria-selected=true]'))).toEqual(menu)
+			expect(
+				await list.getByRole('listbox').evaluate((box) => getComputedStyle(box).maxHeight),
+			).toBe(maxHeight)
+		})
+
+test('a menu taller than its limit scrolls, and its rows keep their height', async ({ page }) => {
+	await page.goto('/?design=vieo')
+	await page.getByRole('button', { name: 'Page actions' }).click()
+	const menu = page.getByRole('menu')
+	const sizes = await menu.evaluate((box) => {
+		box.style.setProperty('--vds-menu-max-height', '60px')
+		return {
+			rowHeight: Number.parseFloat(getComputedStyle(box).getPropertyValue('--row-height')),
+			rows: [...box.querySelectorAll('[role=menuitem]')].map(
+				(row) => row.getBoundingClientRect().height,
+			),
+			scrolls: box.scrollHeight > box.clientHeight,
+		}
+	})
+	expect(sizes.rows).toEqual(sizes.rows.map(() => sizes.rowHeight))
+	expect(sizes.scrolls).toBe(true)
+})
 
 for (const design of DESIGNS)
 	test(`a split button's caret is at most half its main part's width, at each size, in ${design}`, async ({
@@ -160,8 +213,11 @@ for (const [pointer, device] of [
 		})
 	})
 
-async function audit(page: Page, state: string) {
-	const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze()
+async function audit(page: Page, state: string, skipRules: string[] = []) {
+	const { violations } = await new AxeBuilder({ page })
+		.withTags(WCAG)
+		.disableRules(skipRules)
+		.analyze()
 	expect
 		.soft(
 			violations.flatMap((violation) =>
@@ -173,4 +229,43 @@ async function audit(page: Page, state: string) {
 			'axe violations',
 		)
 		.toEqual([])
+}
+
+/** What a menu and its active row look like, as the computed styles a reader sees. */
+async function menuLook(menu: Locator, active: Locator) {
+	const pick = (element: Element, names: string[]) => {
+		const style = getComputedStyle(element)
+		return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]))
+	}
+	return {
+		menu: await menu.evaluate(pick, [
+			'background-color',
+			'border-top-color',
+			'border-top-width',
+			'border-radius',
+			'box-shadow',
+			'font-family',
+		]),
+		row: await active.evaluate(pick, [
+			'background-color',
+			'color',
+			'font-family',
+			'font-size',
+			'height',
+			'padding-left',
+			'border-radius',
+		]),
+		icon: await active.locator('.vds-icon').evaluate(pick, ['color', 'width', 'height']),
+	}
+}
+
+/** Types a `/` on the editor's blank last line and waits for its list. */
+async function openSlashList(page: Page): Promise<Locator> {
+	const editor = page.getByRole('textbox', { name: 'Note' })
+	await editor.click()
+	await page.keyboard.press('Control+End')
+	await page.keyboard.type('/')
+	const list = page.locator('.cm-tooltip-autocomplete')
+	await expect(list.getByRole('option').first()).toBeVisible()
+	return list
 }

@@ -1,11 +1,15 @@
 .vds-menu {
+	--vds-menu-max-height: min(24rem, 70vh);
 	display: flex;
 	flex-direction: column;
+	max-height: var(--vds-menu-max-height);
+	overflow-y: auto;
 	padding: var(--space-1);
 }
 
 .vds-menu__item {
 	display: flex;
+	flex: none;
 	align-items: center;
 	gap: var(--space-2);
 	height: var(--row-height);
@@ -15,13 +19,19 @@
 	background: transparent;
 	color: var(--text);
 	font: inherit;
-	font-size: var(--font-ui);
+	font-size: var(--font-sm);
 	text-align: start;
 	cursor: pointer;
 }
 
+.vds-menu__item .vds-icon {
+	color: var(--muted);
+}
+
+/* A list whose focus stays in an input or an editor marks its active row selected. */
 .vds-menu__item:hover,
-.vds-menu__item:focus {
+.vds-menu__item:focus,
+.vds-menu__item[aria-selected="true"] {
 	outline: none;
 	background: var(--bg-hover);
 }
@@ -31,7 +41,8 @@
 	cursor: not-allowed;
 }
 
-.vds-menu__item--danger {
+.vds-menu__item--danger,
+.vds-menu__item--danger .vds-icon {
 	color: var(--danger);
 }
 
@@ -47,10 +58,39 @@
 
 .vds-menu__description {
 	color: var(--muted);
-	font-size: var(--font-sm);
+	font-size: var(--font-xs);
 }
 
 .vds-menu__item:has(.vds-menu__lines) {
 	height: auto;
 	min-height: var(--row-height);
+}
+
+.vds-menu__hint {
+	margin-inline-start: auto;
+	padding-inline-start: var(--space-3);
+	color: var(--muted);
+	font-family: var(--font-family-mono);
+	font-size: var(--font-xs);
+	white-space: pre;
+}
+
+.vds-menu__section {
+	flex: none;
+	padding: var(--space-1) var(--space-2);
+	color: var(--muted);
+	font-size: var(--font-xs);
+	font-weight: 600;
+	cursor: default;
+}
+
+.vds-menu__section:not(:first-child) {
+	margin-top: var(--space-1);
+}
+
+.vds-menu__separator {
+	flex: none;
+	height: 1px;
+	margin: var(--space-1) 0;
+	background: var(--border);
 }
