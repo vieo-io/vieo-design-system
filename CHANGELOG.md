@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.10.0 (2026-12-04)
+
 ### Added
 
 - `@vieo-io/ui/codemirror`: `menuAutocompletion` and `menuTheme` draw CodeMirror's autocomplete list as a `vds-menu`, with an icon before each label and a hint after it, and `menuSections` heads each section and keeps them in the order the completions give.
