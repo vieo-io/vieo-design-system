@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.10.4 (2026-12-04)
+
 ### Fixed
 
 - `@vieo-io/ui`: a disabled primary or danger `Button` draws on the surface like any other disabled button, so its muted label is never set on the accent or danger colour.
