@@ -34,22 +34,18 @@ export function focusSelectedTab(list: HTMLElement | null | undefined): void {
 
 /**
  * What a key pressed on a tab does: select a tab, close the focused one, or nothing. Delete and Backspace
- * close only when the list closes tabs, and never a pinned tab. With `pressable`, for a tab that isn't a `<button>`,
- * Enter and Space select the focused tab.
+ * close only when the list closes tabs, and never a pinned tab.
  */
 export function tabKey(
 	key: string,
 	tabs: readonly TabBase[],
 	focused: number,
 	closes: boolean,
-	pressable = false,
 ): { select: number } | { close: number } | undefined {
-	const tab = tabs[focused]
-	if (key === 'Delete' || key === 'Backspace')
+	if (key === 'Delete' || key === 'Backspace') {
+		const tab = tabs[focused]
 		return closes && tab && !tab.pinned ? { close: focused } : undefined
-
-	if (key === 'Enter' || key === ' ')
-		return pressable && tab && !tab.disabled ? { select: focused } : undefined
+	}
 
 	const move = moveFor(key, tabs, focused, 'horizontal')
 	return move === undefined || move < 0 ? undefined : { select: move }

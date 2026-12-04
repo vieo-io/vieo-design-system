@@ -81,7 +81,6 @@ export function TabsStory() {
 						label='Open pages in a strip'
 						variant='pills'
 						scrollLabel='tabs'
-						closeButtons
 						tabs={pages().map(withPath)}
 						value={page()}
 						panelId='gallery-pane'

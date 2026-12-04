@@ -326,10 +326,15 @@ describe('Tabs for a pane strip', () => {
 		const presents = screen.getByRole('tab', { name: 'Presents' })
 		expect(presents.hasAttribute('title')).toBe(false)
 
-		fireEvent.pointerEnter(presents.querySelector('.vds-tabs__close') as Element)
+		const close = presents.querySelector('.vds-tabs__close') as Element
+		fireEvent.pointerEnter(close)
 		vi.advanceTimersByTime(500)
 		flush()
-		expect(screen.queryByRole('tooltip')).toBeNull()
+		expect(screen.getByRole('tooltip').textContent, "the close mark's own").toBe(
+			'Close Presents',
+		)
+		fireEvent.pointerLeave(close)
+		flush()
 
 		fireEvent.pointerEnter(presents.querySelector('.vds-tabs__label') as Element)
 		vi.advanceTimersByTime(500)
@@ -347,35 +352,26 @@ describe('Tabs for a pane strip', () => {
 		expect(screen.getByRole('tooltip').textContent).toBe('Work / Tracker')
 	})
 
-	it('with closeButtons each tab is a div with a real close button out of the tab order', () => {
+	it('the close mark says Close and the label on hover, and holds nothing a tab can focus', () => {
 		vi.useFakeTimers()
-		const { onChange, onClose } = renderStrip({ closeButtons: true })
+		const { onChange, onClose } = renderStrip()
 		const presents = screen.getByRole('tab', { name: 'Presents' })
-		expect(presents.tagName).toBe('DIV')
-		expect(presents.hasAttribute('type')).toBe(false)
-		const close = screen.getByRole('button', { name: 'Close Presents' })
-		expect(close.getAttribute('tabindex')).toBe('-1')
-		expect(close.className).toBe('vds-tabs__close')
-		expect(screen.queryByRole('button', { name: 'Close Tracker' })).toBeNull()
+		const close = presents.querySelector('.vds-tabs__close') as HTMLElement
+		expect(close.tagName).toBe('SPAN')
+		expect(close.getAttribute('aria-hidden')).toBe('true')
+		expect(presents.querySelectorAll('button, [tabindex]')).toHaveLength(0)
 
 		fireEvent.pointerEnter(close)
 		vi.advanceTimersByTime(500)
 		flush()
 		expect(screen.getByRole('tooltip').textContent).toBe('Close Presents')
+		expect(presents.hasAttribute('aria-describedby'), 'the tab is not described by it').toBe(
+			false,
+		)
 
 		fireEvent.click(close)
 		expect(onClose).toHaveBeenCalledWith('presents')
 		expect(onChange).not.toHaveBeenCalled()
-	})
-
-	it('a div tab is selected by Enter and Space, and closed by Delete', () => {
-		const { onChange, onClose } = renderStrip({ closeButtons: true })
-		const recipes = screen.getByRole('tab', { name: 'Recipes' })
-		fireEvent.keyDown(recipes, { key: 'Enter' })
-		fireEvent.keyDown(recipes, { key: ' ' })
-		expect(onChange.mock.calls).toEqual([['recipes'], ['recipes']])
-		fireEvent.keyDown(recipes, { key: 'Delete' })
-		expect(onClose).toHaveBeenCalledWith('recipes')
 	})
 
 	it('a middle click closes an unpinned tab and stops its autoscroll, and leaves a pinned one', () => {

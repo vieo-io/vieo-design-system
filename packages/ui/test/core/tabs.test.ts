@@ -29,18 +29,6 @@ it.each([
 })
 
 it.each([
-	['Enter selects the focused tab', 'Enter', 1, { select: 1 }],
-	['Space selects the focused tab', ' ', 3, { select: 3 }],
-	['Enter leaves a disabled tab', 'Enter', 2, undefined],
-])('with pressable tabs, %s', (_name, key, focused, expected) => {
-	expect(tabKey(key, TABS, focused, true, true)).toEqual(expected)
-})
-
-it('Enter does nothing to a tab a button already presses', () => {
-	expect(tabKey('Enter', TABS, 1, true)).toBeUndefined()
-})
-
-it.each([
 	['the middle button closes an unpinned tab', 1, 'open', true, true],
 	['the middle button leaves a pinned tab', 1, 'pinned', true, false],
 	['the middle button does nothing where tabs do not close', 1, 'open', false, false],

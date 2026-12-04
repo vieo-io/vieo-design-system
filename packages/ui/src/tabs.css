@@ -251,28 +251,3 @@
 .vds-tabs__arrow--forward {
 	right: 0;
 }
-
-/* A tab drawn as a div, so its close control can be a real button. */
-div.vds-tabs__tab {
-	box-sizing: border-box;
-	user-select: none;
-}
-
-div.vds-tabs__tab[aria-disabled="true"] {
-	cursor: not-allowed;
-	opacity: 0.5;
-}
-
-button.vds-tabs__close {
-	border: 0;
-	background: transparent;
-	color: inherit;
-	font: inherit;
-	cursor: pointer;
-}
-
-button.vds-tabs__close:focus-visible {
-	outline: none;
-	box-shadow: var(--focus-ring);
-	opacity: 1;
-}

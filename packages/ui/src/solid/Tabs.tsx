@@ -1,4 +1,4 @@
-import { Dynamic, For, type JSX, Show } from '@solidjs/web'
+import { For, type JSX, Show } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, createUniqueId, flush, omit } from 'solid-js'
 import { aria } from '../core/aria'
 import { rows } from '../core/roving'
@@ -37,17 +37,13 @@ export type TabsProps = {
 	/** The selected tab's panel, unless `panelId` names one the app draws itself. */
 	children?: JSX.Element
 	class?: string
-	/**
-	 * Draws each unpinned tab's close mark as a button named `Close <label>`, outside the tab order, so the tab itself is
-	 * a `div`. Needs `onClose`.
-	 */
-	closeButtons?: boolean
 	/** Names the tab list for assistive technology. */
 	label: string
 	onChange: (value: string) => void
 	/**
-	 * Draws a close mark on each unpinned tab, and lets Delete or Backspace on the focused tab, or a middle click on
-	 * any, close it.
+	 * Draws a close mark on each unpinned tab, with a `Close <label>` tooltip on hover, and lets Delete or Backspace on
+	 * the focused tab, or a middle click on any, close it. The mark is hidden from assistive technology, since a tab can
+	 * hold nothing focusable.
 	 */
 	onClose?: (value: string) => void
 	panelId?: string
@@ -88,13 +84,7 @@ export function Tabs(props: TabsProps) {
 	}
 	const onKeyDown = (event: KeyboardEvent) => {
 		const focused = rows(list(), 'tab').indexOf(event.target as HTMLElement)
-		const action = tabKey(
-			event.key,
-			props.tabs,
-			focused,
-			props.onClose !== undefined,
-			props.closeButtons,
-		)
+		const action = tabKey(event.key, props.tabs, focused, props.onClose !== undefined)
 		if (!action) return
 		event.preventDefault()
 		if ('close' in action) {
@@ -126,17 +116,14 @@ export function Tabs(props: TabsProps) {
 	const stopMiddleDefaults = (event: MouseEvent) => {
 		if (props.onClose && event.button === 1 && tabAt(event.target)) event.preventDefault()
 	}
-	// Typed as the button it is by default. A div takes the same attributes apart from `type` and `disabled`.
-	const tabTag = () => (props.closeButtons ? 'div' : 'button') as 'button'
 	const tabElement = (
 		tab: () => Tab,
 		attributes: () => TabAttributes,
 		trigger?: TriggerProps,
 	) => (
-		<Dynamic
-			component={tabTag()}
+		<button
 			{...omit(attributes(), 'class')}
-			type={props.closeButtons ? undefined : 'button'}
+			type='button'
 			id={`${id}-tab-${tab().value}`}
 			class={[
 				'vds-tabs__tab',
@@ -151,9 +138,8 @@ export function Tabs(props: TabsProps) {
 			aria-selected={aria(tab().value === props.value)}
 			aria-controls={panel()}
 			aria-describedby={trigger?.['aria-describedby']}
-			aria-disabled={props.closeButtons && tab().disabled ? 'true' : undefined}
 			tabindex={tab().value === props.value ? '0' : '-1'}
-			disabled={props.closeButtons ? undefined : tab().disabled}
+			disabled={tab().disabled}
 		>
 			<Show when={tab().icon}>
 				{(name) => (
@@ -174,12 +160,8 @@ export function Tabs(props: TabsProps) {
 			>
 				{tab().label}
 			</span>
-			<Show when={props.onClose && !tab().pinned}>
-				<Show when={props.closeButtons} fallback={closeMark()}>
-					{closeButton(() => tab().label)}
-				</Show>
-			</Show>
-		</Dynamic>
+			<Show when={props.onClose && !tab().pinned}>{closeMark(() => tab().label)}</Show>
+		</button>
 	)
 	const tabList = () => (
 		<div
@@ -241,29 +223,15 @@ export function Tabs(props: TabsProps) {
 	)
 }
 
-function closeButton(label: () => string) {
+function closeMark(label: () => string) {
 	return (
 		<Tooltip content={`Close ${label()}`} placement='bottom'>
 			{(trigger) => (
-				<button
-					{...trigger}
-					type='button'
-					class='vds-tabs__close'
-					aria-label={`Close ${label()}`}
-					tabindex='-1'
-				>
+				<span class='vds-tabs__close' aria-hidden='true' {...hoverTarget(trigger)}>
 					<Icon name='close' />
-				</button>
+				</span>
 			)}
 		</Tooltip>
-	)
-}
-
-function closeMark() {
-	return (
-		<span class='vds-tabs__close' aria-hidden='true'>
-			<Icon name='close' />
-		</span>
 	)
 }
 
