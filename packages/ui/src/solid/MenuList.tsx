@@ -1,5 +1,5 @@
 import { For, type JSX, Portal, Show } from '@solidjs/web'
-import { createEffect, createSignal, createUniqueId, onFlush } from 'solid-js'
+import { createEffect, createSignal, createUniqueId, onFlush, untrack } from 'solid-js'
 import { aria } from '../core/aria'
 import { closeOnOutside, place, swallowNextClick } from '../core/layers'
 import { first, moveFor, typeahead } from '../core/roving'
@@ -23,8 +23,9 @@ export function closeMenuOnOutside(
 	})
 }
 
-export function focusFirst(menu: HTMLElement, items: readonly MenuItem[]): void {
-	menuElements(menu)[first(items)]?.focus()
+/** Focuses the first enabled item as a menu opens. Reads `items` untracked, so a new list doesn't run the opening again. */
+export function focusFirst(menu: HTMLElement, items: () => readonly MenuItem[]): void {
+	menuElements(menu)[first(untrack(items))]?.focus()
 }
 
 /**
@@ -74,7 +75,7 @@ export function MenuList(props: {
 			const anchor = open && elements()[open.at]
 			if (!open || !element || !anchor) return
 			const stopPlacing = place(anchor, element, 'right-start')
-			if (open.focus) focusFirst(element, props.items[open.at]?.items ?? [])
+			if (open.focus) focusFirst(element, () => props.items[open.at]?.items ?? [])
 			return stopPlacing
 		},
 	)

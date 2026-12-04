@@ -106,7 +106,7 @@ export function ContextMenu(props: ContextMenuProps) {
 				() => close(false),
 			)
 			const stopPanning = closeOnPan(menu, () => close(false))
-			focusFirst(menu, props.items)
+			focusFirst(menu, () => props.items)
 			return () => {
 				stopPlacing()
 				stopOpening()
@@ -160,7 +160,7 @@ export function Menu(props: MenuProps) {
 				() => [now.anchor, now.content],
 				() => close(false),
 			)
-			focusFirst(now.content, props.items)
+			focusFirst(now.content, () => props.items)
 			return () => {
 				stopPlacing()
 				stopOpening()

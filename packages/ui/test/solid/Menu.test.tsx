@@ -275,6 +275,22 @@ describe('Menu for an app shell', () => {
 		expect(onOpenChange).toHaveBeenLastCalledWith(true)
 	})
 
+	it('takes its items from a signal, opening on the first and into a submenu', () => {
+		const [items] = createSignal([moveTo(), item('Delete')])
+		render(() => (
+			<Menu
+				label='Actions'
+				items={items()}
+				trigger={(trigger) => <button {...trigger}>Actions</button>}
+			/>
+		))
+		fireEvent.click(screen.getByRole('button', { name: 'Actions' }))
+		flush()
+		fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Move to' }), { key: 'ArrowRight' })
+		flush()
+		expect(document.activeElement?.textContent).toBe('Home')
+	})
+
 	it('with returnFocus off, a choice leaves focus where the item put it', async () => {
 		const field = document.createElement('input')
 		document.body.append(field)

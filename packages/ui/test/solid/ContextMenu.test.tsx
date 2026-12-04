@@ -127,6 +127,24 @@ describe('ContextMenu', () => {
 	})
 })
 
+describe('ContextMenu with items from a signal', () => {
+	it('opens on the first enabled item', async () => {
+		const [items] = createSignal([item('Cut', true), item('Copy')])
+		const [at, setAt] = createSignal<MenuPoint>()
+		render(() => (
+			<ContextMenu
+				label='Row actions'
+				items={items()}
+				at={at()}
+				onClose={() => setAt(undefined)}
+			/>
+		))
+		setAt({ x: 10, y: 10 })
+		await settle()
+		expect(document.activeElement?.textContent).toBe('Copy')
+	})
+})
+
 describe('ContextMenu in a Popover', () => {
 	function renderInPopover(passTarget: boolean) {
 		const [at, setAt] = createSignal<MenuPoint>()
