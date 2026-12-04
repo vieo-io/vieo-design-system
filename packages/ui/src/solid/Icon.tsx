@@ -10,7 +10,7 @@ export type IconProps = Omit<ComponentProps<'svg'>, 'name'> & {
 	size?: string
 }
 
-/** An inline SVG icon in `currentColor`, hidden from assistive technology. */
+/** An inline SVG icon in `currentColor`, hidden from assistive technology, with its name in `data-icon`. */
 export function Icon(props: IconProps) {
 	const rest = omit(props, 'class', 'name', 'size', 'style')
 	return (
@@ -24,6 +24,7 @@ export function Icon(props: IconProps) {
 			stroke-linecap='round'
 			stroke-linejoin='round'
 			aria-hidden='true'
+			data-icon={props.name}
 			{...rest}
 		>
 			<path d={PATHS[props.name]} />

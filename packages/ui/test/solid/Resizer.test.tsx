@@ -108,3 +108,23 @@ describe('Resizer', () => {
 		expect(onChange).toHaveBeenCalledWith(260)
 	})
 })
+
+describe('Resizer parts', () => {
+	it('takes a class, and says its value in words through valueText', () => {
+		render(() => (
+			<Resizer
+				class='pane-resizer'
+				label='Resize the sidebar'
+				value={256}
+				min={200}
+				max={400}
+				reset={256}
+				valueText={(value) => `${value} pixels`}
+				onChange={() => {}}
+			/>
+		))
+		const handle = screen.getByRole('separator', { name: 'Resize the sidebar' })
+		expect(handle.className).toBe('vds-resizer pane-resizer')
+		expect(handle.getAttribute('aria-valuetext')).toBe('256 pixels')
+	})
+})

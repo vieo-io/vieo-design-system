@@ -93,3 +93,16 @@ describe('Dialog', () => {
 		expect(screen.queryByRole('alertdialog')).toBeNull()
 	})
 })
+
+describe('Dialog parts', () => {
+	it('puts class on its panel', () => {
+		render(() => (
+			<Dialog class='move-dialog' title='Move the page' open onOpenChange={() => {}}>
+				<button type='button'>Move</button>
+			</Dialog>
+		))
+		expect(screen.getByRole('dialog', { name: 'Move the page' }).className).toBe(
+			'vds-dialog move-dialog',
+		)
+	})
+})

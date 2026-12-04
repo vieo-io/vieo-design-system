@@ -1,4 +1,5 @@
 export type ResizerProps = {
+	class?: string
 	/** Names what it resizes, for assistive technology. */
 	label: string
 	max: number
@@ -9,6 +10,8 @@ export type ResizerProps = {
 	/** Pixels per arrow key. */
 	step?: number
 	value: number
+	/** Says the value in words, such as `256 pixels`, where the number alone is unclear. */
+	valueText?: (value: number) => string
 }
 
 const STEP = 16
@@ -53,13 +56,14 @@ export function Resizer(props: ResizerProps) {
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: a window splitter is a separator with a value and a tab stop, which an <hr> doesn't announce.
 		<div
-			class='vds-resizer'
+			class={['vds-resizer', props.class]}
 			role='separator'
 			aria-label={props.label}
 			aria-orientation='vertical'
 			aria-valuenow={props.value}
 			aria-valuemin={props.min}
 			aria-valuemax={props.max}
+			aria-valuetext={props.valueText?.(props.value)}
 			tabindex='0'
 			onKeyDown={onKeyDown}
 			onPointerDown={onPointerDown}

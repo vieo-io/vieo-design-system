@@ -5,6 +5,7 @@ import { rovingToolbar } from '../core/toolbar'
 export type ToolbarProps = {
 	/** The trailing actions, an overflow menu's trigger last. */
 	children?: JSX.Element
+	class?: string
 	/** Names the toolbar for assistive technology. */
 	label: string
 	/** Before the title, such as a back or a sidebar button. */
@@ -24,7 +25,12 @@ export function Toolbar(props: ToolbarProps) {
 	let root: HTMLDivElement | undefined
 	onSettled(() => (root ? rovingToolbar(root) : undefined))
 	return (
-		<div ref={root} class='vds-toolbar' role='toolbar' aria-label={props.label}>
+		<div
+			ref={root}
+			class={['vds-toolbar', props.class]}
+			role='toolbar'
+			aria-label={props.label}
+		>
 			<Show when={props.leading}>
 				<div class='vds-toolbar__leading'>{props.leading}</div>
 			</Show>

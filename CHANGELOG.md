@@ -17,6 +17,8 @@ that each package had its own version, named in each release heading.
 - `@vieo-io/ui`: a Solid `Sidebar` takes `drawer`, which makes it the drawer or keeps it beside the page whatever the window's width, and Mod-B follows it. `header` stays above the rows as they scroll, `scrollRef` and `scrollProps` reach the element that scrolls them, and `class`, `drawerClass`, and `scrimClass` style its parts. `AppShell` takes `class` and `mainClass`.
 - `@vieo-io/ui`: a Solid `Menu` item can hold a submenu in `items`, which opens beside it on hover, a press, Enter, or the Right arrow, and closes on Escape or the Left arrow. An item takes `keepOpen`, to run and leave the menu open, `separator`, a rule above it, and `title`, shown on hover. A `Menu` takes a `header` and a `footer` around its items, `open` and `onOpenChange` for an app that opens it itself, and `returnFocus={false}` to leave focus where a choice put it, which a `ContextMenu` takes as well.
 - `@vieo-io/ui`: a tap outside an open `Menu` or `ContextMenu` only closes it, and the click that ends the tap doesn't reach what was under it. A `ContextMenu` closes on a wheel or a touch moving the page, or a resized window, but not on a scroll.
+- `@vieo-io/ui`: a Solid `IconButton` takes `tooltip`, when it should say more than the name, and `iconClass`, which a `Button` takes as well. An `Icon`, and `iconElement` in `@vieo-io/ui/core`, carry the icon's name in `data-icon`. A `SplitButton`'s caret shows its `menuLabel` as a tooltip, and `returnFocus` passes to its menu. `Toolbar`, `Resizer`, and `Dialog` take `class`, and `Resizer` takes `valueText` for `aria-valuetext`.
+- `@vieo-io/ui`: `mergeTriggers`, for an element that is two components' trigger at once, such as a `Menu`'s trigger with its own `Tooltip`. Refs and handlers from both run.
 
 ### Changed
 
@@ -26,6 +28,7 @@ that each package had its own version, named in each release heading.
 ### Fixed
 
 - `@vieo-io/ui`: a `Tree` row whose id holds a space keeps its name, and a click among a row's actions no longer opens the row.
+- `@vieo-io/ui`: an `IconButton` as a `Menu`'s trigger opens the menu from the keyboard, and Escape puts focus back on it. Its tooltip used to replace the menu's ref and key handler.
 
 ## @vieo-io/ui 0.12.0 (2026-12-04)
 

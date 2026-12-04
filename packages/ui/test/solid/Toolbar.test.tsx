@@ -119,3 +119,10 @@ describe('Toolbar', () => {
 		)
 	})
 })
+
+describe('Toolbar parts', () => {
+	it('puts class on the bar', () => {
+		render(() => <Toolbar class='page-bar' label='Page' title='Plans' />)
+		expect(screen.getByRole('toolbar', { name: 'Page' }).className).toBe('vds-toolbar page-bar')
+	})
+})

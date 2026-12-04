@@ -64,3 +64,31 @@ describe('SplitButton', () => {
 		).toBe(true)
 	})
 })
+
+describe('SplitButton caret', () => {
+	it('shows the menu label as a tooltip, opens with the Down arrow, and can leave focus where a choice put it', async () => {
+		const field = document.createElement('input')
+		document.body.append(field)
+		render(() => (
+			<SplitButton
+				label='New page'
+				menuLabel='More page types'
+				returnFocus={false}
+				items={[{ label: 'Canvas', onSelect: () => field.focus() }]}
+				onClick={() => {}}
+			/>
+		))
+		const caret = screen.getByRole('button', { name: 'More page types' })
+		caret.focus()
+		fireEvent.focus(caret)
+		await settle()
+		expect(screen.getByRole('tooltip').textContent).toBe('More page types')
+		fireEvent.keyDown(caret, { key: 'ArrowDown' })
+		await settle()
+		expect(document.activeElement?.textContent).toBe('Canvas')
+		fireEvent.click(screen.getByRole('menuitem', { name: 'Canvas' }))
+		await settle()
+		expect(document.activeElement).toBe(field)
+		field.remove()
+	})
+})

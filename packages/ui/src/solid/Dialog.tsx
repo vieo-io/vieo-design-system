@@ -5,6 +5,8 @@ import { isTopDialog, pushDialog } from '../core/layers'
 
 export type DialogProps = {
 	children: JSX.Element
+	/** On the dialog's panel. */
+	class?: string
 	description?: string
 	onOpenChange: (open: boolean) => void
 	open: boolean
@@ -41,7 +43,7 @@ export function Dialog(props: DialogProps) {
 				{/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useAriaPropsSupportedByRole: the role is dialog or alertdialog, which Biome can't read from an expression. */}
 				<div
 					ref={setPanel}
-					class='vds-dialog'
+					class={['vds-dialog', props.class]}
 					role={props.role ?? 'dialog'}
 					aria-modal='true'
 					aria-labelledby={`${id}-title`}

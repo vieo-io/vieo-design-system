@@ -45,7 +45,7 @@ export { dismissToast, Toaster, type ToastKind, type ToastOptions, toast } from 
 export { Toolbar, type ToolbarProps } from './Toolbar'
 export { Tooltip, type TooltipProps } from './Tooltip'
 export { Tree, type TreeNode, type TreeProps, type TreeRowAttributes } from './Tree'
-export type { TriggerProps } from './trigger'
+export { mergeTriggers, type TriggerProps } from './trigger'
 export { useStaleBuild, useUpdateStatus } from './update/hooks'
 export { Offer } from './update/Offer'
 export { type SolidOffer, UpdateNotice, type UpdateNoticeApp } from './update/UpdateNotice'

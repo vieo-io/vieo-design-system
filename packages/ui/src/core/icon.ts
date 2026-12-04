@@ -4,7 +4,7 @@ export type IconName = keyof typeof PATHS
 
 const SVG = 'http://www.w3.org/2000/svg'
 
-/** The `Icon` components' SVG, built without a framework. */
+/** The Solid `Icon`'s SVG, built without a framework. */
 export function iconElement(name: IconName): SVGSVGElement {
 	const svg = document.createElementNS(SVG, 'svg')
 	for (const [attribute, value] of Object.entries({
@@ -16,6 +16,7 @@ export function iconElement(name: IconName): SVGSVGElement {
 		'stroke-linecap': 'round',
 		'stroke-linejoin': 'round',
 		'aria-hidden': 'true',
+		'data-icon': name,
 	}))
 		svg.setAttribute(attribute, value)
 	const path = svg.appendChild(document.createElementNS(SVG, 'path'))
