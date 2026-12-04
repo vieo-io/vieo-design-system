@@ -129,6 +129,21 @@ for (const design of DESIGNS)
 			).toBe(maxHeight)
 		})
 
+for (const design of DESIGNS)
+	test(`a disabled button draws the same whatever its variant, in ${design}`, async ({
+		page,
+	}) => {
+		await page.goto(`/?design=${design}`)
+		const look = (name: string) =>
+			page.getByRole('button', { name, exact: true }).evaluate((button) => {
+				const style = getComputedStyle(button)
+				return [style.backgroundColor, style.borderTopColor, style.color]
+			})
+		const plain = await look('Disabled')
+		expect(await look('Publish')).toEqual(plain)
+		expect(await look('Remove')).toEqual(plain)
+	})
+
 test('a menu taller than its limit scrolls, and its rows keep their height', async ({ page }) => {
 	await page.goto('/?design=vieo')
 	await page.getByRole('button', { name: 'Page actions' }).click()

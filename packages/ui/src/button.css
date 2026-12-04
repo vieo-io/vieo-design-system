@@ -64,6 +64,14 @@
 	color: var(--danger);
 }
 
+/* Muted text is for a disabled label on a surface, never on the accent or danger colour. */
+.vds-button--primary:disabled,
+.vds-button--danger:disabled {
+	border-color: var(--border-strong);
+	background: var(--surface);
+	color: var(--muted);
+}
+
 .vds-button__icon {
 	color: var(--muted);
 }
