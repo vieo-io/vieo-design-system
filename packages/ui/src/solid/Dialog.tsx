@@ -2,11 +2,14 @@ import { createFocusTrap } from '@solid-primitives/focus'
 import { type JSX, Portal, Show } from '@solidjs/web'
 import { createEffect, createSignal, createUniqueId } from 'solid-js'
 import { isTopDialog, pushDialog } from '../core/layers'
+import { IconButton } from './IconButton'
 
 export type DialogProps = {
 	children: JSX.Element
 	/** On the dialog's panel. */
 	class?: string
+	/** Draws a close button beside the title, with this name. */
+	closeLabel?: string
 	description?: string
 	onOpenChange: (open: boolean) => void
 	open: boolean
@@ -27,6 +30,11 @@ export function Dialog(props: DialogProps) {
 	createEffect(
 		() => props.open,
 		(open) => (open ? pushDialog(self) : undefined),
+	)
+	const title = () => (
+		<h2 id={`${id}-title`} class='vds-dialog__title'>
+			{props.title}
+		</h2>
 	)
 	const onKeyDown = (event: KeyboardEvent) => {
 		if (event.key !== 'Escape' || !isTopDialog(self)) return
@@ -51,9 +59,20 @@ export function Dialog(props: DialogProps) {
 					tabindex='-1'
 					onKeyDown={onKeyDown}
 				>
-					<h2 id={`${id}-title`} class='vds-dialog__title'>
-						{props.title}
-					</h2>
+					<Show when={props.closeLabel} fallback={title()}>
+						{(label) => (
+							<header class='vds-dialog__header'>
+								{title()}
+								<IconButton
+									variant='ghost'
+									size='sm'
+									icon='close'
+									label={label()}
+									onClick={() => props.onOpenChange(false)}
+								/>
+							</header>
+						)}
+					</Show>
 					<Show when={props.description}>
 						<p id={`${id}-description`} class='vds-dialog__description'>
 							{props.description}

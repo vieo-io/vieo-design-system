@@ -5,6 +5,10 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: a Solid `Dialog` given a `closeLabel` draws a close button with that name beside its title.
+
 ## @vieo-io/ui 0.13.1 (2026-12-04)
 
 ### Fixed

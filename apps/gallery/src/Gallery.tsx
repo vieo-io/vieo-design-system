@@ -279,6 +279,7 @@ export function Gallery() {
 					</div>
 					<Dialog
 						title='Delete this page?'
+						closeLabel='Close'
 						description='It moves to the bin, where it stays for 30 days.'
 						open={dialogOpen()}
 						onOpenChange={setDialogOpen}

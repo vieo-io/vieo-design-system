@@ -105,4 +105,29 @@ describe('Dialog parts', () => {
 			'vds-dialog move-dialog',
 		)
 	})
+
+	it('a close label draws a button beside the title that closes the dialog', async () => {
+		const [open, setOpen] = createSignal(true)
+		render(() => (
+			<Dialog title='Share' closeLabel='Close sharing' open={open()} onOpenChange={setOpen}>
+				<p>Body</p>
+			</Dialog>
+		))
+		const header = screen.getByRole('heading', { name: 'Share' }).parentElement
+		const close = screen.getByRole('button', { name: 'Close sharing' })
+		expect(header?.contains(close)).toBe(true)
+
+		fireEvent.click(close)
+		await settle()
+		expect(open()).toBe(false)
+	})
+
+	it('draws no close button without a close label', () => {
+		render(() => (
+			<Dialog title='Share' open onOpenChange={() => undefined}>
+				<p>Body</p>
+			</Dialog>
+		))
+		expect(screen.queryByRole('button')).toBeNull()
+	})
 })
