@@ -5,6 +5,12 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.12.0 (2026-12-04)
+
+### Added
+
+- `@vieo-io/ui`: a Solid `Dialog` takes `role='alertdialog'` for a dialog that asks for a decision. It closes on Escape or its own buttons, and a click outside leaves it open.
+
 ## @vieo-io/ui 0.11.0 (2026-12-04)
 
 ### Added
