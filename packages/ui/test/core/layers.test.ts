@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { closeOnOutside } from '../../src/core/layers'
+import { closeOnOutside, openedFrom } from '../../src/core/layers'
 
 /** Draws `markup` in the body and returns a finder for its `data-name` elements. */
 function layers(markup: string): (name: string) => HTMLElement {
@@ -67,5 +67,24 @@ describe('closeOnOutside', () => {
 		named('target').dispatchEvent(new Event('pointerdown', { bubbles: true }))
 
 		expect(close).toHaveBeenCalledTimes(closes ? 1 : 0)
+	})
+
+	it('counts a layer opened from inside by openedFrom as inside, until its cleanup runs', () => {
+		const named = layers(
+			`<div data-name="popover"><button data-name="row">Row</button></div>
+			 <div data-name="menu"><button data-name="target">Rename</button></div>`,
+		)
+		const close = vi.fn()
+		stop = closeOnOutside(() => [named('popover')], close)
+		const forget = openedFrom(named('menu'), named('row'))
+		const press = () =>
+			named('target').dispatchEvent(new Event('pointerdown', { bubbles: true }))
+
+		press()
+		expect(close).not.toHaveBeenCalled()
+
+		forget()
+		press()
+		expect(close).toHaveBeenCalledTimes(1)
 	})
 })

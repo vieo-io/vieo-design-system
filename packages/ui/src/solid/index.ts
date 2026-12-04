@@ -12,7 +12,14 @@ export { Icon, type IconName, type IconProps, iconNames } from './Icon'
 export { IconButton, type IconButtonProps } from './IconButton'
 export { Kbd, type KbdProps } from './Kbd'
 export { Listbox, type ListboxOption, type ListboxProps } from './Listbox'
-export { Menu, type MenuItem, type MenuProps } from './Menu'
+export {
+	ContextMenu,
+	type ContextMenuProps,
+	Menu,
+	type MenuItem,
+	type MenuPoint,
+	type MenuProps,
+} from './Menu'
 export { ObjectCard, type ObjectCardData, type ObjectCardProps } from './ObjectCard'
 export { Popover, type PopoverProps } from './Popover'
 export { Resizer, type ResizerProps } from './Resizer'
