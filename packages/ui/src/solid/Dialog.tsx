@@ -8,6 +8,8 @@ export type DialogProps = {
 	description?: string
 	onOpenChange: (open: boolean) => void
 	open: boolean
+	/** An `alertdialog` asks for a decision, so a click outside leaves it open. */
+	role?: 'dialog' | 'alertdialog'
 	title: string
 }
 
@@ -32,11 +34,15 @@ export function Dialog(props: DialogProps) {
 	return (
 		<Show when={props.open}>
 			<Portal>
-				<div class='vds-dialog-backdrop' onPointerDown={() => props.onOpenChange(false)} />
+				<div
+					class='vds-dialog-backdrop'
+					onPointerDown={() => props.role !== 'alertdialog' && props.onOpenChange(false)}
+				/>
+				{/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useAriaPropsSupportedByRole: the role is dialog or alertdialog, which Biome can't read from an expression. */}
 				<div
 					ref={setPanel}
 					class='vds-dialog'
-					role='dialog'
+					role={props.role ?? 'dialog'}
 					aria-modal='true'
 					aria-labelledby={`${id}-title`}
 					aria-describedby={props.description ? `${id}-description` : undefined}

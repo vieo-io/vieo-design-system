@@ -73,4 +73,23 @@ describe('Dialog', () => {
 		fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })
 		expect(document.activeElement).toBe(last)
 	})
+
+	it('an alert dialog closes on Escape but not on a click outside', async () => {
+		const [open, setOpen] = createSignal(true)
+		render(() => (
+			<Dialog title='Delete page?' role='alertdialog' open={open()} onOpenChange={setOpen}>
+				<button type='button'>Delete</button>
+			</Dialog>
+		))
+		await settle()
+		expect(screen.getByRole('alertdialog', { name: 'Delete page?' })).toBeTruthy()
+
+		fireEvent.pointerDown(document.querySelector('.vds-dialog-backdrop') as Element)
+		await settle()
+		expect(screen.queryByRole('alertdialog')).not.toBeNull()
+
+		fireEvent.keyDown(screen.getByRole('button', { name: 'Delete' }), { key: 'Escape' })
+		await settle()
+		expect(screen.queryByRole('alertdialog')).toBeNull()
+	})
 })
