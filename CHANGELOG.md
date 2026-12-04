@@ -5,6 +5,17 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui/codemirror`: `menuAutocompletion` and `menuTheme` draw CodeMirror's autocomplete list as a `vds-menu`, with an icon before each label and a hint after it, and `menuSections` heads each section and keeps them in the order the completions give.
+- `@vieo-io/ui`: icons for an editor's blocks: `heading`, `list-bullet`, `list-numbered`, `list-todo`, `quote`, `divider`, `callout`, `function`, and `diagram`.
+- `@vieo-io/ui`: a menu can have section headings (`vds-menu__section`), a quiet hint at a row's end (`vds-menu__hint`), and separators (`vds-menu__separator`), and it scrolls once it reaches `--vds-menu-max-height`.
+- `@vieo-io/ui/menu.css`, `popover.css`, and `icon.css`, for an app that wants the menu without every other style.
+
+### Changed
+
+- `@vieo-io/ui`: a menu's labels are `--font-sm` and its icons are muted, as in Vieo Dev's menus, and a row marked `aria-selected="true"` is drawn as the active one. A row's description is `--font-xs`.
+
 ## @vieo-io/ui 0.9.0 (2026-12-03)
 
 ### Added

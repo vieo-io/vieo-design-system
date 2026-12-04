@@ -9,7 +9,9 @@ the root element carries.
 | `@vieo-io/ui` or `@vieo-io/ui/solid`                    | The Solid components: `Button`, `Icon`, `Dialog`, `Popover`, `Tooltip`, `Menu`, `Tabs`, `Listbox`, `CommandPalette`, and the rest |
 | `@vieo-io/ui/react`                                     | `Toolbar`, `Tabs`, `SplitButton`, `Breadcrumbs`, `SettingsSearch` and its row hook, and the update card                           |
 | `@vieo-io/ui/core`                                      | What the bindings share: settings search and its ranking, revealing a setting, the update flow, and `aria`                        |
+| `@vieo-io/ui/codemirror`                                | CodeMirror config that draws an autocomplete list as a menu                                                                       |
 | `@vieo-io/ui/styles.css`                                | Every style, for either binding                                                                                                   |
+| `@vieo-io/ui/menu.css`, `popover.css`, `icon.css`       | The menu's styles alone, for an app that draws `vds-menu` markup itself                                                           |
 | `@vieo-io/ui/tokens.css`, `designs.css`, `palettes.css` | The design tokens, with the designs and the palettes. [`tokens/`](tokens) says how they're made                                   |
 | `@vieo-io/ui/tokens`                                    | `DESIGNS`, `PALETTES`, and `PALETTE_COLOURS`, for an app's pickers                                                                |
 | `@vieo-io/ui/fonts.css`                                 | Geist and Geist Mono. [`fonts/`](fonts) says where they come from                                                                 |
@@ -24,7 +26,7 @@ the root element carries.
 
 Every package ui uses is an optional peer, so install the ones your binding needs. The core needs none. React needs
 `react`. Solid needs `solid-js`, `@solidjs/web`, `@floating-ui/dom`, `@solid-primitives/focus`, and
-`@solid-primitives/presence`.
+`@solid-primitives/presence`. CodeMirror needs `@codemirror/autocomplete` and `@codemirror/view`.
 
 ## Solid
 
@@ -44,6 +46,38 @@ The Solid entry ships JSX source under the `solid` export condition, which the a
 Components that open something take a `trigger` render function and hand it the props to spread on the trigger
 element: its ref, ARIA state, and handlers. `Dialog` is controlled by `open` and `onOpenChange` instead, so any
 button can open it.
+
+## CodeMirror's lists
+
+`menuAutocompletion` draws CodeMirror's autocomplete list as a `vds-menu`, with a completion's `vdsIcon` before its
+label and its `hint` after it. `menuTheme` outranks CodeMirror's own colours and font, and `menuSections` gives each
+`section` a heading and keeps the sections in the order the completions come in. Focus stays in the editor, so the
+row the arrow keys reach is the one marked `aria-selected`.
+
+```ts
+import { autocompletion, type CompletionContext } from '@codemirror/autocomplete'
+import {
+	type MenuCompletion,
+	menuAutocompletion,
+	menuSections,
+	menuTheme,
+} from '@vieo-io/ui/codemirror'
+
+const blocks: MenuCompletion[] = [
+	{ label: 'Heading 1', section: 'Text', vdsIcon: 'heading', hint: '#', apply: '# ' },
+	{ label: 'To-do list', section: 'Lists', vdsIcon: 'list-todo', hint: '- [ ]', apply: '- [ ] ' },
+]
+
+const slashList = (context: CompletionContext) => {
+	const typed = context.matchBefore(/^\/\w*$/)
+	if (!typed) return null
+	const query = typed.text.slice(1).toLowerCase()
+	const matches = blocks.filter((block) => block.label.toLowerCase().includes(query))
+	return { from: typed.from, options: menuSections(matches), filter: false }
+}
+
+const extensions = [autocompletion({ ...menuAutocompletion, override: [slashList] }), menuTheme]
+```
 
 ## Pane tabs and the split button
 

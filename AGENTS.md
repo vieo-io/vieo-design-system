@@ -18,19 +18,20 @@ There's no end-to-end suite yet, so the smoke pack is `pnpm check`.
 
 ## Which tests cover what
 
-| Area                                                           | Files                                                                                       |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| The source: schema, references, order                          | `packages/ui/tokens/test/source.test.ts`                                                    |
-| The CSS reproduces RLN's and Catch's tokens                    | `packages/ui/tokens/test/golden.test.ts`, against `tokens/test/fixtures/`                   |
-| Block shapes, Classic and Paper, the touch floor               | `packages/ui/tokens/test/output.test.ts`                                                    |
-| Contrast in every palette and theme                            | `packages/ui/tokens/test/palettes.test.ts`                                                  |
-| List keys, typeahead, and `aria()`                             | `packages/ui/test/core/aria.test.ts`                                                        |
-| Each component's keyboard and focus behaviour                  | `packages/ui/test/solid/<Component>.test.tsx`, and `test/react/` for the React bindings     |
-| Settings search, revealing a row, and the update flow          | `packages/ui/test/core/`, and `test/react/` for the React bindings                          |
-| The same markup from both bindings                             | `packages/ui/test/breadcrumbsShape.ts` and `chromeShape.ts`, read by each binding's test    |
-| Which framework each entry reaches                             | `packages/ui/test/core/entries.test.ts`                                                     |
-| Each export names a file the package ships, the fonts included | `packages/ui/test/package.test.ts`, after `pnpm build`                                      |
-| Every component in every design and theme, with axe            | `apps/gallery/e2e/gallery.spec.ts`. The smoke pack is `pnpm check`; this is the whole suite |
+| Area                                                                | Files                                                                                       |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| The source: schema, references, order                               | `packages/ui/tokens/test/source.test.ts`                                                    |
+| The CSS reproduces RLN's and Catch's tokens                         | `packages/ui/tokens/test/golden.test.ts`, against `tokens/test/fixtures/`                   |
+| Block shapes, Classic and Paper, the touch floor                    | `packages/ui/tokens/test/output.test.ts`                                                    |
+| Contrast in every palette and theme                                 | `packages/ui/tokens/test/palettes.test.ts`                                                  |
+| List keys, typeahead, and `aria()`                                  | `packages/ui/test/core/aria.test.ts`                                                        |
+| Each component's keyboard and focus behaviour                       | `packages/ui/test/solid/<Component>.test.tsx`, and `test/react/` for the React bindings     |
+| CodeMirror's lists drawn as a `vds-menu`, and `menuSections`' order | `packages/ui/test/codemirror/menu.test.ts`, and the gallery's editor-list checks            |
+| Settings search, revealing a row, and the update flow               | `packages/ui/test/core/`, and `test/react/` for the React bindings                          |
+| The same markup from both bindings                                  | `packages/ui/test/breadcrumbsShape.ts` and `chromeShape.ts`, read by each binding's test    |
+| Which framework each entry reaches                                  | `packages/ui/test/core/entries.test.ts`                                                     |
+| Each export names a file the package ships, the fonts included      | `packages/ui/test/package.test.ts`, after `pnpm build`                                      |
+| Every component in every design and theme, with axe                 | `apps/gallery/e2e/gallery.spec.ts`. The smoke pack is `pnpm check`; this is the whole suite |
 
 ## Changing a token
 
@@ -52,12 +53,14 @@ To publish a tag again, run `gh workflow run publish.yml -R vieo-io/vieo-design-
 
 ## Where shared UI goes
 
-`packages/ui` has four entries, one folder each:
+`packages/ui` has five entries, one folder each:
 
 - `src/core/` is behaviour with no framework, exported from `@vieo-io/ui/core`. Searching, ranking, focus moves,
   scrolling, and fetch flows go here, with their tests in `test/core/`.
 - `src/solid/` is the Solid components, exported from `@vieo-io/ui` and `@vieo-io/ui/solid` as JSX source.
 - `src/react/` is the React bindings, exported from `@vieo-io/ui/react` and compiled by `tsconfig.react.json`.
+- `src/codemirror/` is CodeMirror config that draws its lists in `vds-` markup, exported from `@vieo-io/ui/codemirror` and
+  compiled by `tsconfig.react.build.json`.
 - `src/*.css` is one stylesheet both bindings use, with `vds-` classes.
 
 A binding stays thin: it holds its framework's state and markup, and calls the core for the rest. Write a binding for a
