@@ -14,6 +14,7 @@ that each package had its own version, named in each release heading.
 - `@vieo-io/ui`: with `onClose`, a middle click closes an unpinned tab, without the browser's autoscroll or the paste it does on Linux.
 - `@vieo-io/ui/core`: `watchTabScroll`, `scrollTabs`, and `revealTab`, for a tab list an app scrolls itself.
 - `@vieo-io/ui`: a Solid `Tree` can draw an app's sidebar. `rowProps(node)` gives each row a ref, a class, a title, `data-*` attributes, and handlers that run as well as the tree's, once for each node id. `TreeNode<T>` takes the app's own record as `data`. A node with `expandable` is a folder before its children load, and opens to an empty group. `onExpandedChange` is told `{ deep: true }` for an Alt-click on a folder or its twisty. `before(parentId, level)` draws a row first in the tree and in each open group, such as one naming a new folder. A node takes `trailing`, beside the label and outside its name, `iconClass`, and `disabled`, which can't be opened and which type-ahead passes over. `currentKind='true'` marks the current row for a picker. `--vds-tree-inset`, `--vds-tree-font-size`, and `--vds-tree-twisty-size` set a row's inset, text size, and twisty.
+- `@vieo-io/ui`: a Solid `Sidebar` takes `drawer`, which makes it the drawer or keeps it beside the page whatever the window's width, and Mod-B follows it. `header` stays above the rows as they scroll, `scrollRef` and `scrollProps` reach the element that scrolls them, and `class`, `drawerClass`, and `scrimClass` style its parts. `AppShell` takes `class` and `mainClass`.
 
 ### Changed
 

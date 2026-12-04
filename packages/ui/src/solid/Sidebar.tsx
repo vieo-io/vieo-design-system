@@ -1,7 +1,7 @@
 import { createFocusTrap } from '@solid-primitives/focus'
 import { createPresence } from '@solid-primitives/presence'
 import { type JSX, Show } from '@solidjs/web'
-import { createEffect, createSignal, onSettled } from 'solid-js'
+import { createEffect, createSignal, omit, onSettled } from 'solid-js'
 import { isTopDialog, pushDialog } from '../core/layers'
 import { Resizer } from './Resizer'
 
@@ -9,13 +9,21 @@ export type SidebarProps = {
 	/** The width in pixels below which the sidebar becomes a drawer over the page. */
 	breakpoint?: number
 	children: JSX.Element
+	/** On the `vds-sidebar` element, beside the page or as the drawer. */
+	class?: string
 	collapsed: boolean
+	/** Makes the sidebar the drawer, or keeps it beside the page, whatever the window's width. Mod-B follows it. */
+	drawer?: boolean
+	/** On the drawer's panel, as well as `class`. */
+	drawerClass?: string
 	/** Where focus goes as the drawer closes, such as the page after a navigation. Unset, it goes back to whatever opened the drawer. */
 	drawerFocusAfter?: () => HTMLElement | undefined
 	/** Whether the drawer is open, below the breakpoint. Close it after the person navigates. */
 	drawerOpen: boolean
 	/** Below the rows, such as an app switcher or an account button. */
 	footer?: JSX.Element
+	/** Above the rows, staying put as they scroll. */
+	header?: JSX.Element
 	/** Names the navigation for assistive technology. */
 	label: string
 	maxWidth?: number
@@ -25,6 +33,12 @@ export type SidebarProps = {
 	onWidthChange: (width: number) => void
 	/** The width a double-click on the handle goes back to. */
 	resetWidth?: number
+	/** On the drawer's scrim. */
+	scrimClass?: string
+	/** Attributes for the element that scrolls the rows, such as a class or clipboard and key handlers. */
+	scrollProps?: Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children' | 'ref'>
+	/** Gets the element that scrolls the rows. */
+	scrollRef?: (element: HTMLDivElement) => void
 	width: number
 }
 
@@ -41,7 +55,8 @@ const WIDTH = { min: 220, max: 480, reset: 256 }
  * and whether the drawer is open, and stores them however it likes.
  */
 export function Sidebar(props: SidebarProps) {
-	const narrow = createNarrow(() => props.breakpoint ?? BREAKPOINT)
+	const belowBreakpoint = createNarrow(() => props.breakpoint ?? BREAKPOINT)
+	const narrow = () => props.drawer ?? belowBreakpoint()
 	const drawer = createPresence(() => (narrow() && props.drawerOpen) || undefined, {
 		transitionDuration: DRAWER_MS,
 	})
@@ -89,7 +104,16 @@ export function Sidebar(props: SidebarProps) {
 	})
 	const body = () => (
 		<>
-			<div class='vds-sidebar__scroll'>{props.children}</div>
+			<Show when={props.header}>
+				<div class='vds-sidebar__header'>{props.header}</div>
+			</Show>
+			<div
+				{...omit(props.scrollProps ?? {}, 'class')}
+				ref={(element) => props.scrollRef?.(element)}
+				class={['vds-sidebar__scroll', props.scrollProps?.class]}
+			>
+				{props.children}
+			</div>
 			<Show when={props.footer}>
 				<div class='vds-sidebar__footer'>{props.footer}</div>
 			</Show>
@@ -101,7 +125,7 @@ export function Sidebar(props: SidebarProps) {
 			fallback={
 				<Show when={!props.collapsed}>
 					<div class='vds-sidebar-frame' style={{ width: `${props.width}px` }}>
-						<nav class='vds-sidebar' aria-label={props.label}>
+						<nav class={['vds-sidebar', props.class]} aria-label={props.label}>
 							{body()}
 						</nav>
 						<Resizer
@@ -118,7 +142,11 @@ export function Sidebar(props: SidebarProps) {
 		>
 			<Show when={drawer.isMounted()}>
 				<div
-					class={['vds-drawer-scrim', { 'vds-drawer--visible': drawer.isVisible() }]}
+					class={[
+						'vds-drawer-scrim',
+						props.scrimClass,
+						{ 'vds-drawer--visible': drawer.isVisible() },
+					]}
 					onPointerDown={() => props.onDrawerOpenChange(false)}
 				/>
 				<div
@@ -126,6 +154,8 @@ export function Sidebar(props: SidebarProps) {
 					class={[
 						'vds-sidebar',
 						'vds-drawer',
+						props.class,
+						props.drawerClass,
 						{ 'vds-drawer--visible': drawer.isVisible() },
 					]}
 					role='dialog'
