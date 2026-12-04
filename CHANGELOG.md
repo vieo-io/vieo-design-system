@@ -5,6 +5,11 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: `SettingsSearch`, `SettingTargetProvider`, and `useSettingTarget` for Solid, drawing the markup the React binding draws, with the same keys. A row spreads `useSettingTarget(id)` as in React, with `tabindex` for `tabIndex`.
+- `@vieo-io/ui`: the update card for Solid, `UpdateNotice` with `useStaleBuild` and `useUpdateStatus`, drawing the card the React binding draws and following an update the same way. The hooks return accessors, so the card takes `stale()` and `status()`.
+
 ## @vieo-io/ui 0.10.4 (2026-12-04)
 
 ### Fixed

@@ -27,7 +27,7 @@ There's no end-to-end suite yet, so the smoke pack is `pnpm check`.
 | List keys, typeahead, and `aria()`                                  | `packages/ui/test/core/aria.test.ts`                                                        |
 | Each component's keyboard and focus behaviour                       | `packages/ui/test/solid/<Component>.test.tsx`, and `test/react/` for the React bindings     |
 | CodeMirror's lists drawn as a `vds-menu`, and `menuSections`' order | `packages/ui/test/codemirror/menu.test.ts`, and the gallery's editor-list checks            |
-| Settings search, revealing a row, and the update flow               | `packages/ui/test/core/`, and `test/react/` for the React bindings                          |
+| Settings search, revealing a row, and the update flow               | `packages/ui/test/core/`, and `test/solid/` and `test/react/` for each binding              |
 | The same markup from both bindings                                  | `packages/ui/test/breadcrumbsShape.ts` and `chromeShape.ts`, read by each binding's test    |
 | Which framework each entry reaches                                  | `packages/ui/test/core/entries.test.ts`                                                     |
 | Each export names a file the package ships, the fonts included      | `packages/ui/test/package.test.ts`, after `pnpm build`                                      |

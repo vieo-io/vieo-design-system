@@ -34,6 +34,30 @@ export const SPLIT_SHAPE = [
 	'path',
 ]
 
+/** Both bindings draw this settings search holding "text", over the settings in their tests' `ITEMS`. */
+export const SETTINGS_SEARCH_SHAPE = [
+	'div.vds-settings-search',
+	'input.vds-settings-search__box[role=combobox][aria-label=Search settings][type=search]',
+	'div.vds-settings-search__results[role=listbox]',
+	'div.vds-settings-search__result[role=option][aria-selected=true]',
+	'span.vds-settings-search__title',
+	'span.vds-settings-search__section',
+	'div.vds-settings-search__result[role=option][aria-selected=false]',
+	'span.vds-settings-search__title',
+	'span.vds-settings-search__section',
+]
+
+/** Both bindings draw this card offering the server's update. */
+export const UPDATE_CARD_SHAPE = [
+	'div.vieo-update-notice[role=status]',
+	'span',
+	'a',
+	'button.primary.vieo-update-action[type=button]',
+	'button.vieo-update-not-now[aria-label=Not now][title=Not now][type=button]',
+	'svg[aria-hidden=true]',
+	'path',
+]
+
 /** `root` and each element under it, as its tag, its classes, and those of its attributes that both bindings set alike. */
 export function shapeOf(root: Element): string[] {
 	return [root, ...root.querySelectorAll('*')].map(describe)

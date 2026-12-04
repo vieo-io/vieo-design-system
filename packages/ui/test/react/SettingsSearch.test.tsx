@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { SettingItem } from '../../src/core/settingsSearch'
 import { SettingsSearch } from '../../src/react/settingsSearch'
+import { SETTINGS_SEARCH_SHAPE, shapeOf } from '../chromeShape'
 
 const ITEMS: SettingItem[] = [
 	{ id: 'text-size', title: 'Text size', section: 'look', sectionTitle: 'Appearance' },
@@ -151,4 +152,16 @@ it.each([
 	expect(document.activeElement === box).toBe(takes)
 	expect(allowed).toBe(!takes)
 	host.remove()
+})
+
+it('draws the settings search every binding draws', () => {
+	const { box } = search()
+	fireEvent.change(box, { target: { value: 'text' } })
+	expect(shapeOf(box.parentElement as Element)).toEqual(SETTINGS_SEARCH_SHAPE)
+})
+
+it('leaves a slash alone once it is gone', () => {
+	search()
+	cleanup()
+	expect(fireEvent.keyDown(document.body, { key: '/' })).toBe(true)
 })

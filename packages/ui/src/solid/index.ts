@@ -26,6 +26,12 @@ export { type SettingControlProps, SettingRow, type SettingRowProps } from './Se
 export { Sidebar, type SidebarProps } from './Sidebar'
 export { SplitButton, type SplitButtonProps } from './SplitButton'
 export { Switch, type SwitchProps } from './Switch'
+export {
+	SettingsSearch,
+	type SettingsSearchProps,
+	SettingTargetProvider,
+	useSettingTarget,
+} from './settingsSearch'
 export { type Tab, Tabs, type TabsProps } from './Tabs'
 export { TextField, type TextFieldProps } from './TextField'
 export { dismissToast, Toaster, type ToastKind, type ToastOptions, toast } from './Toast'
@@ -33,3 +39,6 @@ export { Toolbar, type ToolbarProps } from './Toolbar'
 export { Tooltip, type TooltipProps } from './Tooltip'
 export { Tree, type TreeNode, type TreeProps } from './Tree'
 export type { TriggerProps } from './trigger'
+export { useStaleBuild, useUpdateStatus } from './update/hooks'
+export { Offer } from './update/Offer'
+export { type SolidOffer, UpdateNotice, type UpdateNoticeApp } from './update/UpdateNotice'

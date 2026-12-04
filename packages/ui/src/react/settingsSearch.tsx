@@ -10,7 +10,12 @@ import {
 	useState,
 } from 'react'
 import { revealSetting } from '../core/reveal.js'
-import { type SettingItem, searchSettings, settingAnchor } from '../core/settingsSearch.js'
+import {
+	focusOnSlash,
+	type SettingItem,
+	searchSettings,
+	settingAnchor,
+} from '../core/settingsSearch.js'
 
 export type SettingsSearchProps<Item extends SettingItem> = {
 	items: readonly Item[]
@@ -49,16 +54,7 @@ export function SettingsSearch<Item extends SettingItem>({
 	const searching = query.trim() !== ''
 	const activeId = searching && results.length ? `${list}-${active}` : undefined
 
-	useEffect(() => {
-		const focusOnSlash = (event: globalThis.KeyboardEvent) => {
-			const modified = event.ctrlKey || event.metaKey || event.altKey
-			if (event.key !== '/' || modified || holdsText(document.activeElement)) return
-			event.preventDefault()
-			box.current?.focus()
-		}
-		document.addEventListener('keydown', focusOnSlash)
-		return () => document.removeEventListener('keydown', focusOnSlash)
-	}, [])
+	useEffect(() => focusOnSlash(() => box.current), [])
 
 	const open = (item: Item) => {
 		setQuery('')
@@ -140,13 +136,6 @@ export function useSettingTarget(id: string) {
 		onReached()
 	}, [element, id, target, onReached])
 	return { id: settingAnchor(id), ref: setElement, tabIndex: -1 }
-}
-
-function holdsText(element: Element | null): boolean {
-	if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) return true
-	if (element instanceof HTMLInputElement)
-		return !['button', 'checkbox', 'radio', 'range', 'submit'].includes(element.type)
-	return element instanceof HTMLElement && element.isContentEditable
 }
 
 function Results<Item extends SettingItem>({

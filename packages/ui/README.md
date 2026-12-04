@@ -4,17 +4,17 @@ Vieo's design system: the design tokens, the fonts, behaviour with no framework,
 and one stylesheet for all of them. Everything is styled by the tokens, so it follows whichever design, palette, and theme
 the root element carries.
 
-| Entry                                                   | Holds                                                                                                                             |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `@vieo-io/ui` or `@vieo-io/ui/solid`                    | The Solid components: `Button`, `Icon`, `Dialog`, `Popover`, `Tooltip`, `Menu`, `Tabs`, `Listbox`, `CommandPalette`, and the rest |
-| `@vieo-io/ui/react`                                     | `Toolbar`, `Tabs`, `SplitButton`, `Breadcrumbs`, `SettingsSearch` and its row hook, and the update card                           |
-| `@vieo-io/ui/core`                                      | What the bindings share: settings search and its ranking, revealing a setting, the update flow, `aria`, and `iconElement`         |
-| `@vieo-io/ui/codemirror`                                | CodeMirror config that draws an autocomplete list as a menu                                                                       |
-| `@vieo-io/ui/styles.css`                                | Every style, for either binding                                                                                                   |
-| `@vieo-io/ui/menu.css`, `popover.css`, `icon.css`       | The menu's styles alone, for an app that draws `vds-menu` markup itself                                                           |
-| `@vieo-io/ui/tokens.css`, `designs.css`, `palettes.css` | The design tokens, with the designs and the palettes. [`tokens/`](tokens) says how they're made                                   |
-| `@vieo-io/ui/tokens`                                    | `DESIGNS`, `PALETTES`, and `PALETTE_COLOURS`, for an app's pickers                                                                |
-| `@vieo-io/ui/fonts.css`                                 | Geist and Geist Mono. [`fonts/`](fonts) says where they come from                                                                 |
+| Entry                                                   | Holds                                                                                                                                                                |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@vieo-io/ui` or `@vieo-io/ui/solid`                    | The Solid components: `Button`, `Icon`, `Dialog`, `Popover`, `Tooltip`, `Menu`, `Tabs`, `Listbox`, `CommandPalette`, `SettingsSearch`, the update card, and the rest |
+| `@vieo-io/ui/react`                                     | `Toolbar`, `Tabs`, `SplitButton`, `Breadcrumbs`, `SettingsSearch` and its row hook, and the update card                                                              |
+| `@vieo-io/ui/core`                                      | What the bindings share: settings search and its ranking, revealing a setting, the update flow, `aria`, and `iconElement`                                            |
+| `@vieo-io/ui/codemirror`                                | CodeMirror config that draws an autocomplete list as a menu                                                                                                          |
+| `@vieo-io/ui/styles.css`                                | Every style, for either binding                                                                                                                                      |
+| `@vieo-io/ui/menu.css`, `popover.css`, `icon.css`       | The menu's styles alone, for an app that draws `vds-menu` markup itself                                                                                              |
+| `@vieo-io/ui/tokens.css`, `designs.css`, `palettes.css` | The design tokens, with the designs and the palettes. [`tokens/`](tokens) says how they're made                                                                      |
+| `@vieo-io/ui/tokens`                                    | `DESIGNS`, `PALETTES`, and `PALETTE_COLOURS`, for an app's pickers                                                                                                   |
+| `@vieo-io/ui/fonts.css`                                 | Geist and Geist Mono. [`fonts/`](fonts) says where they come from                                                                                                    |
 
 ```css
 @import "@vieo-io/ui/fonts.css";
@@ -145,6 +145,9 @@ one, Escape clears the box, and `/` focuses it from anywhere but a text field. O
 any closed `<details>` around it, centres, takes focus, and pulses twice, or shows its focus ring under reduced motion.
 `searchSettings` in `/core` ranks the same list for a command palette.
 
+The Solid binding exports the same three from `@vieo-io/ui`. Its `useSettingTarget` returns `tabindex` for `tabIndex`,
+and it takes the id as an accessor for a row whose id changes.
+
 ## The update card
 
 The card Vieo's apps show when something newer is ready, and the flow behind it. One press of **Refresh to update**
@@ -164,5 +167,9 @@ return <UpdateNotice source={source} status={status} readAgain={readAgain} build
 - `app` gives the What's new link, the storage key for Not now, and optionally a confirm for when the status has
   blockers, a step to run after an update, and the reload.
 - `first` and `last` add the app's own offers ahead of the server's update and after the refresh.
+
+The Solid binding exports the same names from `@vieo-io/ui`. Its hooks return accessors, so the card takes `stale()`
+and `status()`, and they take `source` and `checkEvent` as values or accessors. An app's own offers are `SolidOffer`s,
+in place of `ReactOffer`.
 
 The card's distance from the top comes from `--vieo-update-notice-top`, so each app puts it under its own bar.

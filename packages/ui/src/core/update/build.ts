@@ -127,6 +127,28 @@ export function watchForNewBuild({
 	}
 }
 
+/**
+ * {@link watchForNewBuild} over `build`, with its channel opened where the browser has `BroadcastChannel`.
+ * Watches nothing outside a built bundle. Returns a function that stops watching.
+ */
+export function watchBuild(
+	build: BuildWatch,
+	onStale: (served: string | null) => void,
+): () => void {
+	const { loaded, read, checkEvent, channel } = build
+	if (!loaded) return () => {}
+	return watchForNewBuild({
+		loaded,
+		onStale,
+		read,
+		checkEvent,
+		channel:
+			channel && typeof BroadcastChannel === 'function'
+				? new BroadcastChannel(channel)
+				: undefined,
+	})
+}
+
 /** A dynamic import whose file is gone, as when the server has replaced the bundle this page came from. */
 function isModuleFailure(event: Event): boolean {
 	const reason = 'reason' in event ? event.reason : null

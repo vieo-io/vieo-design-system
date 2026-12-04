@@ -5,6 +5,7 @@ import type { BuildWatch } from '../../../src/core/update/build'
 import type { StartAnswer, UpdateSource, UpdateStatus } from '../../../src/core/update/types'
 import { useStaleBuild, useUpdateStatus } from '../../../src/react/update/hooks'
 import { UpdateNotice, type UpdateNoticeApp } from '../../../src/react/update/UpdateNotice'
+import { shapeOf, UPDATE_CARD_SHAPE } from '../../chromeShape'
 import { status } from '../../core/update/testStatus'
 
 type Server = {
@@ -405,4 +406,53 @@ it('a release put off stays hidden when the page loads again', async () => {
 	cleanup()
 	await drawn()
 	expect(card().hidden).toBe(true)
+})
+
+it('draws the card every binding draws', async () => {
+	await drawn()
+	expect(shapeOf(card())).toEqual(UPDATE_CARD_SHAPE)
+})
+
+it('draws the app’s first offer ahead of the server’s, with the app’s own Not now', async () => {
+	render(
+		<UpdateNotice
+			source={server.source}
+			status={status()}
+			readAgain={() => {}}
+			build={BUILD}
+			stale={null}
+			app={{ whatsNew: '#about', notNowKey: 'test:not-now', reload }}
+			first={{ key: 'restart:2', node: <span>Restart to update</span> }}
+			last={{ key: 'later', node: <span>Last</span> }}
+			renderNotNow={(press) => (
+				<button type='button' onClick={press}>
+					Later
+				</button>
+			)}
+		/>,
+	)
+	expect(card().textContent).toBe('Restart to updateLater')
+	fireEvent.click(screen.getByRole('button', { name: 'Later' }))
+	expect(card().hidden).toBe(true)
+	expect(localStorage.getItem('test:not-now')).toBe('restart:2')
+})
+
+it('stays on its step while a read between its polls finds the new version installed', async () => {
+	await drawn()
+	press()
+	await settle(0)
+	server.now = status({ installed: '0.2.32', newer: false })
+	window.dispatchEvent(new Event(CHECK))
+	await settle(0)
+	expect(card().hidden).toBe(false)
+	expect(card().textContent).toBe('Updating the server…')
+})
+
+it('stops reading the server once the card is gone', async () => {
+	await drawn()
+	cleanup()
+	const reads = vi.mocked(server.source.read).mock.calls.length
+	window.dispatchEvent(new Event(CHECK))
+	await settle(0)
+	expect(vi.mocked(server.source.read).mock.calls.length).toBe(reads)
 })

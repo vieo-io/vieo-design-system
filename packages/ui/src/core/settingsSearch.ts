@@ -53,3 +53,26 @@ function titleRank(title: string, phrase: string, wanted: string[]): number {
 	if (wanted.every((word) => title.includes(word))) return 2
 	return 1
 }
+
+/**
+ * Focuses the search box on `/` pressed anywhere but a text field, with no Ctrl, Meta, or Alt held.
+ * Returns a function that stops listening.
+ */
+export function focusOnSlash(box: () => HTMLElement | null | undefined): () => void {
+	const onKeyDown = (event: KeyboardEvent) => {
+		const modified = event.ctrlKey || event.metaKey || event.altKey
+		if (event.key !== '/' || modified || holdsText(document.activeElement)) return
+		event.preventDefault()
+		box()?.focus()
+	}
+	document.addEventListener('keydown', onKeyDown)
+	return () => document.removeEventListener('keydown', onKeyDown)
+}
+
+/** Whether a key pressed in `element` is the person's typing: a text field, a select, or editable content. */
+export function holdsText(element: Element | null): boolean {
+	if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) return true
+	if (element instanceof HTMLInputElement)
+		return !['button', 'checkbox', 'radio', 'range', 'submit'].includes(element.type)
+	return element instanceof HTMLElement && element.isContentEditable
+}

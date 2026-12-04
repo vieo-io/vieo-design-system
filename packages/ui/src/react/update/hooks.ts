@@ -1,24 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { type BuildWatch, hourlyInView, watchForNewBuild } from '../../core/update/build.js'
+import { type BuildWatch, watchBuild } from '../../core/update/build.js'
+import { watchUpdateStatus } from '../../core/update/status.js'
 import type { UpdateSource, UpdateStatus } from '../../core/update/types.js'
 
 /** The key of the build the server serves, while it is not the one this page loaded. */
 export function useStaleBuild(build: BuildWatch): string | null {
 	const [stale, setStale] = useState<string | null>(null)
 	const { loaded, read, checkEvent, channel } = build
-	useEffect(() => {
-		if (!loaded) return
-		return watchForNewBuild({
-			loaded,
-			onStale: setStale,
-			read,
-			checkEvent,
-			channel:
-				channel && typeof BroadcastChannel === 'function'
-					? new BroadcastChannel(channel)
-					: undefined,
-		})
-	}, [loaded, read, checkEvent, channel])
+	useEffect(
+		() => watchBuild({ loaded, read, checkEvent, channel }, setStale),
+		[loaded, read, checkEvent, channel],
+	)
 	return stale
 }
 
@@ -38,22 +30,9 @@ export function useUpdateStatus(
 			setStatus(null)
 			return
 		}
-		let current = true
-		function read(): void {
-			source?.read().then(
-				(next) => {
-					if (current) setStatus(next)
-				},
-				() => undefined,
-			)
-		}
-		readNow.current = read
-		read()
-		const schedule = hourlyInView(read, checkEvent)
-		return () => {
-			current = false
-			schedule.stop()
-		}
+		const watch = watchUpdateStatus(source, checkEvent, setStatus)
+		readNow.current = watch.now
+		return watch.stop
 	}, [source, checkEvent])
 	return [status, readAgain]
 }
