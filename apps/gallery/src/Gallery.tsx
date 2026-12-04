@@ -131,6 +131,12 @@ export function Gallery() {
 						</Button>
 						<Button variant='danger'>Delete</Button>
 						<Button disabled>Disabled</Button>
+						<Button variant='primary' disabled>
+							Publish
+						</Button>
+						<Button variant='danger' disabled>
+							Remove
+						</Button>
 					</div>
 					<div class='gallery-row'>
 						<Button variant='primary' size='sm'>
