@@ -149,6 +149,28 @@ code {
 	font-size: var(--font-sm);
 }
 
+.frame-naming {
+	display: flex;
+	padding: 0 var(--space-2);
+}
+
+.frame-naming input {
+	flex: 1;
+	min-width: 0;
+	height: var(--row-height);
+	padding: 0 var(--space-2);
+	border: 1px solid var(--accent);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+	font-size: var(--font-ui);
+}
+
+.frame-shared-icon {
+	color: var(--accent);
+}
+
 .frame-sidebar-head {
 	padding: 0 var(--space-2);
 	color: var(--muted);

@@ -56,6 +56,12 @@ const COMMANDS: Command[] = [
 	},
 ]
 
+const FOLDERS: MenuItem[] = [
+	{ label: 'Inbox', icon: 'inbox', onSelect: () => {} },
+	{ label: 'Projects', icon: 'folder', onSelect: () => {} },
+	{ label: 'Plans', icon: 'folder', onSelect: () => {} },
+]
+
 const OPTIONS = [
 	{ value: 'inbox', label: 'Inbox', description: 'Notes nobody has filed yet' },
 	{ value: 'projects', label: 'Projects' },
@@ -202,16 +208,19 @@ export function Gallery() {
 							items={[
 								{ label: 'Rename', icon: 'write', onSelect: () => {} },
 								{ label: 'Duplicate', icon: 'copy', onSelect: () => {} },
+								{ label: 'Move to', icon: 'folder', items: FOLDERS },
 								{
 									label: 'Move to archive',
 									icon: 'archive',
 									disabled: true,
+									title: 'The archive is read only',
 									onSelect: () => {},
 								},
 								{
 									label: 'Delete',
 									icon: 'trash',
 									danger: true,
+									separator: true,
 									onSelect: () => {},
 								},
 							]}
@@ -225,6 +234,7 @@ export function Gallery() {
 						<Menu
 							label='Workspaces'
 							items={WORKSPACES}
+							footer='Switching keeps this page open'
 							trigger={(trigger) => (
 								<Button {...trigger} icon='folder'>
 									Workspaces

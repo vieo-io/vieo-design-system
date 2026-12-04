@@ -23,7 +23,10 @@ export type TreeNode<T = unknown> = {
 	label: string
 	/** A second line under the label, such as where a chat runs. It joins the row's name, after the label. */
 	meta?: JSX.Element
-	/** Beside the label and outside the row's name, such as badges. */
+	/**
+	 * Beside the label, such as badges. Its text joins the row's name after the label, since a row's name has to hold the
+	 * text it shows, so it holds text and icons, never a control.
+	 */
 	trailing?: JSX.Element
 	/** Sets the label, and the end's first child, strong in the text colour, and describes the row as Unread. */
 	unread?: boolean
@@ -164,7 +167,7 @@ export function Tree<T = unknown>(props: TreeProps<T>) {
 	/**
 	 * A treeitem is the row alone, and owns its children's group through `aria-owns`, so its name and its
 	 * visible text stay the row's own.
-	 * A meta line and a count join the name after a space, which the text has too.
+	 * Trailing content, a meta line, and a count join the name after a space, which the text has too.
 	 */
 	const Row = (rowProps: { node: () => TreeNode<T>; level: number }) => {
 		const node = rowProps.node
@@ -173,6 +176,7 @@ export function Tree<T = unknown>(props: TreeProps<T>) {
 		const labelledBy = () =>
 			[
 				`${itemId()}-label`,
+				node().trailing && `${itemId()}-trailing`,
 				node().meta && `${itemId()}-meta`,
 				node().end && `${itemId()}-end`,
 			]
@@ -220,8 +224,10 @@ export function Tree<T = unknown>(props: TreeProps<T>) {
 					<span class='vds-tree__text'>
 						<Show when={node().trailing} fallback={label()}>
 							<span class='vds-tree__line'>
-								{label()}
-								<span class='vds-tree__trailing'>{node().trailing}</span>
+								{label()}{' '}
+								<span id={`${itemId()}-trailing`} class='vds-tree__trailing'>
+									{node().trailing}
+								</span>
 							</span>
 						</Show>
 						<Show when={node().meta}>

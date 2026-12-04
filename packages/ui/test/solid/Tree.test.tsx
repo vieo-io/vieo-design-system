@@ -358,7 +358,7 @@ describe('Tree for an app sidebar', () => {
 		expect(group?.firstElementChild?.textContent).toBe('New folder in folder:Home at 2')
 	})
 
-	it("draws trailing beside the label and outside the row's name, and iconClass on the icon", () => {
+	it("draws trailing beside the label, joining the row's name after it, and iconClass on the icon", () => {
 		renderRows([
 			{
 				id: 'plans',
@@ -368,8 +368,11 @@ describe('Tree for an app sidebar', () => {
 				trailing: <b>Shared</b>,
 			},
 		])
-		const row = screen.getByRole('treeitem', { name: 'Plans' })
+		const row = screen.getByRole('treeitem', { name: 'Plans Shared' })
 		expect(row.querySelector('.vds-tree__line .vds-tree__trailing')?.textContent).toBe('Shared')
+		expect(row.querySelector('.vds-tree__line')?.textContent, 'spaced as the name is').toBe(
+			'Plans Shared',
+		)
 		expect(row.querySelector('.vds-tree__icon')?.classList.contains('kind-log')).toBe(true)
 	})
 

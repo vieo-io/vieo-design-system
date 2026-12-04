@@ -29,7 +29,7 @@ import { DESIGNS, PALETTES } from '@vieo-io/ui/tokens'
 import { createSignal } from 'solid-js'
 import { ConnectForm } from './ConnectForm'
 import { applyLook, label, lookFromUrl } from './look'
-import { CHATS, PAGES } from './sidebar'
+import { CHATS, PAGES, PagesTree, pathTo } from './sidebar'
 
 const APPS: App[] = [
 	{ id: 'vieo', name: 'Vieo', icon: 'home', colour: '#4f5bd5' },
@@ -92,6 +92,7 @@ export function AppFrame() {
 		url.searchParams.set('gradient', on ? 'on' : 'off')
 		history.replaceState(null, '', url)
 	}
+	const [naming, setNaming] = createSignal(false)
 	let main: HTMLElement | undefined
 	let navigated = false
 	/** Home, then the folders above the page as text, then the page. */
@@ -149,11 +150,18 @@ export function AppFrame() {
 							setDrawer(next)
 						}}
 						drawerFocusAfter={() => (navigated ? main : undefined)}
+						header={
+							<IconButton
+								icon='folder-plus'
+								label='New folder'
+								variant='ghost'
+								size='sm'
+								onClick={() => setNaming(true)}
+							/>
+						}
 						footer={<AppSwitcher apps={APPS} current='base' onOpen={() => {}} />}
 					>
-						<Tree
-							label='Pages'
-							nodes={PAGES}
+						<PagesTree
 							expanded={expanded()}
 							onExpandedChange={(id, isOpen) =>
 								setExpanded((ids) =>
@@ -162,15 +170,8 @@ export function AppFrame() {
 							}
 							current={page()}
 							onOpen={open}
-							actions={() => (
-								<IconButton
-									icon='more-horizontal'
-									label='Page actions'
-									variant='ghost'
-									size='sm'
-									tabindex='-1'
-								/>
-							)}
+							naming={naming()}
+							onNamed={() => setNaming(false)}
 						/>
 						<div class='frame-sidebar-head'>Chats</div>
 						<Tree
@@ -337,14 +338,4 @@ export function AppFrame() {
 			<Toaster />
 		</>
 	)
-}
-
-/** The page and the folders above it, outermost first, or nothing when no page has the id. */
-function pathTo(nodes: TreeNode[], id: string): TreeNode[] {
-	for (const node of nodes) {
-		if (node.id === id) return [node]
-		const below = pathTo(node.children ?? [], id)
-		if (below.length) return [node, ...below]
-	}
-	return []
 }

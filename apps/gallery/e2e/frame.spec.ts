@@ -33,6 +33,25 @@ for (const [width, device] of [
 					await audit(page, 'note')
 					await shoot(page, join(dir, 'note.png'))
 
+					if (width === 'desktop') {
+						await page.getByRole('button', { name: 'New folder' }).click()
+						const shared = page.getByRole('treeitem', {
+							name: 'Shared with Ada Shared',
+						})
+						await shared.click({ modifiers: ['Alt'] })
+						await expect(shared).toHaveAttribute('aria-expanded', 'true')
+						await expect(
+							page.getByRole('textbox', { name: 'New folder name' }),
+						).toBeVisible()
+						await expect(page.getByRole('treeitem', { name: 'Vault' })).toHaveAttribute(
+							'aria-disabled',
+							'true',
+						)
+						await audit(page, 'tree states')
+						await shoot(page, join(dir, 'tree-states.png'))
+						await page.getByRole('textbox', { name: 'New folder name' }).press('Escape')
+					}
+
 					if (width === 'phone') {
 						await page.getByRole('button', { name: 'Toggle the sidebar' }).click()
 						await expect(page.getByRole('dialog', { name: 'Pages' })).toBeVisible()
