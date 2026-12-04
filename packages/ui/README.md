@@ -8,7 +8,7 @@ the root element carries.
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `@vieo-io/ui` or `@vieo-io/ui/solid`                    | The Solid components: `Button`, `Icon`, `Dialog`, `Popover`, `Tooltip`, `Menu`, `Tabs`, `Listbox`, `CommandPalette`, and the rest |
 | `@vieo-io/ui/react`                                     | `Toolbar`, `Tabs`, `SplitButton`, `Breadcrumbs`, `SettingsSearch` and its row hook, and the update card                           |
-| `@vieo-io/ui/core`                                      | What the bindings share: settings search and its ranking, revealing a setting, the update flow, and `aria`                        |
+| `@vieo-io/ui/core`                                      | What the bindings share: settings search and its ranking, revealing a setting, the update flow, `aria`, and `iconElement`         |
 | `@vieo-io/ui/codemirror`                                | CodeMirror config that draws an autocomplete list as a menu                                                                       |
 | `@vieo-io/ui/styles.css`                                | Every style, for either binding                                                                                                   |
 | `@vieo-io/ui/menu.css`, `popover.css`, `icon.css`       | The menu's styles alone, for an app that draws `vds-menu` markup itself                                                           |

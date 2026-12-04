@@ -1,5 +1,6 @@
 export { aria } from './aria.js'
 export { byRank, frecency, type Opened, type Rank } from './frecency.js'
+export { type IconName, iconElement } from './icon.js'
 export {
 	compact,
 	isInitials,
