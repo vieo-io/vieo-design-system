@@ -5,6 +5,18 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: a Solid `CommandPalette` can list results an app searches for itself. `filter={false}` lists `commands` as given, and `onQueryChange` reports what is typed. `active` and `onActiveChange` let the app keep the highlight, such as on a result a later answer moved. `onKeyDown` runs first and takes over a key it prevents. `row` draws each row. `loading` shows `loadingText`, "Searching…" by default, in place of the empty state, and an empty `emptyText` shows nothing.
+- `@vieo-io/ui`: a command's `onSelect` is given the Enter or the click that chose it, so Mod-Enter can open it somewhere else.
+- `@vieo-io/ui`: a Solid `SettingRow` takes `target`, the setting's id, and a settings search opens and reveals the row.
+
+### Fixed
+
+- `@vieo-io/ui`: a `CommandPalette`'s highlight stays put when its list is drawn again under a resting pointer, and moves only once the pointer does.
+- `@vieo-io/ui`: a `CommandPalette` leaves the keys of text being composed, such as Enter choosing a word in an input method, to the field.
+- `@vieo-io/ui`: a `CommandPalette` row grows to fit what it draws.
+
 ## @vieo-io/ui 0.14.0 (2026-12-04)
 
 ### Added

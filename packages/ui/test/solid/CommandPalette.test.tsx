@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { flush } from 'solid-js'
+import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 import { type Command, CommandPalette, grouped, matching } from '../../src/solid/CommandPalette'
 
@@ -96,5 +96,106 @@ describe('CommandPalette', () => {
 		flush()
 		type(input, 'note')
 		expect(active(input)).toBe('New note')
+	})
+
+	it('with filter off, lists the commands as given and reports what is typed', () => {
+		const onQueryChange = vi.fn()
+		render(() => (
+			<CommandPalette
+				label='Commands'
+				commands={commands()}
+				filter={false}
+				onQueryChange={onQueryChange}
+			/>
+		))
+		const input = screen.getByRole('combobox') as HTMLInputElement
+		type(input, 'nothing matches')
+		expect(onQueryChange).toHaveBeenCalledWith('nothing matches')
+		expect(screen.getAllByRole('option')).toHaveLength(4)
+	})
+
+	it('a given active command stays highlighted, and the arrows report moves without making them', () => {
+		const [selected, setSelected] = createSignal('open')
+		const onActiveChange = vi.fn()
+		render(() => (
+			<CommandPalette
+				label='Commands'
+				commands={commands()}
+				active={selected()}
+				onActiveChange={onActiveChange}
+			/>
+		))
+		const input = screen.getByRole('combobox') as HTMLInputElement
+		expect(active(input)).toBe('Open note')
+		fireEvent.keyDown(input, { key: 'ArrowDown' })
+		flush()
+		expect(onActiveChange).toHaveBeenCalledWith('theme')
+		expect(active(input)).toBe('Open note')
+		setSelected('gone')
+		flush()
+		expect(active(input)).toBe('New note')
+	})
+
+	it('a key handler that prevents the default takes the key, and a command is told the key that chose it', () => {
+		const list = commands()
+		render(() => (
+			<CommandPalette
+				label='Commands'
+				commands={list}
+				onKeyDown={(event) => {
+					if (event.key === 'Enter' && !event.ctrlKey) event.preventDefault()
+				}}
+			/>
+		))
+		const input = screen.getByRole('combobox') as HTMLInputElement
+		fireEvent.keyDown(input, { key: 'Enter' })
+		expect(list[0]?.onSelect).not.toHaveBeenCalled()
+		fireEvent.keyDown(input, { key: 'Enter', ctrlKey: true })
+		expect(list[0]?.onSelect).toHaveBeenCalledWith(expect.objectContaining({ ctrlKey: true }))
+	})
+
+	it('keys pressed while composing text are left to the field', () => {
+		const { input, list } = renderPalette()
+		fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
+		fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
+		expect(list[0]?.onSelect).not.toHaveBeenCalled()
+	})
+
+	it('a row function draws each row', () => {
+		render(() => (
+			<CommandPalette
+				label='Commands'
+				commands={commands()}
+				row={(command) => <b class='custom'>{command.id}</b>}
+			/>
+		))
+		expect(
+			[...document.querySelectorAll('[role=option] .custom')].map((b) => b.textContent),
+		).toEqual(['new', 'open', 'theme', 'off'])
+	})
+
+	it('loading shows its text in place of the empty state, and an empty emptyText shows nothing', () => {
+		const [loading, setLoading] = createSignal(true)
+		render(() => (
+			<CommandPalette label='Commands' commands={[]} loading={loading()} emptyText='' />
+		))
+		expect(screen.getByRole('status').textContent).toBe('Searching…')
+		setLoading(false)
+		flush()
+		expect(screen.queryByRole('status')).toBeNull()
+	})
+
+	it('the pointer highlights a row only once it moves, not when the list is drawn under it', () => {
+		const { input } = renderPalette()
+		const open = screen.getAllByRole('option')[1] as HTMLElement
+		fireEvent.pointerMove(open, { clientX: 10, clientY: 40 })
+		flush()
+		expect(active(input)).toBe('New note')
+		fireEvent.pointerMove(open, { clientX: 10, clientY: 40 })
+		flush()
+		expect(active(input)).toBe('New note')
+		fireEvent.pointerMove(open, { clientX: 12, clientY: 41 })
+		flush()
+		expect(active(input)).toBe('Open note')
 	})
 })

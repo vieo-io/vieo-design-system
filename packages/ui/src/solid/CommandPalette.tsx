@@ -1,4 +1,4 @@
-import { For, Show } from '@solidjs/web'
+import { For, type JSX, Show } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, createUniqueId } from 'solid-js'
 import { aria } from '../core/aria'
 import { first, moveFor, rows } from '../core/roving'
@@ -17,46 +17,84 @@ export type Command = {
 	/** Words that match the command without being shown. */
 	keywords?: string[]
 	label: string
-	onSelect: () => void
+	/** Given the Enter or the click that chose it, so a modifier can change what it does. */
+	onSelect: (event: KeyboardEvent | MouseEvent) => void
 }
 
-export type CommandPaletteProps = {
-	commands: Command[]
-	/** Shown when nothing matches. */
+export type CommandPaletteProps<C extends Command = Command> = {
+	/** The highlighted command's id. Given, the palette reports moves through `onActiveChange` and leaves them to it. */
+	active?: string
+	commands: C[]
+	/** Shown when nothing matches. An empty string shows nothing. */
 	emptyText?: string
+	/** Whether the palette matches the query itself. Turned off, it lists `commands` as given. */
+	filter?: boolean
 	/** Names the search field for assistive technology. */
 	label: string
+	/** Shows `loadingText` in place of the empty state, for results still to come. */
+	loading?: boolean
+	loadingText?: string
+	onActiveChange?: (id: string) => void
 	onClose?: () => void
+	/** Runs before the palette's own keys. A handler that calls `preventDefault` takes the key over. */
+	onKeyDown?: (event: KeyboardEvent) => void
+	onQueryChange?: (query: string) => void
 	placeholder?: string
+	/** Draws a command's row in place of its icon, label, and hint. */
+	row?: (command: C) => JSX.Element
 }
 
-type Group = { name: string | undefined; rows: { command: Command; index: number }[] }
+type Group<C extends Command> = { name: string | undefined; rows: { command: C; index: number }[] }
 
 /**
  * A search field over a list of commands, in the combobox pattern: focus stays in the field, arrow
  * keys move the highlighted command, and Enter runs it. Every word typed must appear in a command's
- * label or keywords.
+ * label or keywords, unless `filter` is off.
  */
-export function CommandPalette(props: CommandPaletteProps) {
+export function CommandPalette<C extends Command>(props: CommandPaletteProps<C>) {
 	const id = createUniqueId()
 	const [query, setQuery] = createSignal('')
-	const results = createMemo(() => matching(props.commands, query()))
+	const results = createMemo(() =>
+		props.filter === false ? props.commands : matching(props.commands, query()),
+	)
 	const groups = createMemo(() => grouped(results()))
 	/** The results in the order they're shown, which the highlight's index counts in. */
 	const shown = createMemo(() =>
 		groups().flatMap((group) => group.rows.map((row) => row.command)),
 	)
-	const [active, setActive] = createSignal<number>(() => first(shown()))
+	const [own, setOwn] = createSignal<number>(() => first(shown()))
+	const active = createMemo(() => {
+		if (props.active === undefined) return own()
+		const at = shown().findIndex((command) => command.id === props.active)
+		return at >= 0 && !shown()[at]?.disabled ? at : first(shown())
+	})
+	const setActive = (at: number) => {
+		const command = shown()[at]
+		if (!command) return
+		if (props.active === undefined) setOwn(at)
+		props.onActiveChange?.(command.id)
+	}
+	/** Where the pointer last moved, so a list redrawn under a resting pointer keeps its highlight. */
+	let pointer: { x: number; y: number } | undefined
+	const onPointerMove = (event: PointerEvent, at: number) => {
+		const moved =
+			pointer !== undefined && (pointer.x !== event.clientX || pointer.y !== event.clientY)
+		pointer = { x: event.clientX, y: event.clientY }
+		if (moved && !shown()[at]?.disabled) setActive(at)
+	}
 	let list: HTMLDivElement | undefined
 	createEffect(
 		() => active(),
 		(at) => rows(list, 'option')[at]?.scrollIntoView?.({ block: 'nearest' }),
 	)
-	const run = (at: number) => {
+	const run = (at: number, event: KeyboardEvent | MouseEvent) => {
 		const command = shown()[at]
-		if (command && !command.disabled) command.onSelect()
+		if (command && !command.disabled) command.onSelect(event)
 	}
 	const onKeyDown = (event: KeyboardEvent) => {
+		if (event.isComposing || event.keyCode === 229) return
+		props.onKeyDown?.(event)
+		if (event.defaultPrevented) return
 		if (event.key === 'Escape') {
 			event.preventDefault()
 			props.onClose?.()
@@ -64,7 +102,7 @@ export function CommandPalette(props: CommandPaletteProps) {
 		}
 		if (event.key === 'Enter') {
 			event.preventDefault()
-			run(active())
+			run(active(), event)
 			return
 		}
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
@@ -73,6 +111,7 @@ export function CommandPalette(props: CommandPaletteProps) {
 		event.preventDefault()
 		setActive(move)
 	}
+	const emptyText = () => props.emptyText ?? 'No matching commands'
 	const optionId = (at: number) => `${id}-option-${at}`
 	return (
 		<div class='vds-palette'>
@@ -88,7 +127,10 @@ export function CommandPalette(props: CommandPaletteProps) {
 				placeholder={props.placeholder}
 				autocomplete='off'
 				spellcheck={false}
-				onInput={(event) => setQuery(event.currentTarget.value)}
+				onInput={(event) => {
+					setQuery(event.currentTarget.value)
+					props.onQueryChange?.(event.currentTarget.value)
+				}}
 				onKeyDown={onKeyDown}
 			/>
 			<div
@@ -116,18 +158,14 @@ export function CommandPalette(props: CommandPaletteProps) {
 										role='option'
 										aria-selected={aria(row.index === active())}
 										aria-disabled={aria(row.command.disabled)}
-										onPointerMove={() => {
-											if (!row.command.disabled) setActive(row.index)
-										}}
-										onClick={() => run(row.index)}
+										onPointerMove={(event) => onPointerMove(event, row.index)}
+										onClick={(event) => run(row.index, event)}
 									>
-										<Show when={row.command.icon}>
-											{(name) => <Icon name={name()} />}
-										</Show>
-										<span class='vds-palette__label'>{row.command.label}</span>
-										<Show when={row.command.hint}>
-											<kbd class='vds-palette__hint'>{row.command.hint}</kbd>
-										</Show>
+										{props.row ? (
+											props.row(row.command)
+										) : (
+											<CommandRow command={row.command} />
+										)}
 									</div>
 								)}
 							</For>
@@ -135,9 +173,18 @@ export function CommandPalette(props: CommandPaletteProps) {
 					)}
 				</For>
 			</div>
-			<Show when={!results().length}>
+			<Show
+				when={props.loading}
+				fallback={
+					<Show when={!results().length && emptyText()}>
+						<p class='vds-palette__empty' role='status'>
+							{emptyText()}
+						</p>
+					</Show>
+				}
+			>
 				<p class='vds-palette__empty' role='status'>
-					{props.emptyText ?? 'No matching commands'}
+					{props.loadingText ?? 'Searching…'}
 				</p>
 			</Show>
 		</div>
@@ -145,8 +192,8 @@ export function CommandPalette(props: CommandPaletteProps) {
 }
 
 /** The commands in group order, each group in the order its commands were given. */
-export function grouped(commands: Command[]): Group[] {
-	const groups = new Map<string | undefined, Group>()
+export function grouped<C extends Command>(commands: C[]): Group<C>[] {
+	const groups = new Map<string | undefined, Group<C>>()
 	for (const command of commands) {
 		const group = groups.get(command.group) ?? { name: command.group, rows: [] }
 		groups.set(command.group, group)
@@ -158,8 +205,20 @@ export function grouped(commands: Command[]): Group[] {
 }
 
 /** The commands whose label or keywords contain every word of the query, ignoring case and accents. */
-export function matching(commands: Command[], query: string): Command[] {
+export function matching<C extends Command>(commands: C[], query: string): C[] {
 	return commands.filter((command) =>
 		matchWords(query, [command.label, ...(command.keywords ?? [])]),
+	)
+}
+
+function CommandRow(props: { command: Command }) {
+	return (
+		<>
+			<Show when={props.command.icon}>{(name) => <Icon name={name()} />}</Show>
+			<span class='vds-palette__label'>{props.command.label}</span>
+			<Show when={props.command.hint}>
+				<kbd class='vds-palette__hint'>{props.command.hint}</kbd>
+			</Show>
+		</>
 	)
 }
