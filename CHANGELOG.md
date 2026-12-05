@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.15.1 (2026-12-05)
+
 ### Fixed
 
 - `@vieo-io/ui`: a click on a Solid `SettingRow`'s label reaches its control, so it turns a switch on or off and focuses a field, as a native label does.
