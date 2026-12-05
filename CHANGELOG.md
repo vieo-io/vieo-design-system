@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.15.0 (2026-12-05)
+
 ### Added
 
 - `@vieo-io/ui`: a Solid `CommandPalette` can list results an app searches for itself. `filter={false}` lists `commands` as given, and `onQueryChange` reports what is typed. `active` and `onActiveChange` let the app keep the highlight, such as on a result a later answer moved. `onKeyDown` runs first and takes over a key it prevents. `row` draws each row. `loading` shows `loadingText`, "Searching…" by default, in place of the empty state, and an empty `emptyText` shows nothing.
