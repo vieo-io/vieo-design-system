@@ -6,6 +6,8 @@ import { useSettingTarget } from './settingsSearch'
 export type SettingControlProps = {
 	'aria-describedby'?: string
 	'aria-labelledby': string
+	/** Lets a click on the label reach the control, as a native label's does. */
+	id: string
 }
 
 export type SettingRowProps = {
@@ -30,9 +32,9 @@ export function SettingRow(props: SettingRowProps) {
 			class={['vds-setting', { 'vds-setting--stacked': props.stacked }]}
 		>
 			<div class='vds-setting__text'>
-				<span id={`${id}-label`} class='vds-setting__label'>
+				<label id={`${id}-label`} for={`${id}-control`} class='vds-setting__label'>
 					{props.label}
-				</span>
+				</label>
 				<Show when={props.hint}>
 					<span id={`${id}-hint`} class='vds-setting__hint'>
 						{props.hint}
@@ -42,6 +44,7 @@ export function SettingRow(props: SettingRowProps) {
 			<div class='vds-setting__control'>
 				{props.children({
 					'aria-labelledby': `${id}-label`,
+					id: `${id}-control`,
 					get 'aria-describedby'() {
 						return props.hint ? `${id}-hint` : undefined
 					},

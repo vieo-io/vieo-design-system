@@ -20,6 +20,17 @@ describe('SettingRow', () => {
 		expect(onChange).toHaveBeenCalledWith(true)
 	})
 
+	it('a click on the label reaches the control', () => {
+		const onChange = vi.fn()
+		render(() => (
+			<SettingRow label='Compact sidebar'>
+				{(ids) => <Switch checked={false} onChange={onChange} {...ids} />}
+			</SettingRow>
+		))
+		fireEvent.click(screen.getByText('Compact sidebar'))
+		expect(onChange).toHaveBeenCalledWith(true)
+	})
+
 	it('a row with no hint leaves its control undescribed', () => {
 		render(() => (
 			<SettingRow label='Compact sidebar'>
