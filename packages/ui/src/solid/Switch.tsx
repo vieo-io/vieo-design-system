@@ -19,7 +19,12 @@ export function Switch(props: SwitchProps) {
 			role='switch'
 			class={['vds-switch', props.class]}
 			checked={props.checked}
-			onChange={(event) => props.onChange(event.currentTarget.checked)}
+			onChange={(event) => {
+				const input = event.currentTarget
+				props.onChange(input.checked)
+				// Back to the prop, whose binding writes the new state only if the parent took it.
+				input.checked = props.checked
+			}}
 			{...rest}
 		/>
 	)

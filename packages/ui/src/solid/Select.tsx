@@ -18,7 +18,12 @@ export function Select(props: SelectProps) {
 			<select
 				class='vds-select__input'
 				value={props.value}
-				onChange={(event) => props.onChange(event.currentTarget.value)}
+				onChange={(event) => {
+					const select = event.currentTarget
+					props.onChange(select.value)
+					// Back to the prop, whose binding writes the new choice only if the parent took it.
+					select.value = props.value
+				}}
 				{...rest}
 			>
 				<For each={props.options}>

@@ -16,7 +16,12 @@ export function Checkbox(props: CheckboxProps) {
 				type='checkbox'
 				class='vds-checkbox__input'
 				checked={props.checked}
-				onChange={(event) => props.onChange(event.currentTarget.checked)}
+				onChange={(event) => {
+					const input = event.currentTarget
+					props.onChange(input.checked)
+					// Back to the prop, whose binding writes the new state only if the parent took it.
+					input.checked = props.checked
+				}}
 				{...rest}
 			/>
 			<span class='vds-checkbox__label'>{props.label}</span>
