@@ -5,6 +5,12 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.15.2 (2026-12-05)
+
+### Fixed
+
+- `@vieo-io/ui`: a Solid `Switch`, `Checkbox`, or `Select` whose change the app doesn't take goes back to what it shows, as a React controlled input does. It used to keep the new state the click gave it.
+
 ## @vieo-io/ui 0.15.1 (2026-12-05)
 
 ### Fixed
