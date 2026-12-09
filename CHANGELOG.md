@@ -5,6 +5,14 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Changed
+
+- `@vieo-io/ui`: pill `Tabs` keep 120px for each unpinned pill, about ten characters, and put the pills that don't fit in a "+N" menu after the last, at every width. Pinned tabs and the selected one always show, and the arrow keys reach a tab in the menu. The Solid binding counts the room; the React binding draws the same bar and leaves its list to scroll.
+
+### Removed
+
+- `@vieo-io/ui`: `Tabs`' `scrollLabel` and its scroll arrows, and `revealTab`, `scrollTabs`, and `watchTabScroll` from `@vieo-io/ui/core`.
+
 ## @vieo-io/ui 0.15.4 (2026-12-09)
 
 ### Fixed

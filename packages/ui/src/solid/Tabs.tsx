@@ -1,8 +1,7 @@
 import { For, type JSX, Show } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, createUniqueId, flush, omit } from 'solid-js'
 import { aria } from '../core/aria'
-import { rows } from '../core/roving'
-import { revealTab, type ScrollEdges, scrollTabs, watchTabScroll } from '../core/tabScroll'
+import { splitTabs, type TabRoom, watchTabRoom } from '../core/tabOverflow'
 import {
 	closeClicked,
 	closesOnAuxClick,
@@ -13,7 +12,7 @@ import {
 	tabsClass,
 } from '../core/tabs'
 import { Icon, type IconName } from './Icon'
-import { IconButton } from './IconButton'
+import { Menu } from './Menu'
 import { Tooltip, type TooltipProps } from './Tooltip'
 import type { TriggerProps } from './trigger'
 
@@ -49,11 +48,6 @@ export type TabsProps = {
 	panelId?: string
 	ref?: (element: HTMLDivElement) => void
 	/**
-	 * Lets the list scroll sideways, with an arrow on each side that has more, named `Scroll <scrollLabel> back` and
-	 * `forward`. The selected tab, and a tab reached with the keyboard, scroll into view.
-	 */
-	scrollLabel?: string
-	/**
 	 * Attributes for each tab's element, such as a ref, a class, or handlers of its own. Called once for each tab
 	 * value, in a memo that tab owns, so what it creates for the tab goes with it. `tab` reads the tab's latest fields.
 	 * A getter in the result updates that attribute alone, where a read made directly in the call calls it again.
@@ -65,7 +59,11 @@ export type TabsProps = {
 	/** With `pills`, quietens the selected pill, for the tabs of a pane that doesn't have focus. */
 	unfocused?: boolean
 	value: string
-	/** `pills` draws each tab as a pill on the ground, for a pane's open pages. Defaults to `underline`. */
+	/**
+	 * `pills` draws each tab as a pill on the ground, for a pane's open pages. Pills keep `--vds-tab-min-width`, and
+	 * those that don't fit go in a "+N" menu after the last, apart from pinned tabs and the selected one. Defaults to
+	 * `underline`.
+	 */
 	variant?: TabsVariant
 }
 
@@ -75,16 +73,33 @@ export type TabsProps = {
  */
 export function Tabs(props: TabsProps) {
 	const id = createUniqueId()
+	const [root, setRoot] = createSignal<HTMLDivElement>()
 	const [list, setList] = createSignal<HTMLDivElement>()
+	const [room, setRoom] = createSignal<TabRoom | undefined>(undefined, { equals: sameRoom })
+	const pills = () => props.variant === 'pills'
+	const split = createMemo(() => splitTabs(props.tabs, props.value, pills() ? room() : undefined))
 	const panel = () => props.panelId ?? `${id}-panel`
+	const tabId = (value: string) => `${id}-tab-${value}`
 	const tabAt = (target: EventTarget | null): Tab | undefined => {
 		const element =
 			target instanceof Element ? target.closest<HTMLElement>("[role='tab']") : null
-		return element ? props.tabs[rows(list(), 'tab').indexOf(element)] : undefined
+		return element ? props.tabs.find((tab) => tabId(tab.value) === element.id) : undefined
 	}
+	createEffect(
+		() => (pills() ? root() : undefined),
+		(element) => {
+			if (element && typeof ResizeObserver !== 'undefined')
+				return watchTabRoom(element, setRoom)
+		},
+	)
 	const onKeyDown = (event: KeyboardEvent) => {
-		const focused = rows(list(), 'tab').indexOf(event.target as HTMLElement)
-		const action = tabKey(event.key, props.tabs, focused, props.onClose !== undefined)
+		const focused = tabAt(event.target)
+		const action = tabKey(
+			event.key,
+			props.tabs,
+			focused ? props.tabs.indexOf(focused) : -1,
+			props.onClose !== undefined,
+		)
 		if (!action) return
 		event.preventDefault()
 		if ('close' in action) {
@@ -98,8 +113,9 @@ export function Tabs(props: TabsProps) {
 
 		const tab = props.tabs[action.select]
 		if (!tab) return
-		rows(list(), 'tab')[action.select]?.focus()
 		props.onChange(tab.value)
+		flush()
+		document.getElementById(tabId(tab.value))?.focus()
 	}
 	const onClick = (event: MouseEvent) => {
 		const tab = tabAt(event.target)
@@ -124,7 +140,7 @@ export function Tabs(props: TabsProps) {
 		<button
 			{...omit(attributes(), 'class')}
 			type='button'
-			id={`${id}-tab-${tab().value}`}
+			id={tabId(tab().value)}
 			class={[
 				'vds-tabs__tab',
 				{
@@ -175,7 +191,7 @@ export function Tabs(props: TabsProps) {
 			onMouseDown={stopMiddleDefaults}
 			onMouseUp={stopMiddleDefaults}
 		>
-			<For each={props.tabs} keyed={(tab: Tab) => tab.value}>
+			<For each={split().shown} keyed={(tab: Tab) => tab.value}>
 				{(tab: () => Tab) => {
 					const attributes = createMemo(() => props.tabAttributes?.(tab) ?? {})
 					return (
@@ -192,18 +208,18 @@ export function Tabs(props: TabsProps) {
 		</div>
 	)
 	return (
-		<div ref={props.ref} class={[tabsClass(props.variant, props.unfocused), props.class]}>
-			<Show
-				when={props.scrollLabel !== undefined || props.trailing !== undefined}
-				fallback={tabList()}
-			>
+		<div
+			ref={(element) => {
+				setRoot(element)
+				props.ref?.(element)
+			}}
+			class={[tabsClass(props.variant, props.unfocused), props.class]}
+		>
+			<Show when={pills() || props.trailing !== undefined} fallback={tabList()}>
 				<div class='vds-tabs__bar'>
-					<Show when={props.scrollLabel} fallback={tabList()}>
-						{(label) => (
-							<TabScroller label={label()} list={list()} value={props.value}>
-								{tabList()}
-							</TabScroller>
-						)}
+					{tabList()}
+					<Show when={split().hidden.length > 0}>
+						<MoreTabs tabs={split().hidden} onChange={props.onChange} />
 					</Show>
 					{props.trailing?.()}
 				</div>
@@ -213,7 +229,7 @@ export function Tabs(props: TabsProps) {
 					id={`${id}-panel`}
 					class='vds-tabs__panel'
 					role='tabpanel'
-					aria-labelledby={`${id}-tab-${props.value}`}
+					aria-labelledby={tabId(props.value)}
 					tabindex='0'
 				>
 					{props.children}
@@ -245,60 +261,40 @@ function hoverTarget(trigger: TriggerProps | undefined): Partial<TriggerProps> {
 	}
 }
 
-function sameEdges(a: ScrollEdges, b: ScrollEdges): boolean {
-	return a.back === b.back && a.forward === b.forward
+/** The tabs that don't fit, in a menu behind a "+N" button. */
+function MoreTabs(props: { tabs: Tab[]; onChange: (value: string) => void }) {
+	return (
+		<Menu
+			label='More tabs'
+			items={props.tabs.map((tab) => ({
+				label: tab.label,
+				icon: tab.icon,
+				disabled: tab.disabled,
+				onSelect: () => props.onChange(tab.value),
+			}))}
+			trigger={(trigger) => (
+				<button
+					{...trigger}
+					type='button'
+					class='vds-tabs__more'
+					aria-label={`+${props.tabs.length} more tabs`}
+				>
+					<span>+{props.tabs.length}</span>
+					<Icon name='chevron-down' />
+				</button>
+			)}
+		/>
+	)
 }
 
-/** The list in a frame that scrolls sideways, with an arrow on each side that has more and a fade under it. */
-function TabScroller(props: {
-	children: JSX.Element
-	label: string
-	list: HTMLDivElement | undefined
-	value: string
-}) {
-	const [edges, setEdges] = createSignal<ScrollEdges>(
-		{ back: false, forward: false },
-		{ equals: sameEdges },
-	)
-	let revealed: Element | null = null
-	createEffect(
-		() => props.list,
-		(list) => {
-			if (list) return watchTabScroll(list, setEdges)
-		},
-	)
-	createEffect(
-		() => ({ list: props.list, value: props.value }),
-		({ list }) => {
-			const selected = list?.querySelector("[role='tab'][aria-selected='true']")
-			if (!list || !selected || selected === revealed) return
-			revealed = selected
-			revealTab(list, selected)
-		},
-	)
-	const arrow = (direction: keyof ScrollEdges) => (
-		<Show when={edges()[direction]}>
-			<IconButton
-				icon={direction === 'back' ? 'chevron-left' : 'chevron-right'}
-				label={`Scroll ${props.label} ${direction}`}
-				class={`vds-tabs__arrow vds-tabs__arrow--${direction}`}
-				size='sm'
-				tabindex='-1'
-				onClick={() => {
-					if (props.list) scrollTabs(props.list, direction)
-				}}
-			/>
-		</Show>
-	)
+function sameRoom(a: TabRoom | undefined, b: TabRoom | undefined): boolean {
 	return (
-		<div
-			class='vds-tabs__scroller'
-			data-more-back={edges().back ? '' : undefined}
-			data-more-forward={edges().forward ? '' : undefined}
-		>
-			{props.children}
-			{arrow('back')}
-			{arrow('forward')}
-		</div>
+		a === b ||
+		(a !== undefined &&
+			b !== undefined &&
+			a.width === b.width &&
+			a.min === b.min &&
+			a.gap === b.gap &&
+			a.more === b.more)
 	)
 }

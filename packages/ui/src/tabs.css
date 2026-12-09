@@ -100,7 +100,13 @@
 }
 
 /* Pills: a pane's open pages, on the ground with no fill of their own, so a gradient shows through. The open pill
-   takes the panel's fill. */
+   takes the panel's fill. A pill keeps room for about ten characters beside its icon and close mark, and the Solid
+   binding moves the pills that don't fit into the "+N" menu. Both widths are in pixels, because it reads them. */
+.vds-tabs--pills {
+	--vds-tab-min-width: 120px;
+	--vds-tab-more-width: 52px;
+}
+
 .vds-tabs--pills .vds-tabs__list {
 	align-items: center;
 	min-height: var(--vds-tab-strip-height);
@@ -112,8 +118,8 @@
 .vds-tabs--pills .vds-tabs__tab {
 	flex: 0 1 auto;
 	box-sizing: border-box;
-	min-width: 0;
-	max-width: 200px;
+	min-width: var(--vds-tab-min-width);
+	max-width: 210px;
 	height: var(--control-height-sm);
 	margin: 0;
 	padding: 0 var(--space-1) 0 var(--space-2);
@@ -141,12 +147,14 @@
 	flex: none;
 	justify-content: center;
 	width: var(--control-height-sm);
+	min-width: 0;
 	padding: 0;
 }
 
 /* A pill may be drawn shorter than a finger, so it takes a touch over at least --hit-min. */
 @media (pointer: coarse) {
-	.vds-tabs--pills .vds-tabs__tab::before {
+	.vds-tabs--pills .vds-tabs__tab::before,
+	.vds-tabs__more::before {
 		position: absolute;
 		top: 50%;
 		left: 0;
@@ -196,58 +204,38 @@
 	min-width: 0;
 }
 
-/* A list that scrolls sideways. Each side with more tabs fades out under its arrow. */
-.vds-tabs__scroller {
+/* After the last pill, the pills that don't fit, as many as its count says. */
+.vds-tabs__more {
 	position: relative;
-	display: flex;
-	flex: 0 1 auto;
-	min-width: 0;
+	display: inline-flex;
+	flex: none;
+	gap: 2px;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--vds-tab-more-width);
+	height: var(--control-height-sm);
+	margin-inline-start: var(--space-1);
+	padding: 0 var(--space-1);
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--muted);
+	font: inherit;
+	font-size: var(--font-sm);
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+
+	--vds-icon-size: 12px;
 }
 
-.vds-tabs__scroller > .vds-tabs__list {
-	--vds-tabs-fade-back: 0px;
-	--vds-tabs-fade-forward: 0px;
-
-	flex: 1 1 auto;
-	min-width: 0;
-	overflow-x: auto;
-	scrollbar-width: none;
-	mask-image: linear-gradient(
-		to right,
-		transparent,
-		#000 var(--vds-tabs-fade-back),
-		#000 calc(100% - var(--vds-tabs-fade-forward)),
-		transparent
-	);
+.vds-tabs__more:hover,
+.vds-tabs__more[aria-expanded="true"] {
+	background: color-mix(in srgb, var(--text) 6%, transparent);
+	color: var(--text);
 }
 
-.vds-tabs__scroller[data-more-back] > .vds-tabs__list {
-	--vds-tabs-fade-back: 56px;
-}
-
-.vds-tabs__scroller[data-more-forward] > .vds-tabs__list {
-	--vds-tabs-fade-forward: 56px;
-}
-
-.vds-tabs__scroller > .vds-tabs__list::-webkit-scrollbar {
-	display: none;
-}
-
-.vds-tabs__arrow {
-	position: absolute;
-	top: 50%;
-	z-index: 1;
-	border: 1px solid var(--border);
-	border-radius: 999px;
-	background: var(--surface);
-	box-shadow: var(--shadow-2);
-	transform: translateY(-50%);
-}
-
-.vds-tabs__arrow--back {
-	left: 0;
-}
-
-.vds-tabs__arrow--forward {
-	right: 0;
+.vds-tabs__more:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-ring);
 }
