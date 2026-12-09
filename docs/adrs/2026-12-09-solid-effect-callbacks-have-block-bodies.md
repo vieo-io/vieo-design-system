@@ -11,18 +11,19 @@ The plan is `projects/vieo-know/plans/vieo-know-todo-32-spec.md` in the agent ho
 ## Context
 
 Solid 2 keeps whatever an effect callback returns and calls it as the cleanup before the next run. Its types say the
-callback returns `void | (() => void)`, and TypeScript lets a function returning anything stand where one returning
-`void` is expected, so `tsc` passes any return value.
+callback returns `void | (() => void)`, so `tsc` refuses a callback that returns a Promise or a number. It passes one
+that returns a call typed `void`, whatever that call returns at run time.
 
 `CommandPalette` had `(at) => rows(list, 'option')[at]?.scrollIntoView?.({ block: 'nearest' })`. Chrome 157's
 `scrollIntoView` returns a Promise, so the second highlight move called the Promise and threw "s is not a function".
-In vieo-know that took down the whole app from Ctrl+K. jsdom has no `scrollIntoView`, and no browser test caught it.
-Five other callbacks in `src/solid/` had expression bodies that happened to return a cleanup function on purpose.
+lib.dom types `scrollIntoView` as returning `void`, so `tsc` passed it. In vieo-know the error took down the whole app
+from Ctrl+K. jsdom has no `scrollIntoView`, and no browser test caught it. Five other callbacks in `src/solid/` had
+expression bodies that returned a cleanup function, as they were meant to.
 
 ## Decision
 
-The callback of `createEffect`, `createRenderEffect`, `createTrackedEffect`, and `onSettled` has a block body that is
-not `async`, since an async callback returns a Promise too, and a cleanup is an explicit `return`. An arrow that returns an arrow or a function expression passes, since that can only
+The callback of `createEffect`, `createRenderEffect`, `createTrackedEffect`, and `onSettled` has a block body, and a
+cleanup is an explicit `return`. An arrow that returns an arrow or a function expression passes, since that can only
 be a cleanup.
 
 `lint/effect-block-body.grit` is a Biome plugin that fails `pnpm lint` on any other expression body, and

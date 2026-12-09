@@ -31,8 +31,6 @@ describe('the effect callback lint', () => {
 		['an expression-bodied createRenderEffect', 'createRenderEffect(() => 1, (at) => go(at))'],
 		['an expression-bodied createTrackedEffect', 'createTrackedEffect(() => go())'],
 		['an expression-bodied onSettled', 'onSettled(() => go())'],
-		['an async arrow', 'createEffect(() => 1, async (at) => {\n\tawait go(at)\n})'],
-		['an async function', 'onSettled(async function () {\n\tawait go()\n})'],
 	])('%s callback fails lint', (_name, call) => {
 		const { failed, output } = lint(`${call}\n`)
 		expect(failed).toBe(true)
