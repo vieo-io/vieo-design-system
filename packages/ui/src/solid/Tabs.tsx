@@ -60,9 +60,9 @@ export type TabsProps = {
 	unfocused?: boolean
 	value: string
 	/**
-	 * `pills` draws each tab as a pill on the ground, for a pane's open pages. Pills keep `--vds-tab-min-width`, and
-	 * those that don't fit go in a "+N" menu after the last, apart from pinned tabs and the selected one. Defaults to
-	 * `underline`.
+	 * `pills` draws each tab as a pill on the ground, for a pane's open pages. Unpinned pills keep
+	 * `--vds-tab-min-width`, and those that don't fit go in a "+N" menu after the last, apart from the selected one.
+	 * Defaults to `underline`.
 	 */
 	variant?: TabsVariant
 }

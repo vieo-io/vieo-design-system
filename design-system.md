@@ -218,8 +218,8 @@ with a mouse and then on touch.
   and 32px pills in a 44px strip on touch.
 - The open pill takes the panel's fill. A pinned tab shrinks to its icon. A preview tab's
   name is in italics.
-- A pill stays at least `--vds-tab-min-width` (120px) wide, room for about ten characters, at every width. The pills
-  that don't fit go in a "+N" menu after the last, as firecrest's page tabs do. Pinned tabs and the open one always
+- An unpinned pill stays at least `--vds-tab-min-width` (120px) wide, room for about ten characters, in any window.
+  The pills that don't fit go in a "+N" menu after the last. Pinned tabs and the open one always
   show, and the strip never scrolls. Only the Solid binding draws "+N" so far; React pills keep the minimum width and
   scroll.
 - With two panes, the pane without focus passes `unfocused`, so its open pill is a quiet fill and only the focused

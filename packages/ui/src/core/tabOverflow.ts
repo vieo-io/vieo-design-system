@@ -8,7 +8,9 @@ export type TabOverflow = {
 	overflowCount: number
 }
 
-/** The width left for unpinned pills once pinned pills and whatever follows the list have theirs. */
+/**
+ * The pill sizes, and the width left for unpinned pills once pinned pills and whatever follows the list have theirs.
+ */
 export type TabRoom = TabSizes & { width: number }
 
 /** The narrowest unpinned pill, the gap after each pill, and the "+N" button, in pixels. */
