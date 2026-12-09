@@ -48,7 +48,9 @@ export function SettingsSearch<Item extends SettingItem>(props: SettingsSearchPr
 	const searching = () => query().trim() !== ''
 	const activeId = () => (searching() && results().length ? `${list}-${active()}` : undefined)
 
-	onSettled(() => focusOnSlash(() => box))
+	onSettled(() => {
+		return focusOnSlash(() => box)
+	})
 
 	const open = (item: Item) => {
 		setQuery('')

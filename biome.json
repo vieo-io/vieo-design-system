@@ -1,5 +1,6 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+	"plugins": ["./lint/effect-block-body.grit"],
 	"files": {
 		"includes": [
 			"**",

@@ -90,6 +90,27 @@ describe('CommandPalette', () => {
 		expect(list[1]?.onSelect).toHaveBeenCalledTimes(1)
 	})
 
+	it('moving the highlight twice when scrollIntoView returns a Promise does not throw', () => {
+		// Chrome 157 returns a Promise, and Solid 2 calls an effect's return value as its cleanup.
+		const scrolled: string[] = []
+		const original = Element.prototype.scrollIntoView
+		Element.prototype.scrollIntoView = function (this: Element) {
+			scrolled.push(this.textContent ?? '')
+			return Promise.resolve() as unknown as undefined
+		}
+		try {
+			const { input } = renderPalette()
+			for (const _ of [1, 2]) {
+				fireEvent.keyDown(input, { key: 'ArrowDown' })
+				flush()
+			}
+			expect(active(input)).toBe('Switch theme')
+			expect(scrolled.at(-1)).toBe('Switch theme')
+		} finally {
+			Element.prototype.scrollIntoView = original
+		}
+	})
+
 	it('the highlight goes back to the first result when the results change', () => {
 		const { input } = renderPalette()
 		fireEvent.keyDown(input, { key: 'ArrowDown' })
