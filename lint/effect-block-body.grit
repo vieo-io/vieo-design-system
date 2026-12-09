@@ -2,7 +2,7 @@ language js
 
 // Solid 2 calls whatever an effect callback returns as its cleanup, and TypeScript accepts any return
 // value where the type says void. So `(at) => el.scrollIntoView(at)` passes the build and throws in a
-// browser whose scrollIntoView returns a Promise.
+// browser whose scrollIntoView returns a Promise, as does any async callback.
 or {
 	`createEffect($_, $effect)`,
 	`createEffect($_, $effect, $_)`,
@@ -12,11 +12,20 @@ or {
 	`createTrackedEffect($effect, $_)`,
 	`onSettled($effect)`
 } where {
-	$effect <: JsArrowFunctionExpression(body=$body),
-	$body <: not or {
-		JsFunctionBody(),
-		JsArrowFunctionExpression(),
-		JsFunctionExpression()
+	or {
+		and {
+			$effect <: JsArrowFunctionExpression(body=$body),
+			$body <: not or {
+				JsFunctionBody(),
+				JsArrowFunctionExpression(),
+				JsFunctionExpression()
+			}
+		},
+		$effect <: or {
+			`async ($_) => { $_ }`,
+			`async $_ => { $_ }`,
+			`async function ($_) { $_ }`
+		}
 	},
-	register_diagnostic(span=$effect, message="An effect callback's return value is its cleanup, so give it a block body, or return a function.")
+	register_diagnostic(span=$effect, message="An effect callback's return value is its cleanup, so give it a block body that is not async, or return a function.")
 }
