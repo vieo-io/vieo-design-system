@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.15.3 (2026-12-09)
+
 ### Added
 
 - `@vieo-io/ui`: a menu item with `toggled` is one the person turns on and off by itself. A screen reader hears it as a checkbox, where an item with `checked` is one choice of a set.
