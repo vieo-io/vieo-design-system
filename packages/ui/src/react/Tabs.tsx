@@ -88,44 +88,47 @@ export function Tabs({
 		if (onClose && closeClicked(event.nativeEvent)) onClose(tab.value)
 		else onChange(tab.value)
 	}
+	const tabList = (
+		<div
+			ref={list}
+			className='vds-tabs__list'
+			role='tablist'
+			aria-label={label}
+			onKeyDown={onKeyDown}
+		>
+			{tabs.map((tab) => (
+				<button
+					key={tab.value}
+					type='button'
+					id={`${id}-tab-${tab.value}`}
+					className={tabClass(tab)}
+					role='tab'
+					title={variant === 'pills' ? tab.label : undefined}
+					aria-selected={tab.value === value}
+					aria-controls={panel}
+					tabIndex={tab.value === value ? 0 : -1}
+					disabled={tab.disabled}
+					onClick={(event) => onClick(event, tab)}
+				>
+					{tab.icon ? <span className='vds-tabs__icon'>{tab.icon}</span> : null}
+					<span
+						className={
+							tab.pinned && tab.icon
+								? 'vds-tabs__label vds-tabs__label--hidden'
+								: 'vds-tabs__label'
+						}
+					>
+						{tab.label}
+					</span>
+					{onClose && !tab.pinned ? <CloseMark /> : null}
+				</button>
+			))}
+		</div>
+	)
 	const root = tabsClass(variant, unfocused)
 	return (
 		<div className={className ? `${root} ${className}` : root}>
-			<div
-				ref={list}
-				className='vds-tabs__list'
-				role='tablist'
-				aria-label={label}
-				onKeyDown={onKeyDown}
-			>
-				{tabs.map((tab) => (
-					<button
-						key={tab.value}
-						type='button'
-						id={`${id}-tab-${tab.value}`}
-						className={tabClass(tab)}
-						role='tab'
-						title={variant === 'pills' ? tab.label : undefined}
-						aria-selected={tab.value === value}
-						aria-controls={panel}
-						tabIndex={tab.value === value ? 0 : -1}
-						disabled={tab.disabled}
-						onClick={(event) => onClick(event, tab)}
-					>
-						{tab.icon ? <span className='vds-tabs__icon'>{tab.icon}</span> : null}
-						<span
-							className={
-								tab.pinned && tab.icon
-									? 'vds-tabs__label vds-tabs__label--hidden'
-									: 'vds-tabs__label'
-							}
-						>
-							{tab.label}
-						</span>
-						{onClose && !tab.pinned ? <CloseMark /> : null}
-					</button>
-				))}
-			</div>
+			{variant === 'pills' ? <div className='vds-tabs__bar'>{tabList}</div> : tabList}
 			{panelId === undefined ? (
 				<div
 					id={panel}

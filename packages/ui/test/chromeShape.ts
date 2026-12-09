@@ -1,6 +1,7 @@
 /** Both bindings draw these pills from their tests' matching `PILLS`, so the stylesheet styles them the same. */
 export const PILLS_SHAPE = [
 	'div.vds-tabs.vds-tabs--pills',
+	'div.vds-tabs__bar',
 	'div.vds-tabs__list[role=tablist][aria-label=Open pages]',
 	'button.vds-tabs__tab.vds-tabs__tab--pinned[role=tab][aria-selected=false][tabindex=-1][title=Tracker][type=button]',
 	'span.vds-tabs__icon',

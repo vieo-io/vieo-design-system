@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type Tab, type TabAttributes, Tabs, type TabsProps } from '../../src/solid/Tabs'
 import { PILLS_SHAPE, shapeOf } from '../chromeShape'
 import { stubMedia } from '../media'
+import { settle } from '../settle'
 
 const PILLS: Tab[] = [
 	{ value: 'tracker', label: 'Tracker', icon: 'tracker', pinned: true },
@@ -414,75 +415,117 @@ describe('Tabs for a pane strip', () => {
 	})
 })
 
-describe('Tabs that scroll', () => {
+describe('Tabs that overflow', () => {
+	/** Room for two pills at their narrowest and the "+N", with firecrest's sizes. */
+	const ROOM = 3 * (75 + 8)
+
+	const PAGES: Tab[] = Array.from({ length: 6 }, (_, at) => ({
+		value: `t${at}`,
+		label: `Page ${at}`,
+	}))
+
+	let style: HTMLStyleElement | undefined
+	let resized: (() => void)[] = []
+
 	afterEach(() => {
+		style?.remove()
+		resized = []
 		vi.unstubAllGlobals()
 	})
 
-	/** A strip whose list is 200 pixels wide over 600 of tabs, at `scrollLeft`. */
-	function renderScroller(value: () => string, scrollLeft: number) {
+	/** Six pills in a strip with room for two, open at `value`. */
+	function renderOverflowing(value: () => string, onChange: (value: string) => void) {
 		stubMedia(false)
 		vi.stubGlobal(
 			'ResizeObserver',
 			class {
+				constructor(callback: () => void) {
+					resized.push(callback)
+				}
 				disconnect() {}
 				observe() {}
 			},
 		)
-		render(() => (
+		style = document.createElement('style')
+		style.textContent = `.vds-tabs--pills { --vds-tab-min-width: 75px; --vds-tab-more-width: 75px }
+			.vds-tabs__list { column-gap: 8px }`
+		document.head.append(style)
+		const result = render(() => (
 			<Tabs
 				label='Open pages'
 				variant='pills'
-				scrollLabel='tabs'
-				tabs={PILLS}
+				tabs={PAGES}
 				value={value()}
 				panelId='pane'
-				onChange={() => {}}
+				onChange={onChange}
+				onClose={() => {}}
 			/>
 		))
-		const list = screen.getByRole('tablist')
-		Object.defineProperty(list, 'clientWidth', { configurable: true, value: 200 })
-		Object.defineProperty(list, 'scrollWidth', { configurable: true, value: 600 })
-		Object.defineProperty(list, 'scrollLeft', {
-			configurable: true,
-			writable: true,
-			value: scrollLeft,
-		})
-		list.getBoundingClientRect = () => new DOMRect(0, 0, 200, 30)
-		return list
+		const bar = result.container.querySelector('.vds-tabs__bar') as HTMLElement
+		Object.defineProperty(bar, 'clientWidth', { configurable: true, value: ROOM })
+		for (const measure of resized) measure()
+		flush()
+		return result
 	}
 
-	it('shows an arrow only on a side with more, and the arrow scrolls the list', () => {
-		const list = renderScroller(() => 'presents', 0)
-		const scrollBy = vi.fn()
-		list.scrollBy = scrollBy
-		list.dispatchEvent(new Event('scroll'))
-		flush()
-		const scroller = list.parentElement as HTMLElement
-		expect(scroller.className).toBe('vds-tabs__scroller')
-		expect(scroller.hasAttribute('data-more-forward')).toBe(true)
-		expect(scroller.hasAttribute('data-more-back')).toBe(false)
-		expect(screen.queryByRole('button', { name: 'Scroll tabs back' })).toBeNull()
+	function shownTabs(): string[] {
+		return screen.getAllByRole('tab').map((tab) => tab.textContent ?? '')
+	}
 
-		const forward = screen.getByRole('button', { name: 'Scroll tabs forward' })
-		expect(forward.getAttribute('tabindex')).toBe('-1')
-		fireEvent.click(forward)
-		expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 150 }))
-
-		list.scrollLeft = 400
-		list.dispatchEvent(new Event('scroll'))
+	it('shows the selected tab and puts the tabs that do not fit in a "+N" menu', () => {
+		renderOverflowing(
+			() => 't4',
+			() => {},
+		)
+		expect(shownTabs()).toEqual(['Page 0', 'Page 4'])
+		const more = screen.getByRole('button', { name: '+4 more tabs' })
+		expect(more.textContent).toBe('+4')
+		fireEvent.click(more)
 		flush()
-		expect(screen.getByRole('button', { name: 'Scroll tabs back' })).toBeTruthy()
-		expect(screen.queryByRole('button', { name: 'Scroll tabs forward' })).toBeNull()
+		expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+			'Page 1',
+			'Page 2',
+			'Page 3',
+			'Page 5',
+		])
 	})
 
-	it('scrolls the tab the app selects into view', () => {
-		const [value, setValue] = createSignal('presents')
-		const list = renderScroller(value, 0)
-		const recipes = screen.getByRole('tab', { name: 'Recipes' })
-		recipes.getBoundingClientRect = () => new DOMRect(300, 0, 80, 30)
-		setValue('recipes')
+	it('choosing a tab from "+N" selects it and shows it in the strip', async () => {
+		const [value, setValue] = createSignal('t0')
+		renderOverflowing(value, setValue)
+		fireEvent.click(screen.getByRole('button', { name: '+4 more tabs' }))
 		flush()
-		expect(list.scrollLeft).toBe(220)
+		fireEvent.click(screen.getByRole('menuitem', { name: 'Page 3' }))
+		await settle()
+		expect(value()).toBe('t3')
+		expect(shownTabs()).toEqual(['Page 0', 'Page 3'])
+		expect(screen.getByRole('tab', { name: 'Page 3' }).getAttribute('aria-selected')).toBe(
+			'true',
+		)
+	})
+
+	it('the arrow keys reach a tab in the menu, show it, and focus it', () => {
+		const [value, setValue] = createSignal('t1')
+		renderOverflowing(value, setValue)
+		const last = screen.getByRole('tab', { name: 'Page 1' })
+		last.focus()
+		fireEvent.keyDown(last, { key: 'ArrowRight' })
+		flush()
+		expect(value()).toBe('t2')
+		expect(shownTabs()).toEqual(['Page 0', 'Page 2'])
+		expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Page 2' }))
+	})
+
+	it('shows every tab and no "+N" once they fit', () => {
+		renderOverflowing(
+			() => 't0',
+			() => {},
+		)
+		const bar = document.querySelector('.vds-tabs__bar') as HTMLElement
+		Object.defineProperty(bar, 'clientWidth', { configurable: true, value: 6 * (75 + 8) })
+		for (const measure of resized) measure()
+		flush()
+		expect(shownTabs()).toHaveLength(6)
+		expect(screen.queryByRole('button', { name: /more tabs/ })).toBeNull()
 	})
 })

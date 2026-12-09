@@ -80,7 +80,6 @@ export function TabsStory() {
 					<Tabs
 						label='Open pages in a strip'
 						variant='pills'
-						scrollLabel='tabs'
 						tabs={pages().map(withPath)}
 						value={page()}
 						panelId='gallery-pane'
@@ -115,8 +114,9 @@ export function TabsStory() {
 				/>
 				<p id='gallery-pane' class='gallery-text'>
 					Pills for a pane's open pages. The second strip's pane doesn't have focus. The
-					third is a pane's whole strip, narrow enough to scroll: hover a name for its
-					path, right-click a tab for its menu, and add tabs with New tab.
+					third is a pane's whole strip, narrow enough that a tab goes in its +N menu:
+					hover a name for its path, right-click a tab for its menu, and add tabs with New
+					tab.
 				</p>
 			</div>
 		</>
