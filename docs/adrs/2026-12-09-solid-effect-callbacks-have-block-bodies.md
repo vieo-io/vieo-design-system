@@ -21,8 +21,8 @@ Five other callbacks in `src/solid/` had expression bodies that happened to retu
 
 ## Decision
 
-The callback of `createEffect`, `createRenderEffect`, `createTrackedEffect`, and `onSettled` has a block body, and a
-cleanup is an explicit `return`. An arrow that returns an arrow or a function expression passes, since that can only
+The callback of `createEffect`, `createRenderEffect`, `createTrackedEffect`, and `onSettled` has a block body that is
+not `async`, since an async callback returns a Promise too, and a cleanup is an explicit `return`. An arrow that returns an arrow or a function expression passes, since that can only
 be a cleanup.
 
 `lint/effect-block-body.grit` is a Biome plugin that fails `pnpm lint` on any other expression body, and
