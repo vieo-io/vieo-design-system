@@ -434,7 +434,11 @@ describe('Tabs that overflow', () => {
 	})
 
 	/** Six pills in a strip with room for two, open at `value`. */
-	function renderOverflowing(value: () => string, onChange: (value: string) => void) {
+	function renderOverflowing(
+		value: () => string,
+		onChange: (value: string) => void,
+		onClose: (value: string) => void = () => {},
+	) {
 		stubMedia(false)
 		vi.stubGlobal(
 			'ResizeObserver',
@@ -458,7 +462,7 @@ describe('Tabs that overflow', () => {
 				value={value()}
 				panelId='pane'
 				onChange={onChange}
-				onClose={() => {}}
+				onClose={onClose}
 			/>
 		))
 		const bar = result.container.querySelector('.vds-tabs__bar') as HTMLElement
@@ -515,6 +519,36 @@ describe('Tabs that overflow', () => {
 		expect(shownTabs()).toEqual(['Page 0', 'Page 2'])
 		expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Page 2' }))
 	})
+
+	it('clicking or closing the selected tab drawn in place of a hidden one acts on that tab', () => {
+		const onChange = vi.fn()
+		const onClose = vi.fn()
+		renderOverflowing(() => 't4', onChange, onClose)
+		const page4 = screen.getByRole('tab', { name: 'Page 4' })
+		fireEvent.click(screen.getByRole('tab', { name: 'Page 0' }))
+		fireEvent.click(page4)
+		expect(onChange.mock.calls).toEqual([['t0'], ['t4']])
+		fireEvent.click(page4.querySelector('.vds-tabs__close') as Element)
+		expect(onClose.mock.calls).toEqual([['t4']])
+	})
+
+	it.each([
+		['ArrowRight', 't5', ['Page 0', 'Page 5']],
+		['ArrowLeft', 't3', ['Page 0', 'Page 3']],
+	])(
+		'%s from the selected tab drawn in place of a hidden one steps by its place among all the tabs',
+		(key, next, shown) => {
+			const [value, setValue] = createSignal('t4')
+			renderOverflowing(value, setValue)
+			const page4 = screen.getByRole('tab', { name: 'Page 4' })
+			page4.focus()
+			fireEvent.keyDown(page4, { key })
+			flush()
+			expect(value()).toBe(next)
+			expect(shownTabs()).toEqual(shown)
+			expect(document.activeElement?.textContent).toBe(shown[1])
+		},
+	)
 
 	it('shows every tab and no "+N" once they fit', () => {
 		renderOverflowing(
