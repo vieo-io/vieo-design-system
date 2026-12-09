@@ -5,6 +5,16 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.15.4 (2026-12-09)
+
+### Fixed
+
+- `@vieo-io/ui`: a Solid `CommandPalette` no longer throws "s is not a function" when the highlight moves a second time in Chrome 157, whose `scrollIntoView` returns a Promise. In vieo-know that error took the whole app down from Ctrl+K.
+
+### Changed
+
+- The repository's lint fails an expression-bodied callback to `createEffect`, `createRenderEffect`, `createTrackedEffect`, or `onSettled`, since Solid calls whatever it returns as its cleanup. A cleanup is an explicit `return`.
+
 ## @vieo-io/ui 0.15.3 (2026-12-09)
 
 ### Added
