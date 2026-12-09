@@ -91,7 +91,6 @@ describe('CommandPalette', () => {
 	})
 
 	it('moving the highlight twice when scrollIntoView returns a Promise does not throw', () => {
-		// Chrome 157 returns a Promise, and Solid 2 calls an effect's return value as its cleanup.
 		const scrolled: string[] = []
 		const original = Element.prototype.scrollIntoView
 		Element.prototype.scrollIntoView = function (this: Element) {
