@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.16.0 (2026-12-09)
+
 ### Changed
 
 - `@vieo-io/ui`: pill `Tabs` keep 120px for each unpinned pill, about ten characters, and put the pills that don't fit in a "+N" menu after the last, at every width. Pinned tabs and the selected one always show, and the arrow keys reach a tab in the menu. The Solid binding counts the room; the React binding draws the same bar and leaves its list to scroll.
