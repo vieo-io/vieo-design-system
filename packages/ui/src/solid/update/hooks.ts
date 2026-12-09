@@ -15,7 +15,9 @@ export function useStaleBuild(build: Followed<BuildWatch>): Accessor<string | nu
 	const [stale, setStale] = createSignal<string | null>(null)
 	createEffect(
 		() => read(build),
-		(watched) => watchBuild(watched, setStale),
+		(watched) => {
+			return watchBuild(watched, setStale)
+		},
 	)
 	return stale
 }

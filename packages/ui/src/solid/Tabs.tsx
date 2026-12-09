@@ -263,7 +263,9 @@ function TabScroller(props: {
 	let revealed: Element | null = null
 	createEffect(
 		() => props.list,
-		(list) => (list ? watchTabScroll(list, setEdges) : undefined),
+		(list) => {
+			if (list) return watchTabScroll(list, setEdges)
+		},
 	)
 	createEffect(
 		() => ({ list: props.list, value: props.value }),

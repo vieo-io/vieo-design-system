@@ -29,7 +29,9 @@ export function Dialog(props: DialogProps) {
 	createFocusTrap({ element: panel, enabled: () => props.open })
 	createEffect(
 		() => props.open,
-		(open) => (open ? pushDialog(self) : undefined),
+		(open) => {
+			if (open) return pushDialog(self)
+		},
 	)
 	const title = () => (
 		<h2 id={`${id}-title`} class='vds-dialog__title'>

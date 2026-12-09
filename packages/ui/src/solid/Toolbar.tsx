@@ -23,7 +23,9 @@ export type ToolbarProps = {
  */
 export function Toolbar(props: ToolbarProps) {
 	let root: HTMLDivElement | undefined
-	onSettled(() => (root ? rovingToolbar(root) : undefined))
+	onSettled(() => {
+		if (root) return rovingToolbar(root)
+	})
 	return (
 		<div
 			ref={root}

@@ -85,7 +85,9 @@ export function CommandPalette<C extends Command>(props: CommandPaletteProps<C>)
 	let list: HTMLDivElement | undefined
 	createEffect(
 		() => active(),
-		(at) => rows(list, 'option')[at]?.scrollIntoView?.({ block: 'nearest' }),
+		(at) => {
+			rows(list, 'option')[at]?.scrollIntoView?.({ block: 'nearest' })
+		},
 	)
 	const run = (at: number, event: KeyboardEvent | MouseEvent) => {
 		const command = shown()[at]
