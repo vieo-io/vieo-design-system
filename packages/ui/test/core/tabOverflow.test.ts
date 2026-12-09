@@ -8,10 +8,10 @@ import {
 } from '../../src/core/tabOverflow'
 import type { TabBase } from '../../src/core/tabs'
 
-/** Firecrest's page tabs: 75px at their narrowest, 8px apart, with a "+N" button as wide as a tab. */
-const FIRECREST = { min: 75, gap: 8, more: 75 }
+/** Pills 75px at their narrowest and 8px apart, with a "+N" button that takes a whole slot. */
+const SIZES = { min: 75, gap: 8, more: 83 }
 
-const SLOT = FIRECREST.min + FIRECREST.gap
+const SLOT = SIZES.min + SIZES.gap
 
 function tabs(count: number, pinned = 0): TabBase[] {
 	return Array.from({ length: count }, (_, at) => ({
@@ -30,7 +30,7 @@ describe('computeTabOverflow (the "+N" badge number)', () => {
 		const { overflowRequired, displayCount, overflowCount } = computeTabOverflow(
 			3,
 			10 * SLOT,
-			FIRECREST,
+			SIZES,
 		)
 		expect(overflowRequired).toBe(false)
 		expect(displayCount).toBe(3)
@@ -39,9 +39,9 @@ describe('computeTabOverflow (the "+N" badge number)', () => {
 
 	it('counts the hidden tabs when they do not fit, and the badge number grows with the tab count', () => {
 		const width = 5 * SLOT
-		expect(computeTabOverflow(10, width, FIRECREST).overflowCount).toBe(6)
-		expect(computeTabOverflow(50, width, FIRECREST).overflowCount).toBe(46)
-		expect(computeTabOverflow(465, width, FIRECREST).overflowCount).toBe(461)
+		expect(computeTabOverflow(10, width, SIZES).overflowCount).toBe(6)
+		expect(computeTabOverflow(50, width, SIZES).overflowCount).toBe(46)
+		expect(computeTabOverflow(465, width, SIZES).overflowCount).toBe(461)
 	})
 
 	it.each([
@@ -53,7 +53,7 @@ describe('computeTabOverflow (the "+N" badge number)', () => {
 	])(
 		'overflowCount + displayCount always equals the tab count, with %s',
 		(_case, count, width) => {
-			const { displayCount, overflowCount } = computeTabOverflow(count, width, FIRECREST)
+			const { displayCount, overflowCount } = computeTabOverflow(count, width, SIZES)
 			expect(displayCount).toBeGreaterThanOrEqual(0)
 			expect(displayCount + overflowCount).toBe(count)
 		},
@@ -66,16 +66,16 @@ describe('computeTabOverflow (the "+N" badge number)', () => {
 
 describe('splitTabs', () => {
 	/** Room for two unpinned tabs at their narrowest and the "+N". */
-	const ROOM: TabRoom = { ...FIRECREST, width: 3 * SLOT }
+	const ROOM: TabRoom = { ...SIZES, width: 3 * SLOT }
 
 	it('shows every tab until the strip is measured', () => {
 		expect(splitTabs(tabs(12), 't11', undefined)).toEqual({ shown: tabs(12), hidden: [] })
 	})
 
 	it('twelve tabs in 600px show the active one and a "+N" of the rest', () => {
-		const { shown, hidden } = splitTabs(tabs(12), 't9', { ...FIRECREST, width: 600 })
+		const { shown, hidden } = splitTabs(tabs(12), 't9', { ...SIZES, width: 600 })
 		expect(values(shown)).toEqual(['t0', 't1', 't2', 't3', 't4', 't9'])
-		expect(hidden).toHaveLength(computeTabOverflow(12, 600, FIRECREST).overflowCount)
+		expect(hidden).toHaveLength(computeTabOverflow(12, 600, SIZES).overflowCount)
 		expect(values(hidden)).toEqual(['t5', 't6', 't7', 't8', 't10', 't11'])
 	})
 
@@ -86,13 +86,9 @@ describe('splitTabs', () => {
 	})
 
 	it('shows the selected tab where not even one fits', () => {
-		const { shown, hidden } = splitTabs(tabs(4), 't3', { ...FIRECREST, width: 40 })
+		const { shown, hidden } = splitTabs(tabs(4), 't3', { ...SIZES, width: 40 })
 		expect(values(shown)).toEqual(['t3'])
 		expect(values(hidden)).toEqual(['t0', 't1', 't2'])
-	})
-
-	it('keeps the order of the tabs it shows', () => {
-		expect(values(splitTabs(tabs(6), 't4', ROOM).shown)).toEqual(['t0', 't4'])
 	})
 })
 
@@ -101,7 +97,7 @@ describe('measureTabRoom', () => {
 		document.body.innerHTML = ''
 	})
 
-	/** A 600px bar holding a 34px pinned tab, two unpinned ones, the "+N", and a 30px button with 4px margins. */
+	/** A bar `barWidth` wide holding a 34px pinned tab, two unpinned ones, the "+N", and a 30px button with 4px margins. */
 	function strip(barWidth: number): HTMLElement {
 		document.body.innerHTML = `
 			<div class="vds-tabs" style="--vds-tab-min-width: 120px; --vds-tab-more-width: 52px">

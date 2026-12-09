@@ -100,8 +100,8 @@
 }
 
 /* Pills: a pane's open pages, on the ground with no fill of their own, so a gradient shows through. The open pill
-   takes the panel's fill. A pill keeps room for about ten characters beside its icon and close mark, and the Solid
-   binding moves the pills that don't fit into the "+N" menu. Both widths are in pixels, because it reads them. */
+   takes the panel's fill. An unpinned pill keeps room for about ten characters beside its icon and close mark. Both
+   widths are in px, because the Solid binding reads them as numbers to count the pills that fit. */
 .vds-tabs--pills {
 	--vds-tab-min-width: 120px;
 	--vds-tab-more-width: 52px;
@@ -151,7 +151,7 @@
 	padding: 0;
 }
 
-/* A pill may be drawn shorter than a finger, so it takes a touch over at least --hit-min. */
+/* A pill or the "+N" may be drawn shorter than a finger, so each takes a touch over at least --hit-min. */
 @media (pointer: coarse) {
 	.vds-tabs--pills .vds-tabs__tab::before,
 	.vds-tabs__more::before {
@@ -192,7 +192,8 @@
 	}
 }
 
-/* A tab list with something after it, such as a New tab button, which sits straight after the last tab. */
+/* A pill strip, or a tab list with something after it, such as a New tab button, which sits straight after the last
+   tab. */
 .vds-tabs__bar {
 	display: flex;
 	align-items: center;
@@ -204,7 +205,7 @@
 	min-width: 0;
 }
 
-/* After the last pill, the pills that don't fit, as many as its count says. */
+/* After the last pill, the pills that don't fit. */
 .vds-tabs__more {
 	position: relative;
 	display: inline-flex;

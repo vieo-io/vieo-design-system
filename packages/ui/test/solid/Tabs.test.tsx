@@ -416,7 +416,7 @@ describe('Tabs for a pane strip', () => {
 })
 
 describe('Tabs that overflow', () => {
-	/** Room for two pills at their narrowest and the "+N", with firecrest's sizes. */
+	/** Room for two pills at their narrowest and the "+N". */
 	const ROOM = 3 * (75 + 8)
 
 	const PAGES: Tab[] = Array.from({ length: 6 }, (_, at) => ({
@@ -451,7 +451,7 @@ describe('Tabs that overflow', () => {
 			},
 		)
 		style = document.createElement('style')
-		style.textContent = `.vds-tabs--pills { --vds-tab-min-width: 75px; --vds-tab-more-width: 75px }
+		style.textContent = `.vds-tabs--pills { --vds-tab-min-width: 75px; --vds-tab-more-width: 83px }
 			.vds-tabs__list { column-gap: 8px }`
 		document.head.append(style)
 		const result = render(() => (
