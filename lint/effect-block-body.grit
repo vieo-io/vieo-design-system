@@ -1,8 +1,7 @@
 language js
 
-// Solid 2 calls whatever an effect callback returns as its cleanup, and TypeScript accepts any return
-// value where the type says void. So `(at) => el.scrollIntoView(at)` passes the build and throws in a
-// browser whose scrollIntoView returns a Promise.
+// Solid 2 calls whatever an effect callback returns as its cleanup. `tsc` passes a callback that returns a call typed
+// void, such as `(at) => el.scrollIntoView(at)`, which throws in Chrome 157, whose scrollIntoView returns a Promise.
 or {
 	`createEffect($_, $effect)`,
 	`createEffect($_, $effect, $_)`,

@@ -23,12 +23,15 @@ function lint(source: string): { failed: boolean; output: string } {
 
 describe('the effect callback lint', () => {
 	it.each([
-		['createEffect', 'createEffect(() => 1, (at) => go(at))'],
-		['createEffect with options', 'createEffect(() => 1, (at) => go(at), { name: "x" })'],
-		['createRenderEffect', 'createRenderEffect(() => 1, (at) => go(at))'],
-		['createTrackedEffect', 'createTrackedEffect(() => go())'],
-		['onSettled', 'onSettled(() => go())'],
-	])('an expression-bodied %s callback fails lint', (_name, call) => {
+		['an expression-bodied createEffect', 'createEffect(() => 1, (at) => go(at))'],
+		[
+			'an expression-bodied createEffect with options',
+			'createEffect(() => 1, (at) => go(at), { name: "x" })',
+		],
+		['an expression-bodied createRenderEffect', 'createRenderEffect(() => 1, (at) => go(at))'],
+		['an expression-bodied createTrackedEffect', 'createTrackedEffect(() => go())'],
+		['an expression-bodied onSettled', 'onSettled(() => go())'],
+	])('%s callback fails lint', (_name, call) => {
 		const { failed, output } = lint(`${call}\n`)
 		expect(failed).toBe(true)
 		expect(output).toContain("An effect callback's return value is its cleanup")
