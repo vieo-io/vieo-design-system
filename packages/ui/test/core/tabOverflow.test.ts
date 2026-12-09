@@ -164,4 +164,36 @@ describe('measureTabRoom', () => {
 		stop()
 		vi.unstubAllGlobals()
 	})
+
+	it('watchTabRoom watches the bar and what follows the list, and measures again when either changes', async () => {
+		const observed: Element[] = []
+		let resized = () => {}
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				constructor(callback: () => void) {
+					resized = callback
+				}
+				disconnect() {}
+				observe(element: Element) {
+					observed.push(element)
+				}
+			},
+		)
+		const root = strip(600)
+		const bar = root.querySelector('.vds-tabs__bar') as HTMLElement
+		const rooms: (TabRoom | undefined)[] = []
+		const stop = watchTabRoom(root, (room) => rooms.push(room))
+		expect(observed).toEqual(expect.arrayContaining([bar, root.querySelector('.new')]))
+		const added = document.createElement('button')
+		bar.append(added)
+		await Promise.resolve()
+		expect(rooms).toHaveLength(2)
+		expect(observed).toContain(added)
+		Object.defineProperty(bar, 'clientWidth', { configurable: true, value: 400 })
+		resized()
+		expect(rooms.at(-1)?.width).toBe(400 - 38 - (30 + 8))
+		stop()
+		vi.unstubAllGlobals()
+	})
 })
