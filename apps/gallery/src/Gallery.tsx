@@ -86,6 +86,7 @@ const WORKSPACES: MenuItem[] = [
 		checked: false,
 		onSelect: () => {},
 	},
+	{ label: 'Show archived', toggled: true, separator: true, keepOpen: true, onSelect: () => {} },
 ]
 
 export function Gallery() {

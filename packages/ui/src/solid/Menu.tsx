@@ -47,6 +47,8 @@ export type MenuItem = {
 	separator?: boolean
 	/** Shown on hover, such as why the item is disabled. */
 	title?: string
+	/** Makes the item one the person turns on and off by itself, and says whether it is on. */
+	toggled?: boolean
 }
 
 /** A client point to open a `ContextMenu` at, and what was under it. A `MouseEvent` is one. */

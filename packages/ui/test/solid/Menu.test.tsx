@@ -108,6 +108,22 @@ describe('Menu', () => {
 		).toBe(false)
 	})
 
+	it('an item with toggled set is a checkbox item, marked while it is on, and the arrow keys reach it', () => {
+		renderMenu([
+			{ ...item('Notes'), checked: true },
+			{ ...item('Show sub-issues'), toggled: true },
+			{ ...item('Show empty groups'), toggled: false },
+		])
+		const on = screen.getByRole('menuitemcheckbox', { name: 'Show sub-issues' })
+		const off = screen.getByRole('menuitemcheckbox', { name: 'Show empty groups' })
+		expect(on.getAttribute('aria-checked')).toBe('true')
+		expect(on.querySelector('.vds-menu__check')).not.toBeNull()
+		expect(off.getAttribute('aria-checked')).toBe('false')
+		expect(off.querySelector('.vds-menu__check')).toBeNull()
+		fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowDown' })
+		expect(document.activeElement).toBe(on)
+	})
+
 	it('items that share a section sit in a group under its heading, and arrow keys cross from one group to the next', () => {
 		renderMenu([
 			{ ...item('Notes'), section: 'Yours', checked: true },
