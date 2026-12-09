@@ -126,7 +126,7 @@ export function MenuList(props: {
 				<Show when={item.separator}>
 					<hr class='vds-menu__separator' />
 				</Show>
-				{/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-checked is set only where the role is menuitemradio. */}
+				{/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-checked is set only where the role is menuitemradio or menuitemcheckbox. */}
 				<button
 					type='button'
 					class={[
@@ -136,10 +136,10 @@ export function MenuList(props: {
 							'vds-menu__item--current': item.current,
 						},
 					]}
-					role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+					role={itemRole(item)}
 					tabindex='-1'
 					title={item.title}
-					aria-checked={item.checked === undefined ? undefined : aria(item.checked)}
+					aria-checked={marked(item) === undefined ? undefined : aria(marked(item))}
 					aria-current={item.current ? 'true' : undefined}
 					aria-disabled={aria(item.disabled)}
 					aria-haspopup={item.items ? 'menu' : undefined}
@@ -157,7 +157,7 @@ export function MenuList(props: {
 							<span class='vds-menu__description'>{item.description}</span>
 						</span>
 					</Show>
-					<Show when={item.checked}>
+					<Show when={marked(item)}>
 						<Icon class='vds-menu__check' name='check' />
 					</Show>
 					<Show when={item.items}>
@@ -245,9 +245,24 @@ export function MenuList(props: {
 	)
 }
 
+function itemRole(item: MenuItem): 'menuitem' | 'menuitemcheckbox' | 'menuitemradio' {
+	if (item.toggled !== undefined) return 'menuitemcheckbox'
+	if (item.checked !== undefined) return 'menuitemradio'
+	return 'menuitem'
+}
+
+/** Whether a radio item is the one picked or a checkbox item is on, and `undefined` for any other item. */
+function marked(item: MenuItem): boolean | undefined {
+	return item.toggled ?? item.checked
+}
+
 function menuElements(menu: HTMLElement | undefined): HTMLElement[] {
 	return menu
-		? [...menu.querySelectorAll<HTMLElement>("[role='menuitem'], [role='menuitemradio']")]
+		? [
+				...menu.querySelectorAll<HTMLElement>(
+					"[role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']",
+				),
+			]
 		: []
 }
 
