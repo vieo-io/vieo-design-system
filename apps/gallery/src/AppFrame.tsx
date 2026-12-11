@@ -34,7 +34,7 @@ import { CHATS, PAGES, PagesTree, pathTo } from './sidebar'
 const APPS: App[] = [
 	{ id: 'vieo', name: 'Vieo', icon: 'home', colour: '#4f5bd5' },
 	{ id: 'base', name: 'Vieo Base', icon: 'document', colour: '#2f6fde' },
-	{ id: 'catch', name: 'Vieo Catch', icon: 'mic', colour: '#1f8a6a' },
+	{ id: 'catch', name: 'Vieo Wing', icon: 'mic', colour: '#1f8a6a' },
 	{ id: 'dev', name: 'Vieo Dev', icon: 'code', colour: '#8a4fd0' },
 	{
 		id: 'tracker',
@@ -292,7 +292,7 @@ export function AppFrame() {
 									)}
 								</SettingRow>
 								<h2>Connected apps</h2>
-								<SettingRow label='Vieo Catch' hint='Not connected'>
+								<SettingRow label='Vieo Wing' hint='Not connected'>
 									{(ids) => (
 										<Button
 											size='sm'
@@ -310,7 +310,7 @@ export function AppFrame() {
 							<EmptyState
 								icon='mic'
 								title='No transcripts yet'
-								description='Start a session in Vieo Catch and it saves here.'
+								description='Start a session in Vieo Wing and it saves here.'
 							>
 								<Button variant='primary' icon='plus'>
 									New session
@@ -332,7 +332,7 @@ export function AppFrame() {
 					</Choose>
 				</div>
 			</AppShell>
-			<Dialog title='Connect Vieo Catch' open={connecting()} onOpenChange={setConnecting}>
+			<Dialog title='Connect Vieo Wing' open={connecting()} onOpenChange={setConnecting}>
 				<ConnectForm onDone={() => setConnecting(false)} />
 			</Dialog>
 			<Toaster />

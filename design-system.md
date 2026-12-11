@@ -195,7 +195,7 @@ selects, and rows stay 44px tall.
 
 ## The shell every Vieo app uses
 
-Vieo Know, Vieo Dev, and Vieo Catch lay out their window the same way. Callum asked for it on 2026-12-02: "This
+Vieo Know, Vieo Dev, and Vieo Wing (then Vieo Catch) lay out their window the same way. Callum asked for it on 2026-12-02: "This
 should be a Vieo level design - Vieo Dev and Vieo Catch should have the same rules". The mockups he approved on
 2026-12-03 are in the knowledge base at `projects/vieo-know/todo-31-chrome/`. The sizes below are the Vieo design's,
 with a mouse and then on touch.

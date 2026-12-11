@@ -36,7 +36,7 @@ export function ConnectForm(props: { onDone: () => void }) {
 					disabled={!address() || Boolean(error())}
 					onClick={() => {
 						props.onDone()
-						toast('Vieo Catch connected', { kind: 'success' })
+						toast('Vieo Wing connected', { kind: 'success' })
 					}}
 				>
 					Connect

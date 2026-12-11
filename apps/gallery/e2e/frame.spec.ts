@@ -74,7 +74,7 @@ for (const [width, device] of [
 					await expect(page.locator('.vds-toast')).toHaveCount(0)
 
 					await page.getByRole('button', { name: 'Connect' }).click()
-					const dialog = page.getByRole('dialog', { name: 'Connect Vieo Catch' })
+					const dialog = page.getByRole('dialog', { name: 'Connect Vieo Wing' })
 					await expect(dialog).toBeVisible()
 					await dialog.getByRole('textbox').fill('http://desk')
 					await dialog.getByRole('textbox').blur()
@@ -355,7 +355,7 @@ test.describe('on a phone', () => {
 		await page.keyboard.press('Escape')
 
 		await page.getByRole('button', { name: 'Connect' }).click()
-		await expect(page.getByRole('dialog', { name: 'Connect Vieo Catch' })).toBeVisible()
+		await expect(page.getByRole('dialog', { name: 'Connect Vieo Wing' })).toBeVisible()
 		expect.soft(await misses(page, '.vds-dialog :is(button, input)')).toEqual([])
 	})
 

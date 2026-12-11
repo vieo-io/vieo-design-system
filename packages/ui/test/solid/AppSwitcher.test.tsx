@@ -7,7 +7,7 @@ import { settle } from '../settle'
 const APPS: App[] = [
 	{ id: 'vieo', name: 'Vieo', icon: 'home', colour: '#4f5bd5' },
 	{ id: 'base', name: 'Vieo Base', icon: 'document', colour: '#2f6fde' },
-	{ id: 'catch', name: 'Vieo Catch', icon: 'mic', colour: '#1f8a6a' },
+	{ id: 'catch', name: 'Vieo Wing', icon: 'mic', colour: '#1f8a6a' },
 	{
 		id: 'tracker',
 		name: 'Vieo Tracker',
@@ -33,7 +33,7 @@ describe('AppSwitcher', () => {
 
 		fireEvent.keyDown(menu, { key: 'ArrowDown' })
 		fireEvent.keyDown(menu, { key: 'ArrowDown' })
-		expect(document.activeElement?.textContent).toBe('Vieo Catch')
+		expect(document.activeElement?.textContent).toBe('Vieo Wing')
 		fireEvent.keyDown(menu, { key: 'Enter' })
 		await settle()
 		expect(onOpen).toHaveBeenCalledTimes(1)
