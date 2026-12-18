@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.17.0 (2026-12-18)
+
 ### Added
 
 - `@vieo-io/ui`: the Solid entry has `mountSolid`, `fromStore`, `observeQuery`, `observeInfiniteQuery`, and `observeMutation`, which Vieo Know kept in its own `web/src/solid/` until now, and a `QueryClientProvider` and `useQueryClient` for them. The query helpers need `@tanstack/query-core` 5.100 or later, an optional peer.
