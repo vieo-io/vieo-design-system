@@ -5,6 +5,11 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: the Solid entry has `mountSolid`, `fromStore`, `observeQuery`, `observeInfiniteQuery`, and `observeMutation`, which Vieo Know kept in its own `web/src/solid/` until now, and a `QueryClientProvider` and `useQueryClient` for them. The query helpers need `@tanstack/query-core` 5.100 or later, an optional peer.
+- `@vieo-io/ui`: `Icon` draws 102 more icons, taken from lucide 1.63.0 under its ISC and MIT licences, such as `activity`, `arrow-down-to-line`, `folder-open`, and `terminal`. `icons/lucide.json` lists them and `pnpm icons` writes their paths.
+
 ## @vieo-io/ui 0.16.0 (2026-12-09)
 
 ### Changed

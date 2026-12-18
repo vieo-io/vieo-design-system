@@ -26,7 +26,8 @@ the root element carries.
 
 Every package ui uses is an optional peer, so install the ones your binding needs. The core needs none. React needs
 `react`. Solid needs `solid-js`, `@solidjs/web`, `@floating-ui/dom`, `@solid-primitives/focus`, and
-`@solid-primitives/presence`. CodeMirror needs `@codemirror/autocomplete` and `@codemirror/view`.
+`@solid-primitives/presence`, plus `@tanstack/query-core` for `observeQuery` and `observeMutation`. CodeMirror needs
+`@codemirror/autocomplete` and `@codemirror/view`.
 
 ## Solid
 
@@ -46,6 +47,25 @@ The Solid entry ships JSX source under the `solid` export condition, which the a
 Components that open something take a `trigger` render function and hand it the props to spread on the trigger
 element: its ref, ARIA state, and handlers. `Dialog` is controlled by `open` and `onOpenChange` instead, so any
 button can open it.
+
+## Running an app on Solid
+
+The Solid entry also has what an app needs around its components:
+
+- `mountSolid(element, view)` draws a view into an element and returns the function that removes it, so a page drawn
+  by another framework can host Solid parts.
+- `fromStore(subscribe, getSnapshot)` reads any store with that pair as an accessor, such as a zustand store's
+  `subscribe` and `getState`. It stops listening when its owner is disposed.
+- `observeQuery` and `observeInfiniteQuery` read a TanStack query whose `data` is undefined until the first answer and
+  whose failure sits in `error`, so a waiting query never suspends the view around it. `observeMutation` runs a
+  mutation. They take the client from the nearest `QueryClientProvider`, and `useQueryClient` returns the same one.
+
+## Icons
+
+`Icon` draws ui's own icons and the lucide icons Vieo's apps use, each joined into one path in a 24-unit box. To add a
+lucide icon, put its name in `icons/lucide.json` and run `pnpm icons`, which writes `src/core/lucidePaths.ts`. The
+gallery's `icons.spec.ts` draws each one beside lucide's own SVG and fails on any that differ. Lucide's licence is in
+`LICENSE-lucide`.
 
 ## CodeMirror's lists
 

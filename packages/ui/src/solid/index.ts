@@ -8,6 +8,7 @@ export { Checkbox, type CheckboxProps } from './Checkbox'
 export { type Command, CommandPalette, type CommandPaletteProps } from './CommandPalette'
 export { Dialog, type DialogProps } from './Dialog'
 export { EmptyState, type EmptyStateProps } from './EmptyState'
+export { fromStore } from './fromStore'
 export { Icon, type IconName, type IconProps, iconNames } from './Icon'
 export { IconButton, type IconButtonProps } from './IconButton'
 export { Kbd, type KbdProps } from './Kbd'
@@ -20,8 +21,12 @@ export {
 	type MenuPoint,
 	type MenuProps,
 } from './Menu'
+export { mountSolid } from './mountSolid'
 export { ObjectCard, type ObjectCardData, type ObjectCardProps } from './ObjectCard'
+export { type ObservedMutation, observeMutation } from './observeMutation'
+export { observeInfiniteQuery, observeQuery } from './observeQuery'
 export { Popover, type PopoverProps } from './Popover'
+export { QueryClientProvider, type QueryClientProviderProps, useQueryClient } from './queryClient'
 export { Resizer, type ResizerProps } from './Resizer'
 export {
 	SegmentedControl,

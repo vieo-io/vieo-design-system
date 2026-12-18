@@ -1,5 +1,7 @@
+import { LUCIDE_PATHS } from './lucidePaths.js'
+
 /** Every path is drawn in a 24-unit box, stroked at 1.7 with round caps and joins. */
-export const PATHS = {
+export const OWN_PATHS = {
 	account: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c0-4.1 3.4-7.5 7.5-7.5s7.5 3.4 7.5 7.5',
 	alert: 'M12 4 2.5 20h19L12 4zM12 10v4.5M12 17.2h.01',
 	archive: 'M3 7h18v3H3zM5 10v9h14v-9M10 14h4',
@@ -101,3 +103,5 @@ export const PATHS = {
 	video: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
 	write: 'M4 20h4L19 9a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5V20zM14.5 6.5l3 3',
 } as const
+
+export const PATHS = { ...OWN_PATHS, ...LUCIDE_PATHS }
