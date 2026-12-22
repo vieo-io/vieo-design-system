@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.18.0 (2026-12-22)
+
 ### Added
 
 - `@vieo-io/ui`: a Solid `Tooltip` shows after a 500 ms touch hold, for 1.5 seconds, and the click that ends the hold does nothing.
