@@ -206,13 +206,21 @@ describe('the source', () => {
 	it.each([
 		{ name: 'row height under the floor', token: 'row-height', value: '36px', floor: '44px' },
 		{ name: 'touch area under the floor', token: 'hit-min', value: '40px', floor: '44px' },
-		{ name: 'row height not in px', token: 'row-height', value: '3rem', floor: '44px' },
 	])("a design's coarse mode with a $name is refused", ({ token, value, floor }) => {
 		const dir = sourceWith('designs/aurora.json', (json) => {
 			json.coarse = { size: { [token]: { $value: value } } }
 		})
 		expect(() => loadSource(dir)).toThrow(
 			`designs/aurora.json: a coarse ${token} of ${value} is under the touch floor's ${floor}`,
+		)
+	})
+
+	it("a design's coarse row height in anything but px is refused", () => {
+		const dir = sourceWith('designs/aurora.json', (json) => {
+			json.coarse = { size: { 'row-height': { $value: '3rem' } } }
+		})
+		expect(() => loadSource(dir)).toThrow(
+			"designs/aurora.json: a coarse row-height of 3rem isn't in px, so it can't be checked against the floor",
 		)
 	})
 

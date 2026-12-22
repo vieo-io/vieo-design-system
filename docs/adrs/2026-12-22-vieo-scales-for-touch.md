@@ -14,9 +14,10 @@ touch area, with text and icons at their mouse sizes. A month later, using Vieo 
 touching. In general it feels like an unscaled mobile app."
 
 A measurement of Vieo Dev on a phone that day found ui's buttons drawn at 32px with 16px icons, 14px text, and menus as
-desktop popovers. Apple's Human Interface Guidelines ask for 44pt targets and 17pt body text, and Material 3 for 48dp
-targets and 24dp icons. The review is in the knowledge base at
-`projects/agent-chats/mobile-scale-review-2026-12-22/README.md`. Callum approved its recommendations the same day: "Do
+desktop popovers. The review is in the knowledge base at `projects/agent-chats/mobile-scale-review-2026-12-22/README.md`.
+Google's Android accessibility help asks for touch targets of at least 48 by 48dp
+(https://support.google.com/accessibility/android/answer/7101858), and Apple's Human Interface Guidelines are widely
+cited for 44 by 44pt. WCAG 2.2's 2.5.5, at AAA, asks for 44 by 44 CSS pixels. Callum approved its recommendations the same day: "Do
 your new proposed phase."
 
 ## Decision
@@ -30,7 +31,8 @@ This supersedes the coarse-pointer bullet of `2026-11-21-the-vieo-direction-is-a
 
 ## Consequences
 
-- Every app on the Vieo design grows on touch when it takes `@vieo-io/ui` 0.20.0: Vieo Dev and Vieo Know. Mouse sizes
-  don't change, and RLN and Catch don't use Vieo.
+- Every app showing the Vieo design grows on touch when it takes `@vieo-io/ui` 0.20.0: Vieo Dev, and Vieo Know (RLN) and
+  Vieo Wing (Catch) for anyone who picks Vieo in their design picker. Mouse sizes don't change, and neither do the
+  other designs.
 - The toolbar on touch grows from 53px to 61px, since it is a control with `--space-2` above and below it.
 - An `Icon` given an explicit `size` keeps that size on touch. Apps that pass one in chrome should drop it.

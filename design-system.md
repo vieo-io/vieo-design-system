@@ -147,8 +147,9 @@ design may draw them shorter. A design's coarse mode may set the sizes a touch s
 the touch area stand far enough apart that their touch areas don't overlap. A text field, a select, and the app switcher
 can't hold a larger area, so they draw at least `--hit-min` tall.
 
-Every control a person taps draws its own pressed state, a tint over its fill, in place of the browser's tap highlight.
-A long press on one neither selects its label nor opens the browser's callout. Hover fills apply only where the pointer
+Buttons, menu rows, tabs, tree rows, segments, and switches draw their own pressed state, a tint over their fill, in
+place of the browser's tap highlight. A long press on any control neither selects its label nor opens the browser's
+callout. Hover fills apply only where the pointer
 can hover, so a tapped button doesn't keep its hover fill. A menu on a phone rises from the bottom edge as a sheet over
 a scrim, as a dialog does, with rows the width of the screen.
 
@@ -204,8 +205,8 @@ height of 1.6. Rows are 30px.
 
 On a coarse pointer it scales for a thumb: controls draw at 44px, 40px small, inside a 48px touch area, rows are 48px,
 icons 20px and 16px small, and text 16px, 15px secondary, and 13px smallest. Callum, 2026-12-22, on Vieo Dev on his
-phone: "icon buttons and similar are too small for easy touching. In general it feels like an unscaled mobile app."
-That replaced the 36px and 32px controls of 2026-11-22, which drew the mockup's sizes inside a 44px touch area.
+phone: "On mobile, the app in general seems too small for the scale - like icon buttons and similar are too small for
+easy touching."
 
 ## The shell every Vieo app uses
 
@@ -260,8 +261,8 @@ most of the sidebar's height on a phone.
 - The head row is as tall as the tab strip, so Search lines up with the top of the panel beside it.
 - A section head in the list, such as Pages, sticks to the top as it scrolls. It has the sidebar's solid fill, or the
   drawer's on a phone, so rows never show under it.
-- In the phone drawer, the head row holds Close, the search field, and the app's toggles, and Home follows it. On a
-  412 × 915 phone that showed 14 rows of the list at 44px rows, 82% of the height, where five stacked rows showed 11.
+- In the phone drawer, the head row holds Close, the search field, and the app's toggles, and Home follows it, so the
+  list keeps most of the drawer's height.
 - The Pages head's add control is a small `SplitButton` labelled "New", with the other kinds of page in its caret's
   menu. A folder's own view uses the default size, labelled "New page". The caret is 24px wide, the narrowest target
   WCAG 2.2 allows beside another.

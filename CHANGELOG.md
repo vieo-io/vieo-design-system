@@ -8,7 +8,7 @@ that each package had its own version, named in each release heading.
 ### Added
 
 - `@vieo-io/ui`: on a phone, a Solid `Menu` or `ContextMenu`, and a submenu, rises from the bottom edge as a sheet over a scrim, with rows the width of the screen, as a `Dialog` does.
-- `@vieo-io/ui`: every control a person taps draws a pressed state, a tint over its fill, in place of the browser's tap highlight, and a long press on one neither selects its label nor opens the browser's callout.
+- `@vieo-io/ui`: buttons, menu rows, tabs, tree rows, segments, and switches draw a pressed state, a tint over their fill, in place of the browser's tap highlight. A long press on any control neither selects its label nor opens the browser's callout.
 
 ### Changed
 

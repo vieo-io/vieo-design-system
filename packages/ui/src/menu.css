@@ -7,7 +7,6 @@
 	padding: var(--space-1);
 }
 
-/* A phone shows a menu as a sheet from the bottom edge, as it does a dialog. */
 .vds-menu[data-sheet] {
 	--vds-menu-max-height: 70dvh;
 	top: auto;

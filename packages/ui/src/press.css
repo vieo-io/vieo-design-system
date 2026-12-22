@@ -11,12 +11,17 @@
 	.vds-settings-search__result,
 	.vds-split-button__caret,
 	.vds-split-button__main,
+	.vds-switch,
 	.vds-tabs__arrow,
 	.vds-tabs__close,
 	.vds-tabs__more,
 	.vds-tabs__tab,
 	.vds-toast__dismiss,
-	.vds-tree__item
+	.vds-tree__item,
+	.vieo-update-not-now,
+	.vds-checkbox,
+	.vds-select__input,
+	.vieo-update-action
 ) {
 	-webkit-tap-highlight-color: transparent;
 	-webkit-touch-callout: none;
@@ -24,7 +29,8 @@
 	user-select: none;
 }
 
-/* An inset shadow tints any fill, so one rule covers primary, ghost, and selected controls. */
+/* A tint drawn as an image over whatever fill the control has, so it leaves the fill and the focus ring in place. It
+   loads after every component's rules and matches as specifically as a selected pill, so it wins over each. */
 :is(
 	.vds-app-switcher,
 	.vds-breadcrumbs__crumb,
@@ -36,12 +42,17 @@
 	.vds-settings-search__result,
 	.vds-split-button__caret,
 	.vds-split-button__main,
+	.vds-switch,
 	.vds-tabs__arrow,
 	.vds-tabs__close,
 	.vds-tabs__more,
 	.vds-tabs__tab,
 	.vds-toast__dismiss,
-	.vds-tree__item
-):active:not(:disabled, [aria-disabled="true"]) {
-	box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--text) 10%, transparent);
+	.vds-tree__item,
+	.vieo-update-not-now
+):active:not(:disabled):not([aria-disabled="true"]) {
+	background-image: linear-gradient(
+		color-mix(in srgb, var(--text) 10%, transparent),
+		color-mix(in srgb, var(--text) 10%, transparent)
+	);
 }

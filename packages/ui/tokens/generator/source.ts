@@ -53,7 +53,7 @@ const DESIGN_COARSE_TOKENS = [
 	'row-height',
 ]
 
-/** The coarse sizes a design may raise but never lower: what holds no touch area larger than itself. */
+/** The coarse sizes a design may raise but not set under the floor. */
 const TOUCH_FLOORED = ['hit-min', 'row-height']
 
 export const REFERENCE = /\{([a-z][a-z0-9-]*)\.([a-z][a-z0-9-]*)\}/g
@@ -160,7 +160,7 @@ function checkCycles(where: string, layers: Layer[]): void {
 	for (const name of values.keys()) visit(name, [])
 }
 
-/** Refuses a design's coarse mode that lowers a floored size under the floor, or sets one in anything but px. */
+/** Refuses a design's coarse mode that sets a floored size under the floor, or in anything but px. */
 function checkTouchFloor(source: Source): void {
 	const floorTokens = [...source.base, ...source.designBase.coarse.tokens]
 	const px = (value: string) =>
@@ -169,12 +169,15 @@ function checkTouchFloor(source: Source): void {
 		for (const token of design.coarse.tokens) {
 			if (!TOUCH_FLOORED.includes(token.name)) continue
 
+			const where = `designs/${design.name}.json: a coarse ${token.name} of ${token.value}`
 			const floor =
 				floorTokens.findLast((candidate) => candidate.name === token.name)?.value ?? '0px'
-			if (!(px(token.value) >= px(floor)))
+			if (Number.isNaN(px(token.value)))
 				throw new SourceError(
-					`designs/${design.name}.json: a coarse ${token.name} of ${token.value} is under the touch floor's ${floor}`,
+					`${where} isn't in px, so it can't be checked against the floor`,
 				)
+			if (px(token.value) < px(floor))
+				throw new SourceError(`${where} is under the touch floor's ${floor}`)
 		}
 }
 

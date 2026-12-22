@@ -97,7 +97,7 @@
 /* What a finger can hit. The list clips sideways, so a crumb is drawn as wide as a touch and its area reaches only
    above and below it. */
 @media (pointer: coarse) {
-	/* A crumb that shrinks under its least width would spill under its neighbour, which then takes its touches. */
+	/* An item narrower than its crumb's --hit-min lets the crumb spill under its neighbour, which then takes its touches. */
 	.vds-breadcrumbs__item {
 		min-width: auto;
 	}
