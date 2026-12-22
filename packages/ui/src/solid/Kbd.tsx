@@ -22,7 +22,21 @@ export function shortcutLabel(keys: string, apple: boolean): string {
 	return parts.join(apple ? '' : '+')
 }
 
-function isApple(): boolean {
+/** `Mod+Shift+K` as `aria-keyshortcuts` names it: `Meta+Shift+K` on Apple platforms and `Control+Shift+K` elsewhere. */
+export function ariaKeys(keys: string, apple: boolean): string {
+	const names: Record<string, string> = {
+		mod: apple ? 'Meta' : 'Control',
+		ctrl: 'Control',
+		shift: 'Shift',
+		alt: 'Alt',
+	}
+	return keys
+		.split('+')
+		.map((key) => names[key.toLowerCase()] ?? keyName(key))
+		.join('+')
+}
+
+export function isApple(): boolean {
 	return typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 }
 

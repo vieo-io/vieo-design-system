@@ -1,15 +1,19 @@
 import { For, type JSX } from '@solidjs/web'
 import {
+	Badge,
 	Button,
 	type Command,
 	CommandPalette,
 	Dialog,
+	EmptyState,
 	Icon,
+	IconButton,
 	iconNames,
 	Listbox,
 	Menu,
 	type MenuItem,
 	Popover,
+	SegmentedControl,
 	SplitButton,
 	Tooltip,
 } from '@vieo-io/ui'
@@ -91,6 +95,7 @@ const WORKSPACES: MenuItem[] = [
 
 export function Gallery() {
 	const [look, setLook] = createSignal(lookFromUrl())
+	const [viewMode, setViewMode] = createSignal('list')
 	const [folder, setFolder] = createSignal('inbox')
 	const [dialogOpen, setDialogOpen] = createSignal(false)
 	const changeLook = (next: ReturnType<typeof lookFromUrl>) => {
@@ -128,6 +133,18 @@ export function Gallery() {
 							<Icon name='more-horizontal' />
 							More
 						</Button>
+					</div>
+					<div class='gallery-row'>
+						<IconButton icon='search' label='Search' shortcut='Mod+K' variant='ghost' />
+						<IconButton
+							icon='inbox'
+							label='Inbox, 3 unread'
+							variant='ghost'
+							badge={<span class='gallery-dot' />}
+						/>
+						<Badge tone='accent' class='gallery-peer' title='On the desk PC'>
+							desk
+						</Badge>
 					</div>
 				</Section>
 				<Section name='icon' title='Icon'>
@@ -243,6 +260,52 @@ export function Gallery() {
 								</Button>
 							)}
 						/>
+						<Menu
+							id='gallery-view-menu'
+							label='View'
+							items={[
+								{
+									id: 'gallery-view-mode',
+									label: 'Sidebar',
+									icon: 'sidebar',
+									control: () => (
+										<SegmentedControl
+											label='Sidebar'
+											value={viewMode()}
+											onChange={setViewMode}
+											options={[
+												{
+													value: 'list',
+													label: 'List',
+													icon: 'rows-2',
+													iconOnly: true,
+												},
+												{
+													value: 'projects',
+													label: 'By project',
+													icon: 'folder',
+													iconOnly: true,
+												},
+											]}
+										/>
+									),
+								},
+								{
+									id: 'gallery-open-history',
+									label: 'Finished chats',
+									icon: 'archive',
+									separator: true,
+									onSelect: () => {},
+								},
+								{ label: 'Statistics', icon: 'chart-column', onSelect: () => {} },
+							]}
+							trigger={(trigger) => (
+								<Button {...trigger}>
+									View
+									<Icon name='chevron-down' />
+								</Button>
+							)}
+						/>
 						<Popover
 							label='Share'
 							trigger={(trigger) => <Button {...trigger}>Share</Button>}
@@ -292,6 +355,28 @@ export function Gallery() {
 							</Button>
 						</div>
 					</Dialog>
+				</Section>
+				<Section name='empty-state' title='Empty, error, and loading states'>
+					<div class='gallery-row gallery-states'>
+						<EmptyState
+							icon='inbox'
+							title='No chats yet'
+							description='Start one and it shows here.'
+						/>
+						<EmptyState
+							kind='error'
+							title='The chats did not load'
+							description='The server did not answer.'
+							details='GET /api/sessions 502 Bad Gateway'
+							onRetry={() => {}}
+						/>
+						<EmptyState
+							kind='loading'
+							title='Loading chats'
+							slowAfter={2000}
+							onRetry={() => {}}
+						/>
+					</div>
 				</Section>
 				<Section name='editor-list' title='Editor list'>
 					<EditorListStory dark={isDark(look())} />

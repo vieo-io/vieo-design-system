@@ -225,6 +225,8 @@ with a mouse and then on touch.
 - With two panes, the pane without focus passes `unfocused`, so its open pill is a quiet fill and only the focused
   pane's has the accent icon.
 - Views of one thing inside a page, such as Home's views, stay underline `Tabs`.
+- Underline views too many for their row take `overflow='scroll'`: the row scrolls sideways, with an arrow and a fade on
+  each side that has more, and keeps the selected view in sight.
 
 ### The sidebar top
 

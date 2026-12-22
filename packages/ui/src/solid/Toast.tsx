@@ -10,14 +10,21 @@ export type ToastOptions = {
 	action?: { label: string; onAction: () => void }
 	/** Milliseconds before it goes. Defaults to 4 seconds, or 8 with an action. */
 	duration?: number
-	/** A toast with the same key replaces the one already showing. */
+	/** On the toast's element, for a page or a test to find it by. */
+	id?: string
+	/** A toast with the same key replaces the one already showing, and `dismissToast` takes it. */
 	key?: string
 	kind?: ToastKind
 	/** Stays until it's dismissed or its action runs. */
 	pinned?: boolean
 }
 
-type Entry = ToastOptions & { id: number; leaving: boolean; message: string }
+type Entry = Omit<ToastOptions, 'id'> & {
+	elementId?: string
+	id: number
+	leaving: boolean
+	message: string
+}
 
 const ACTION_DURATION_MS = 8000
 
@@ -32,15 +39,16 @@ const [toasts, setToasts] = createStore<{ list: Entry[] }>({ list: [] })
 
 let nextId = 1
 
-/** Removes a toast, fading it out first. */
-export function dismissToast(id: number): void {
+/** Removes a toast, by the id `toast` returned or by its `key`, fading it out first. */
+export function dismissToast(idOrKey: number | string): void {
+	const matches = (item: Entry) =>
+		typeof idOrKey === 'number' ? item.id === idOrKey : item.key === idOrKey
 	setToasts((state) => {
-		const entry = state.list.find((item) => item.id === id)
-		if (entry) entry.leaving = true
+		for (const entry of state.list) if (matches(entry)) entry.leaving = true
 	})
 	setTimeout(() => {
 		setToasts((state) => {
-			state.list = state.list.filter((item) => item.id !== id)
+			state.list = state.list.filter((item) => !(matches(item) && item.leaving))
 		})
 	}, EXIT_MS)
 }
@@ -52,7 +60,8 @@ export function toast(message: string, options: ToastOptions = {}): number {
 		const kept = options.key
 			? state.list.filter((item) => item.key !== options.key)
 			: state.list
-		state.list = [...kept, { ...options, id, leaving: false, message }]
+		const { id: elementId, ...rest } = options
+		state.list = [...kept, { ...rest, elementId, id, leaving: false, message }]
 	})
 	return id
 }
@@ -117,6 +126,8 @@ function ToastItem(props: { entry: Entry }) {
 	return (
 		<Show when={presence.isMounted()}>
 			<div
+				id={props.entry.elementId}
+				role='status'
 				class={[
 					'vds-toast',
 					`vds-toast--${props.entry.kind ?? 'info'}`,

@@ -21,3 +21,11 @@
 .vds-tooltip strong {
 	font-weight: var(--weight-strong);
 }
+
+/* A shortcut after the label, drawn for the tooltip's dark fill. */
+.vds-tooltip .vds-kbd {
+	height: 16px;
+	margin-inline-start: var(--space-2);
+	border-color: color-mix(in srgb, var(--bg) 32%, transparent);
+	color: color-mix(in srgb, var(--bg) 72%, transparent);
+}

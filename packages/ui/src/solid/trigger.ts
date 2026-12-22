@@ -11,8 +11,11 @@ export type TriggerProps = {
 	onClick?: JSX.EventHandler<HTMLElement, MouseEvent>
 	onFocus?: JSX.EventHandler<HTMLElement, FocusEvent>
 	onKeyDown?: JSX.EventHandler<HTMLElement, KeyboardEvent>
+	onPointerCancel?: JSX.EventHandler<HTMLElement, PointerEvent>
+	onPointerDown?: JSX.EventHandler<HTMLElement, PointerEvent>
 	onPointerEnter?: JSX.EventHandler<HTMLElement, PointerEvent>
 	onPointerLeave?: JSX.EventHandler<HTMLElement, PointerEvent>
+	onPointerUp?: JSX.EventHandler<HTMLElement, PointerEvent>
 	ref: (element: HTMLElement) => void
 }
 

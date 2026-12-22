@@ -25,7 +25,7 @@ export function closeMenuOnOutside(
 
 /** Focuses the first enabled item as a menu opens. Reads `items` untracked, so a new list doesn't run the opening again. */
 export function focusFirst(menu: HTMLElement, items: () => readonly MenuItem[]): void {
-	menuElements(menu)[first(untrack(items))]?.focus()
+	focusRow(menuElements(menu)[first(untrack(items))])
 }
 
 /**
@@ -49,11 +49,11 @@ export function MenuList(props: {
 	const [submenu, setSubmenu] = createSignal<OpenSubmenu>()
 	const [submenuElement, setSubmenuElement] = createSignal<HTMLElement>()
 	const elements = () => menuElements(list)
-	const focused = () => elements().indexOf(document.activeElement as HTMLElement)
+	const focused = () => elements().findIndex((row) => row.contains(document.activeElement))
 	const closeSubmenu = () => {
 		const open = submenu()
 		setSubmenu(undefined)
-		if (open) elements()[open.at]?.focus()
+		if (open) focusRow(elements()[open.at])
 	}
 	const choose = (item: MenuItem, at: number) => {
 		if (item.disabled) return
@@ -66,7 +66,7 @@ export function MenuList(props: {
 	}
 	const hover = (item: MenuItem, at: number) => {
 		if (submenu()?.at === at) return
-		if (submenuElement()?.contains(document.activeElement)) elements()[at]?.focus()
+		if (submenuElement()?.contains(document.activeElement)) focusRow(elements()[at])
 		setSubmenu(item.items && !item.disabled ? { at, focus: false } : undefined)
 	}
 	createEffect(
@@ -94,6 +94,7 @@ export function MenuList(props: {
 			props.close(false)
 			return
 		}
+		if (inControl(target)) return
 		const at = focused()
 		const item = props.items[at]
 		if (event.key === 'ArrowLeft' && props.back) {
@@ -110,14 +111,80 @@ export function MenuList(props: {
 		const move = moveFor(event.key, props.items, at)
 		if (move !== undefined) {
 			event.preventDefault()
-			elements()[move]?.focus()
+			focusRow(elements()[move])
 			return
 		}
 		if (event.key.length === 1 && /\S/.test(event.key)) {
 			const next = typeahead(props.items, at, event.key)
-			if (next >= 0) elements()[next]?.focus()
+			if (next >= 0) focusRow(elements()[next])
 		}
 	}
+	// Heard before the control's own handlers, which may take Up and Down for themselves.
+	const onControlKeyDown = (event: KeyboardEvent) => {
+		if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+		if (!inControl(event.target as Node)) return
+		event.preventDefault()
+		event.stopPropagation()
+		const move = moveFor(event.key, props.items, focused())
+		if (move !== undefined) focusRow(elements()[move])
+	}
+	// A menu may hold only menu items and their groups, and a menu item may hold a control, so the row is one.
+	const controlRow = (item: MenuItem, control: () => () => JSX.Element) => (
+		// biome-ignore lint/a11y/useFocusableInteractive: the tabindex is set below, and focus goes to the control inside.
+		<div
+			id={item.id}
+			class='vds-menu__control'
+			role='menuitem'
+			tabindex='-1'
+			aria-label={item.label}
+			onPointerEnter={() => hover(item, props.items.indexOf(item))}
+		>
+			<span class='vds-menu__control-label' aria-hidden='true'>
+				<Show when={item.icon}>{(name) => <Icon name={name()} />}</Show>
+				{item.label}
+			</span>
+			{control()()}
+		</div>
+	)
+	const itemButton = (item: MenuItem, at: () => number, opened: () => boolean) => (
+		// biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-checked is set only where the role is menuitemradio or menuitemcheckbox.
+		<button
+			id={item.id}
+			type='button'
+			class={[
+				'vds-menu__item',
+				{
+					'vds-menu__item--danger': item.danger,
+					'vds-menu__item--current': item.current,
+				},
+			]}
+			role={itemRole(item)}
+			tabindex='-1'
+			title={item.title}
+			aria-checked={marked(item) === undefined ? undefined : aria(marked(item))}
+			aria-current={item.current ? 'true' : undefined}
+			aria-disabled={aria(item.disabled)}
+			aria-haspopup={item.items ? 'menu' : undefined}
+			aria-expanded={item.items ? aria(opened()) : undefined}
+			aria-controls={opened() ? `${id}-submenu` : undefined}
+			onClick={() => choose(item, at())}
+			onPointerEnter={() => hover(item, at())}
+		>
+			{item.leading?.() ?? <Show when={item.icon}>{(name) => <Icon name={name()} />}</Show>}
+			<Show when={item.description} fallback={item.label}>
+				<span class='vds-menu__lines'>
+					<span>{item.label}</span>
+					<span class='vds-menu__description'>{item.description}</span>
+				</span>
+			</Show>
+			<Show when={marked(item)}>
+				<Icon class='vds-menu__check' name='check' />
+			</Show>
+			<Show when={item.items}>
+				<Icon class='vds-menu__more' name='chevron-right' />
+			</Show>
+		</button>
+	)
 	const menuItem = (item: MenuItem) => {
 		const at = () => props.items.indexOf(item)
 		const opened = () => submenu()?.at === at()
@@ -126,44 +193,9 @@ export function MenuList(props: {
 				<Show when={item.separator}>
 					<hr class='vds-menu__separator' />
 				</Show>
-				{/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-checked is set only where the role is menuitemradio or menuitemcheckbox. */}
-				<button
-					type='button'
-					class={[
-						'vds-menu__item',
-						{
-							'vds-menu__item--danger': item.danger,
-							'vds-menu__item--current': item.current,
-						},
-					]}
-					role={itemRole(item)}
-					tabindex='-1'
-					title={item.title}
-					aria-checked={marked(item) === undefined ? undefined : aria(marked(item))}
-					aria-current={item.current ? 'true' : undefined}
-					aria-disabled={aria(item.disabled)}
-					aria-haspopup={item.items ? 'menu' : undefined}
-					aria-expanded={item.items ? aria(opened()) : undefined}
-					aria-controls={opened() ? `${id}-submenu` : undefined}
-					onClick={() => choose(item, at())}
-					onPointerEnter={() => hover(item, at())}
-				>
-					{item.leading?.() ?? (
-						<Show when={item.icon}>{(name) => <Icon name={name()} />}</Show>
-					)}
-					<Show when={item.description} fallback={item.label}>
-						<span class='vds-menu__lines'>
-							<span>{item.label}</span>
-							<span class='vds-menu__description'>{item.description}</span>
-						</span>
-					</Show>
-					<Show when={marked(item)}>
-						<Icon class='vds-menu__check' name='check' />
-					</Show>
-					<Show when={item.items}>
-						<Icon class='vds-menu__more' name='chevron-right' />
-					</Show>
-				</button>
+				<Show when={item.control} fallback={itemButton(item, at, opened)}>
+					{(control) => controlRow(item, control)}
+				</Show>
 			</>
 		)
 	}
@@ -212,6 +244,7 @@ export function MenuList(props: {
 		<div
 			ref={(element) => {
 				list = element
+				element.addEventListener('keydown', onControlKeyDown, true)
 				if (alone) setOuter(element)
 			}}
 			id={props.id}
@@ -256,6 +289,26 @@ function marked(item: MenuItem): boolean | undefined {
 	return item.toggled ?? item.checked
 }
 
+/** Focuses a menu item, or the control in a control row: its tab stop, else the first thing that takes focus, else the row. */
+function focusRow(row: HTMLElement | undefined): void {
+	if (!row?.classList.contains('vds-menu__control')) {
+		row?.focus()
+		return
+	}
+
+	const control =
+		row.querySelector<HTMLElement>("[tabindex='0']") ??
+		row.querySelector<HTMLElement>(
+			"button:not([disabled]):not([tabindex='-1']), input:not([disabled]), select, textarea, [href]",
+		)
+	;(control ?? row).focus()
+}
+
+function inControl(target: Node): boolean {
+	return target instanceof Element && target.closest('.vds-menu__control') !== null
+}
+
+/** The menu's rows in order, one for each item, control rows included. */
 function menuElements(menu: HTMLElement | undefined): HTMLElement[] {
 	return menu
 		? [

@@ -3,7 +3,7 @@ import { createPresence } from '@solid-primitives/presence'
 import { type JSX, Show } from '@solidjs/web'
 import { createEffect, createSignal, omit, onSettled } from 'solid-js'
 import { isTopDialog, pushDialog } from '../core/layers'
-import { Resizer } from './Resizer'
+import { Resizer, type ResizerProps } from './Resizer'
 
 export type SidebarProps = {
 	/** The width in pixels below which the sidebar becomes a drawer over the page. */
@@ -24,6 +24,13 @@ export type SidebarProps = {
 	footer?: JSX.Element
 	/** Above the rows, staying put as they scroll. */
 	header?: JSX.Element
+	/** On the `vds-sidebar` element, beside the page or as the drawer. */
+	id?: string
+	/**
+	 * Keeps the rows while the sidebar is collapsed or the drawer is closed, hidden, so they keep their state and
+	 * scroll. A switch between beside the page and the drawer still draws them again.
+	 */
+	keepMounted?: boolean
 	/** Names the navigation for assistive technology. */
 	label: string
 	maxWidth?: number
@@ -33,8 +40,11 @@ export type SidebarProps = {
 	onWidthChange: (width: number) => void
 	/** The width a double-click on the handle goes back to. */
 	resetWidth?: number
+	/** For the resize handle, over the sidebar's own, such as an `id`, `onCommit`, or `onReset`. */
+	resizerProps?: Partial<ResizerProps>
 	/** On the drawer's scrim. */
 	scrimClass?: string
+	scrimId?: string
 	/** Attributes for the element that scrolls the rows, such as a class or clipboard and key handlers. */
 	scrollProps?: Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children' | 'ref'>
 	/** Gets the element that scrolls the rows. */
@@ -123,9 +133,17 @@ export function Sidebar(props: SidebarProps) {
 		<Show
 			when={narrow()}
 			fallback={
-				<Show when={!props.collapsed}>
-					<div class='vds-sidebar-frame' style={{ width: `${props.width}px` }}>
-						<nav class={['vds-sidebar', props.class]} aria-label={props.label}>
+				<Show when={props.keepMounted || !props.collapsed}>
+					<div
+						class='vds-sidebar-frame'
+						hidden={props.collapsed || undefined}
+						style={{ width: `${props.width}px` }}
+					>
+						<nav
+							id={props.id}
+							class={['vds-sidebar', props.class]}
+							aria-label={props.label}
+						>
 							{body()}
 						</nav>
 						<Resizer
@@ -135,6 +153,7 @@ export function Sidebar(props: SidebarProps) {
 							max={props.maxWidth ?? WIDTH.max}
 							reset={props.resetWidth ?? WIDTH.reset}
 							onChange={props.onWidthChange}
+							{...props.resizerProps}
 						/>
 					</div>
 				</Show>
@@ -142,6 +161,7 @@ export function Sidebar(props: SidebarProps) {
 		>
 			<Show when={drawer.isMounted()}>
 				<div
+					id={props.scrimId}
 					class={[
 						'vds-drawer-scrim',
 						props.scrimClass,
@@ -149,8 +169,12 @@ export function Sidebar(props: SidebarProps) {
 					]}
 					onPointerDown={() => props.onDrawerOpenChange(false)}
 				/>
+			</Show>
+			<Show when={props.keepMounted || drawer.isMounted()}>
 				<div
 					ref={setPanel}
+					id={props.id}
+					hidden={!drawer.isMounted() || undefined}
 					class={[
 						'vds-sidebar',
 						'vds-drawer',

@@ -2,8 +2,12 @@ import { For, Show } from '@solidjs/web'
 import { aria } from '../core/aria'
 import { first, moveFor, rows } from '../core/roving'
 import { Icon, type IconName } from './Icon'
+import { Tooltip } from './Tooltip'
+import type { TriggerProps } from './trigger'
 
 export type SegmentedControlProps = {
+	class?: string
+	id?: string
 	/** Names the group for assistive technology. */
 	label: string
 	onChange: (value: string) => void
@@ -14,6 +18,8 @@ export type SegmentedControlProps = {
 export type SegmentedOption = {
 	disabled?: boolean
 	icon?: IconName
+	/** Draws the icon alone, with the label as the option's accessible name and its tooltip. */
+	iconOnly?: boolean
 	label: string
 	value: string
 }
@@ -44,29 +50,44 @@ export function SegmentedControl(props: SegmentedControlProps) {
 	return (
 		<div
 			ref={group}
-			class='vds-segmented'
+			id={props.id}
+			class={['vds-segmented', props.class]}
 			role='radiogroup'
 			aria-label={props.label}
 			onKeyDown={onKeyDown}
 		>
 			<For each={props.options}>
-				{(option, index) => (
-					// biome-ignore lint/a11y/useSemanticElements: a segment is a button styled as one of a row, and the group handles the arrow keys.
-					<button
-						type='button'
-						class='vds-segmented__option'
-						role='radio'
-						aria-checked={aria(option.value === props.value)}
-						tabindex={index() === tabStop() ? '0' : '-1'}
-						disabled={option.disabled}
-						onClick={() => props.onChange(option.value)}
-					>
-						<Show when={option.icon}>
-							{(name) => <Icon name={name()} size='var(--icon-size-sm)' />}
+				{(option, index) => {
+					const radio = (trigger?: TriggerProps) => (
+						// biome-ignore lint/a11y/useSemanticElements: a segment is a button styled as one of a row, and the group handles the arrow keys.
+						<button
+							{...trigger}
+							type='button'
+							class={[
+								'vds-segmented__option',
+								{ 'vds-segmented__option--icon': option.iconOnly },
+							]}
+							role='radio'
+							aria-checked={aria(option.value === props.value)}
+							aria-label={option.iconOnly ? option.label : undefined}
+							tabindex={index() === tabStop() ? '0' : '-1'}
+							disabled={option.disabled}
+							onClick={() => props.onChange(option.value)}
+						>
+							<Show when={option.icon}>
+								{(name) => <Icon name={name()} size='var(--icon-size-sm)' />}
+							</Show>
+							<Show when={!option.iconOnly}>{option.label}</Show>
+						</button>
+					)
+					return (
+						<Show when={option.iconOnly} fallback={radio()}>
+							<Tooltip content={option.label} placement='bottom'>
+								{radio}
+							</Tooltip>
 						</Show>
-						{option.label}
-					</button>
-				)}
+					)
+				}}
 			</For>
 		</div>
 	)

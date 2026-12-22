@@ -88,3 +88,39 @@ describe('IconButton parts', () => {
 		expect(icon?.dataset.icon).toBe('sidebar')
 	})
 })
+
+describe('IconButton with a badge', () => {
+	it('draws the badge after the icon inside the button, keeping the label as its name', () => {
+		render(() => (
+			<IconButton
+				icon='inbox'
+				label='Inbox, 3 unread'
+				badge={<span class='inbox-dot'>3</span>}
+			/>
+		))
+		const button = screen.getByRole('button', { name: 'Inbox, 3 unread' })
+		expect([...button.children].map((child) => child.tagName.toLowerCase())).toEqual([
+			'svg',
+			'span',
+		])
+		expect(button.querySelector('.inbox-dot')?.textContent).toBe('3')
+	})
+})
+
+describe('IconButton with a shortcut', () => {
+	it('shows the shortcut in the tooltip as the platform writes it, and sets aria-keyshortcuts', () => {
+		render(() => <IconButton icon='search' label='Search' shortcut='Mod+K' />)
+		const button = screen.getByRole('button', { name: 'Search' })
+		expect(button.getAttribute('aria-keyshortcuts')).toBe('Control+K')
+		fireEvent.focus(button)
+		flush()
+		const tooltip = screen.getByRole('tooltip')
+		expect(tooltip.textContent).toBe('SearchCtrl+K')
+		expect(tooltip.querySelector('kbd.vds-kbd')?.textContent).toBe('Ctrl+K')
+	})
+
+	it('has no aria-keyshortcuts without one', () => {
+		render(() => <IconButton icon='search' label='Search' />)
+		expect(screen.getByRole('button').hasAttribute('aria-keyshortcuts')).toBe(false)
+	})
+})

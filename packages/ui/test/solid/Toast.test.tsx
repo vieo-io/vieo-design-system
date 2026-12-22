@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { flush } from 'solid-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Toaster, toast } from '../../src/solid/Toast'
+import { dismissToast, Toaster, toast } from '../../src/solid/Toast'
 
 function renderToaster() {
 	render(() => (
@@ -150,6 +150,46 @@ describe('Toast', () => {
 		vi.advanceTimersByTime(5000)
 		fireEvent.pointerLeave(item)
 		vi.advanceTimersByTime(700)
+		flush()
+		expect(shown()).toEqual([])
+	})
+})
+
+describe('Toast identity', () => {
+	beforeEach(() => {
+		vi.useFakeTimers()
+	})
+
+	afterEach(() => {
+		vi.useRealTimers()
+	})
+
+	it('each toast is a status, and an id goes on its element', () => {
+		renderToaster()
+		toast('Renamed', { id: 'toast' })
+		toast('Saved')
+		flush()
+		const statuses = screen.getAllByRole('status')
+		expect(statuses.map((status) => status.textContent)).toEqual([
+			expect.stringContaining('Renamed'),
+			expect.stringContaining('Saved'),
+		])
+		expect(statuses[0]?.id).toBe('toast')
+		expect(statuses[1]?.hasAttribute('id')).toBe(false)
+	})
+
+	it('dismissToast takes a key as well as a number', () => {
+		renderToaster()
+		toast('Working', { key: 'toast', pinned: true })
+		const other = toast('Other', { pinned: true })
+		flush()
+		dismissToast('toast')
+		vi.advanceTimersByTime(500)
+		flush()
+		expect(shown()).toEqual(['Other'])
+		dismissToast(other)
+		dismissToast('nothing')
+		vi.advanceTimersByTime(500)
 		flush()
 		expect(shown()).toEqual([])
 	})

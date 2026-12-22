@@ -342,3 +342,116 @@ describe('Sidebar for an app shell', () => {
 		expect(open()).toBe(true)
 	})
 })
+
+describe('Sidebar ids and the handle', () => {
+	it('puts id on the sidebar in both modes and scrimId on the scrim', async () => {
+		const { setOpen } = renderWith({ id: 'sidebar', scrimId: 'scrim' }, true)
+		setOpen(true)
+		await settle()
+		expect(screen.getByRole('dialog', { name: 'Pages' }).id).toBe('sidebar')
+		expect(document.querySelector('.vds-drawer-scrim')?.id).toBe('scrim')
+		cleanup()
+
+		renderWith({ id: 'sidebar' }, false)
+		await settle()
+		expect(screen.getByRole('navigation', { name: 'Pages' }).id).toBe('sidebar')
+	})
+
+	it("hands resizerProps to the handle, over the sidebar's own", async () => {
+		const onReset = vi.fn()
+		const onCommit = vi.fn()
+		renderWith(
+			{
+				resizerProps: {
+					id: 'sidebar-resize',
+					label: 'Sidebar width',
+					title: 'Drag to resize. Double-click resets.',
+					onCommit,
+					onReset,
+				},
+			},
+			false,
+		)
+		await settle()
+		const handle = screen.getByRole('separator', { name: 'Sidebar width' })
+		expect(handle.id).toBe('sidebar-resize')
+		expect(handle.title).toBe('Drag to resize. Double-click resets.')
+		fireEvent.dblClick(handle)
+		fireEvent.keyDown(handle, { key: 'ArrowRight' })
+		expect(onReset).toHaveBeenCalledTimes(1)
+		expect(onCommit).toHaveBeenCalledWith(272)
+	})
+})
+
+describe('Sidebar with keepMounted', () => {
+	it('collapsing hides the sidebar and keeps its rows and their scroll', async () => {
+		let scroller: HTMLDivElement | undefined
+		const { setCollapsed } = renderCollapsible({
+			keepMounted: true,
+			scrollRef: (element) => {
+				scroller = element
+			},
+		})
+		await settle()
+		const link = screen.getByRole('link', { name: 'First page' })
+		;(scroller as HTMLDivElement).scrollTop = 120
+		setCollapsed(true)
+		await settle()
+		expect(screen.queryByRole('navigation', { name: 'Pages' })).toBeNull()
+		expect(screen.queryByRole('separator')).toBeNull()
+		expect(link.isConnected).toBe(true)
+		expect(link.closest('.vds-sidebar-frame')?.hasAttribute('hidden')).toBe(true)
+
+		setCollapsed(false)
+		await settle()
+		expect(screen.getByRole('link', { name: 'First page' })).toBe(link)
+		expect(scroller?.scrollTop).toBe(120)
+	})
+
+	it('a closed drawer is hidden rather than removed', async () => {
+		const { setOpen } = renderWith({ keepMounted: true }, true)
+		await settle()
+		const link = document.querySelector('a[href="#first"]')
+		expect(link?.closest('.vds-drawer')?.hasAttribute('hidden')).toBe(true)
+		expect(screen.queryByRole('dialog', { name: 'Pages' })).toBeNull()
+		setOpen(true)
+		await settle()
+		expect(screen.getByRole('dialog', { name: 'Pages' }).contains(link)).toBe(true)
+		setOpen(false)
+		await new Promise((resolve) => setTimeout(resolve, 200))
+		await settle()
+		expect(screen.queryByRole('dialog', { name: 'Pages' })).toBeNull()
+		expect(document.querySelector('a[href="#first"]')).toBe(link)
+		expect(link?.closest('.vds-drawer')?.hasAttribute('hidden')).toBe(true)
+	})
+
+	it('without it, collapsing removes the rows', async () => {
+		const { setCollapsed } = renderCollapsible({})
+		await settle()
+		const link = screen.getByRole('link', { name: 'First page' })
+		setCollapsed(true)
+		await settle()
+		expect(link.isConnected).toBe(false)
+	})
+})
+
+/** A wide sidebar the test collapses itself, with `extra` over the props. */
+function renderCollapsible(extra: Partial<SidebarProps>) {
+	stubMedia(false)
+	const [collapsed, setCollapsed] = createSignal(false)
+	render(() => (
+		<Sidebar
+			label='Pages'
+			width={256}
+			collapsed={collapsed()}
+			onWidthChange={() => {}}
+			onCollapsedChange={() => {}}
+			drawerOpen={false}
+			onDrawerOpenChange={() => {}}
+			{...extra}
+		>
+			<a href='#first'>First page</a>
+		</Sidebar>
+	))
+	return { setCollapsed }
+}

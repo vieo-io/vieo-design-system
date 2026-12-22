@@ -128,3 +128,129 @@ describe('Resizer parts', () => {
 		expect(handle.getAttribute('aria-valuetext')).toBe('256 pixels')
 	})
 })
+
+describe('Resizer for an app that saves', () => {
+	it('commits once on pointer up, and marks itself while dragging', () => {
+		const [width, setWidth] = createSignal(256)
+		const onCommit = vi.fn()
+		render(() => (
+			<Resizer
+				label='Width'
+				value={width()}
+				min={220}
+				max={300}
+				reset={256}
+				onChange={setWidth}
+				onCommit={onCommit}
+			/>
+		))
+		const handle = screen.getByRole('separator')
+		handle.setPointerCapture = () => {}
+		expect(handle.hasAttribute('data-dragging')).toBe(false)
+		fireEvent.pointerDown(handle, { button: 0, clientX: 100, pointerId: 1 })
+		flush()
+		expect(handle.hasAttribute('data-dragging')).toBe(true)
+		fireEvent.pointerMove(handle, { clientX: 110 })
+		fireEvent.pointerMove(handle, { clientX: 120 })
+		flush()
+		expect(onCommit).not.toHaveBeenCalled()
+		fireEvent.pointerUp(handle)
+		flush()
+		expect(onCommit).toHaveBeenCalledExactlyOnceWith(276)
+		expect(handle.hasAttribute('data-dragging')).toBe(false)
+	})
+
+	it('commits after a key step and a reset, and not after a press that moved nothing', () => {
+		const [width, setWidth] = createSignal(256)
+		const onCommit = vi.fn()
+		render(() => (
+			<Resizer
+				label='Width'
+				value={width()}
+				min={220}
+				max={300}
+				reset={240}
+				onChange={setWidth}
+				onCommit={onCommit}
+			/>
+		))
+		const handle = screen.getByRole('separator')
+		handle.setPointerCapture = () => {}
+		fireEvent.keyDown(handle, { key: 'ArrowLeft' })
+		flush()
+		expect(onCommit).toHaveBeenLastCalledWith(240)
+		fireEvent.keyDown(handle, { key: 'End' })
+		flush()
+		expect(onCommit).toHaveBeenLastCalledWith(300)
+		fireEvent.dblClick(handle)
+		flush()
+		expect(onCommit).toHaveBeenLastCalledWith(240)
+		fireEvent.pointerDown(handle, { button: 0, clientX: 100, pointerId: 1 })
+		fireEvent.pointerUp(handle)
+		expect(onCommit).toHaveBeenCalledTimes(3)
+	})
+
+	it('with onReset, a double-click asks the app to reset rather than setting a value', () => {
+		const onChange = vi.fn()
+		const onCommit = vi.fn()
+		const onReset = vi.fn()
+		render(() => (
+			<Resizer
+				label='Width'
+				value={300}
+				min={240}
+				max={600}
+				onChange={onChange}
+				onCommit={onCommit}
+				onReset={onReset}
+			/>
+		))
+		fireEvent.dblClick(screen.getByRole('separator'))
+		expect(onReset).toHaveBeenCalledTimes(1)
+		expect(onChange).not.toHaveBeenCalled()
+		expect(onCommit).not.toHaveBeenCalled()
+	})
+
+	it('moves in units of pixelsPerUnit, unrounded, such as a percentage of the panes', () => {
+		const [ratio, setRatio] = createSignal(50)
+		render(() => (
+			<Resizer
+				label='Resize the panes'
+				value={ratio()}
+				min={20}
+				max={80}
+				step={5}
+				pixelsPerUnit={8}
+				onChange={setRatio}
+			/>
+		))
+		const handle = screen.getByRole('separator')
+		handle.setPointerCapture = () => {}
+		fireEvent.pointerDown(handle, { button: 0, clientX: 400, pointerId: 1 })
+		fireEvent.pointerMove(handle, { clientX: 602 })
+		flush()
+		expect(ratio()).toBe(75.25)
+		expect(handle.getAttribute('aria-valuenow')).toBe('75.25')
+		fireEvent.pointerUp(handle)
+		fireEvent.keyDown(handle, { key: 'ArrowRight' })
+		flush()
+		expect(ratio()).toBe(80)
+	})
+
+	it('passes id and title through', () => {
+		render(() => (
+			<Resizer
+				id='sidebar-resize'
+				title='Drag to resize. Double-click resets.'
+				label='Sidebar width'
+				value={256}
+				min={240}
+				max={600}
+				onChange={() => {}}
+			/>
+		))
+		const handle = screen.getByRole('separator', { name: 'Sidebar width' })
+		expect(handle.id).toBe('sidebar-resize')
+		expect(handle.title).toBe('Drag to resize. Double-click resets.')
+	})
+})

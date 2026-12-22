@@ -157,6 +157,13 @@
 	cursor: pointer;
 }
 
+/* An option drawn as its icon alone, as square as the row is tall. */
+.vds-segmented__option--icon {
+	justify-content: center;
+	min-width: calc(var(--control-height) - 4px);
+	padding: 0 var(--space-1);
+}
+
 .vds-segmented__option[aria-checked="true"] {
 	background: var(--surface);
 	box-shadow:

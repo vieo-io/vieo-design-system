@@ -9,6 +9,10 @@ const PAGES: Tab[] = [
 	{ value: 'recipes', label: 'Recipes', icon: 'collection', preview: true },
 ]
 
+const VIEWS: Tab[] = ['All', 'Inbox', 'Waiting', 'Running', 'Mine', 'Shared', 'Archived'].map(
+	(label) => ({ value: label.toLowerCase(), label }),
+)
+
 const TABS = [
 	{ value: 'overview', label: 'Overview' },
 	{ value: 'history', label: 'History' },
@@ -25,9 +29,10 @@ const FOLDERS: Record<string, string> = {
 	recipes: 'Home',
 }
 
-/** Tabs over a panel, pills for a pane's open pages, and a pane's full strip that scrolls. */
+/** Tabs over a panel, views that scroll, pills for a pane's open pages, and a pane's full strip. */
 export function TabsStory() {
 	const [tab, setTab] = createSignal('overview')
+	const [view, setView] = createSignal('mine')
 	const [pages, setPages] = createSignal(PAGES)
 	const [page, setPage] = createSignal('presents')
 	const [menuAt, setMenuAt] = createSignal<MenuPoint>()
@@ -57,6 +62,20 @@ export function TabsStory() {
 			<Tabs label='Page details' tabs={TABS} value={tab()} onChange={setTab}>
 				<p class='gallery-text'>The {tab()} panel.</p>
 			</Tabs>
+			<div class='gallery-views'>
+				<Tabs
+					label='views'
+					overflow='scroll'
+					tabs={VIEWS}
+					value={view()}
+					panelId='gallery-view-list'
+					onChange={setView}
+				/>
+				<p id='gallery-view-list' class='gallery-text'>
+					Views too many for their row scroll sideways, with an arrow and a fade on each
+					side that has more. The {view()} view is selected.
+				</p>
+			</div>
 			<div class='gallery-ground'>
 				<Tabs
 					label='Open pages'

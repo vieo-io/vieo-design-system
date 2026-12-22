@@ -7,8 +7,13 @@ import type { TriggerProps } from './trigger'
 
 export type PopoverProps = {
 	children: JSX.Element
+	/** On the panel. */
+	class?: string
 	/** Names the popover for assistive technology. */
 	label: string
+	/** Whether it is open, for an app that opens and closes it itself. With it, the popover asks through `onOpenChange`. */
+	open?: boolean
+	onOpenChange?: (open: boolean) => void
 	placement?: Placement
 	trigger: (props: TriggerProps) => JSX.Element
 }
@@ -19,7 +24,12 @@ export type PopoverProps = {
  */
 export function Popover(props: PopoverProps) {
 	const id = createUniqueId()
-	const [open, setOpen] = createSignal(false)
+	const [ownOpen, setOwnOpen] = createSignal(false)
+	const open = () => props.open ?? ownOpen()
+	const setOpen = (next: boolean) => {
+		setOwnOpen(next)
+		props.onOpenChange?.(next)
+	}
 	const [anchor, setAnchor] = createSignal<HTMLElement>()
 	const [content, setContent] = createSignal<HTMLElement>()
 	createEffect(
@@ -53,14 +63,14 @@ export function Popover(props: PopoverProps) {
 					return aria(open())
 				},
 				'aria-controls': id,
-				onClick: () => setOpen((was) => !was),
+				onClick: () => setOpen(!open()),
 			})}
 			<Show when={open()}>
 				<Portal>
 					<div
 						ref={setContent}
 						id={id}
-						class='vds-popover'
+						class={['vds-popover', props.class]}
 						role='dialog'
 						aria-label={props.label}
 						tabindex='-1'
