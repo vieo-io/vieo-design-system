@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.20.0 (2026-12-22)
+
 ### Added
 
 - `@vieo-io/ui`: on a phone, a Solid `Menu` or `ContextMenu`, and a submenu, rises from the bottom edge as a sheet over a scrim, with rows the width of the screen, as a `Dialog` does.
