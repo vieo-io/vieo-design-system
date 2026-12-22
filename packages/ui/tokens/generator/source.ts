@@ -172,9 +172,9 @@ function checkTouchFloor(source: Source): void {
 			const where = `designs/${design.name}.json: a coarse ${token.name} of ${token.value}`
 			const floor =
 				floorTokens.findLast((candidate) => candidate.name === token.name)?.value ?? '0px'
-			if (Number.isNaN(px(token.value)))
+			if (Number.isNaN(px(token.value)) || Number.isNaN(px(floor)))
 				throw new SourceError(
-					`${where} isn't in px, so it can't be checked against the floor`,
+					`${where} can't be checked against the floor's ${floor}, since both must be in px`,
 				)
 			if (px(token.value) < px(floor))
 				throw new SourceError(`${where} is under the touch floor's ${floor}`)

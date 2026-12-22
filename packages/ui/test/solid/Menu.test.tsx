@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
-import { Menu, type MenuItem, type MenuProps } from '../../src/solid/Menu'
+import { ContextMenu, Menu, type MenuItem, type MenuProps } from '../../src/solid/Menu'
 import { SegmentedControl } from '../../src/solid/SegmentedControl'
 import { stubMedia } from '../media'
 import { settle } from '../settle'
@@ -460,6 +460,47 @@ describe('Menu on a phone', () => {
 		expect(menu?.dataset.sheet).toBe('')
 		expect(menu?.style.left).toBe('')
 		expect(submenu?.dataset.sheet).toBe('')
+	})
+
+	it('a context menu rises as a sheet too', async () => {
+		stubMedia(true)
+		render(() => (
+			<ContextMenu at={{ x: 40, y: 40 }} label='Row' items={menuItems()} onClose={() => {}} />
+		))
+		await settle()
+		expect(screen.getByRole('menu').dataset.sheet).toBe('')
+	})
+
+	it('turns into a sheet and back as the window crosses a phone width, and stops listening once closed', async () => {
+		const listeners = new Set<() => void>()
+		const media = { matches: false }
+		window.matchMedia = () =>
+			({
+				get matches() {
+					return media.matches
+				},
+				addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+				removeEventListener: (_type: string, listener: () => void) =>
+					listeners.delete(listener),
+			}) as unknown as MediaQueryList
+		const resize = async (phone: boolean) => {
+			media.matches = phone
+			for (const listener of [...listeners]) listener()
+			await settle()
+		}
+		const trigger = renderMenu(menuItems())
+		await settle()
+		const menu = screen.getByRole('menu')
+		await resize(true)
+		expect(menu.dataset.sheet).toBe('')
+		expect(menu.style.left).toBe('')
+		await resize(false)
+		expect(menu.dataset.sheet).toBeUndefined()
+		expect(menu.style.left).toMatch(/px$/)
+		fireEvent.click(trigger)
+		flush()
+		expect(screen.queryByRole('menu')).toBeNull()
+		expect(listeners.size).toBe(0)
 	})
 
 	it('sits beside its trigger wider than a phone', async () => {

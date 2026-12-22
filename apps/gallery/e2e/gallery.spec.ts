@@ -255,6 +255,26 @@ for (const [pointer, device] of [
 			expect(sizes.strip).toBe(sizes.control + 12)
 		})
 
+		test("Vieo's text and icons are sized for the pointer", async ({ page }) => {
+			await page.goto('/?design=vieo')
+			const sizes = await page.evaluate(() => {
+				const style = getComputedStyle(document.documentElement)
+				return [
+					'--font-ui',
+					'--font-sm',
+					'--font-xs',
+					'--icon-size',
+					'--icon-size-sm',
+					'--row-height',
+				].map((token) => style.getPropertyValue(token).trim())
+			})
+			expect(sizes).toEqual(
+				pointer === 'coarse'
+					? ['16px', '15px', '13px', '20px', '16px', '48px']
+					: ['14px', '13px', '12px', '16px', '14px', '30px'],
+			)
+		})
+
 		test("pressing the open pill's close mark closes it rather than selecting it", async ({
 			page,
 		}) => {
@@ -330,3 +350,32 @@ async function openSlashList(page: Page): Promise<Locator> {
 	await expect(list.getByRole('option').first()).toBeVisible()
 	return list
 }
+
+for (const theme of ['light', 'dark'])
+	test(`a pressed primary button, menu trigger, and open pill draw the press tint over their fill, and a disabled one none, in ${theme}`, async ({
+		page,
+	}) => {
+		await page.goto(`/?design=vieo&theme=${theme}`)
+		const tintWhilePressed = async (control: Locator) => {
+			await control.scrollIntoViewIfNeeded()
+			const box = await control.boundingBox()
+			await page.mouse.move((box?.x ?? 0) + 4, (box?.y ?? 0) + 4)
+			await page.mouse.down()
+			const image = await control.evaluate(
+				(element) => getComputedStyle(element).backgroundImage,
+			)
+			await page.mouse.up()
+			await page.keyboard.press('Escape')
+			return image
+		}
+		const tabs = page.getByRole('tablist', { name: 'Open pages', exact: true })
+		for (const [name, control] of [
+			['Save', page.getByRole('button', { name: 'Save', exact: true }).first()],
+			['Page actions', page.getByRole('button', { name: 'Page actions' })],
+			['the open pill', tabs.getByRole('tab', { selected: true })],
+		] as const)
+			expect.soft(await tintWhilePressed(control), name).toContain('linear-gradient')
+		expect(
+			await tintWhilePressed(page.getByRole('button', { name: 'Disabled', exact: true })),
+		).toBe('none')
+	})

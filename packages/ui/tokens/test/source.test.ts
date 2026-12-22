@@ -220,8 +220,26 @@ describe('the source', () => {
 			json.coarse = { size: { 'row-height': { $value: '3rem' } } }
 		})
 		expect(() => loadSource(dir)).toThrow(
-			"designs/aurora.json: a coarse row-height of 3rem isn't in px, so it can't be checked against the floor",
+			"designs/aurora.json: a coarse row-height of 3rem can't be checked against the floor's 44px, since both must be in px",
 		)
+	})
+
+	it("a floor that isn't in px refuses a design's coarse size checked against it", () => {
+		const dir = sourceWith('base.json', (json) => {
+			group(json, 'size')['hit-min'] = { $type: 'dimension', $value: '2.75rem' }
+		})
+		expect(() => loadSource(dir)).toThrow(
+			"designs/vieo.json: a coarse hit-min of 48px can't be checked against the floor's 2.75rem, since both must be in px",
+		)
+	})
+
+	it("a design's coarse size equal to the floor is accepted", () => {
+		const dir = sourceWith('designs/aurora.json', (json) => {
+			json.coarse = {
+				size: { 'row-height': { $value: '44px' }, 'hit-min': { $value: '44px' } },
+			}
+		})
+		expect(() => loadSource(dir)).not.toThrow()
 	})
 
 	it("a design's coarse mode may raise the floored sizes and scale its text and icons", () => {

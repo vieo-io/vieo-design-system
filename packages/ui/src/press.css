@@ -30,7 +30,8 @@
 }
 
 /* A tint drawn as an image over whatever fill the control has, so it leaves the fill and the focus ring in place. It
-   loads after every component's rules and matches as specifically as a selected pill, so it wins over each. */
+   loads after every component's rules and matches as specifically as a selected pill, so it wins over each. A tick box,
+   a select, and the update card's action press as the browser or their own rule draws them, so they take no tint. */
 :is(
 	.vds-app-switcher,
 	.vds-breadcrumbs__crumb,
