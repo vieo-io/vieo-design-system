@@ -182,6 +182,11 @@
 }
 
 @media (pointer: coarse) {
+	/* Options sit edge to edge, so an icon's touch area can only grow by drawing the option wider. */
+	.vds-segmented__option--icon {
+		min-width: var(--hit-min);
+	}
+
 	.vds-segmented__option::before {
 		position: absolute;
 		top: 50%;

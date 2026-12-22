@@ -20,6 +20,7 @@ that each package had its own version, named in each release heading.
 - `@vieo-io/ui`: a tapped control no longer keeps its hover fill. Hover styles apply only where the pointer can hover.
 - `@vieo-io/ui`: a `Menu` opened by a click or a tap no longer shows its first row as hovered. The row it focuses as it opens is marked only when the keyboard is in use.
 - `@vieo-io/ui`: on a phone, a breadcrumb shrinks no narrower than its touch area, so the crumb after it can't take its touches.
+- `@vieo-io/ui`: on a touch screen, a `SegmentedControl` option drawn as its icon alone is as wide as the touch area. It was as wide as it was tall, under the touch area's width.
 
 ## @vieo-io/ui 0.19.0 (2026-12-22)
 
