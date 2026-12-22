@@ -10,7 +10,7 @@ export type TabBase = {
 	value: string
 }
 
-export type TabsVariant = 'underline' | 'pills'
+export type TabsVariant = 'underline' | 'pills' | 'chips'
 
 /** Whether a press of a mouse button other than the main one closes `tab`. The middle button closes an unpinned tab. */
 export function closesOnAuxClick(button: number, tab: TabBase, closes: boolean): boolean {

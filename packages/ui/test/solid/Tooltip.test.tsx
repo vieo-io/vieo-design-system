@@ -18,13 +18,13 @@ describe('Tooltip', () => {
 	it('a tooltip opens on keyboard focus as well as hover', () => {
 		vi.useFakeTimers()
 		const button = renderTooltip()
-		fireEvent.focus(button)
+		button.focus()
 		flush()
 		const tooltip = screen.getByRole('tooltip')
 		expect(tooltip.textContent).toBe('Save the note')
 		expect(button.getAttribute('aria-describedby')).toBe(tooltip.id)
 
-		fireEvent.blur(button)
+		button.blur()
 		flush()
 		expect(screen.queryByRole('tooltip')).toBeNull()
 
@@ -36,9 +36,31 @@ describe('Tooltip', () => {
 		expect(screen.getByRole('tooltip')).toBeTruthy()
 	})
 
+	it('a focus that is not from the keyboard, as a menu moving focus after a tap, opens nothing', () => {
+		const button = renderTooltip()
+		const matches = button.matches.bind(button)
+		vi.spyOn(button, 'matches').mockImplementation(
+			(selector: string) => selector !== ':focus-visible' && matches(selector),
+		)
+		button.focus()
+		flush()
+		expect(screen.queryByRole('tooltip')).toBeNull()
+	})
+
+	it("records the side it lands on and the trigger's centre, for its arrow", async () => {
+		const button = renderTooltip()
+		button.getBoundingClientRect = () => new DOMRect(100, 200, 40, 30)
+		button.focus()
+		flush()
+		const tooltip = screen.getByRole('tooltip')
+		await vi.waitFor(() => expect(tooltip.dataset.side).toBe('top'))
+		const left = Number.parseFloat(tooltip.style.left)
+		expect(tooltip.style.getPropertyValue('--vds-anchor-x')).toBe(`${120 - left}px`)
+	})
+
 	it('escape hides it', () => {
 		const button = renderTooltip()
-		fireEvent.focus(button)
+		button.focus()
 		flush()
 		fireEvent.keyDown(button, { key: 'Escape' })
 		flush()
@@ -72,7 +94,7 @@ describe('Tooltip', () => {
 			</Tooltip>
 		))
 		const button = screen.getByRole('button', { name: 'Weekly plan' })
-		fireEvent.focus(button)
+		button.focus()
 		flush()
 		const tooltip = screen.getByRole('tooltip')
 		expect(tooltip.querySelector('strong')?.textContent).toBe('Weekly plan')
@@ -210,7 +232,7 @@ describe('Tooltip hiding', () => {
 				</Tooltip>
 			</>
 		))
-		fireEvent.focus(screen.getByRole('button', { name: 'Save' }))
+		screen.getByRole('button', { name: 'Save' }).focus()
 		flush()
 		move()
 		flush()

@@ -36,7 +36,10 @@ export type TabsProps = {
 	/** With `pills`, quietens the selected pill, for the tabs of a pane that doesn't have focus. */
 	unfocused?: boolean
 	value: string
-	/** `pills` draws each tab as a pill on the ground, for a pane's open pages. Defaults to `underline`. */
+	/**
+	 * `pills` draws each tab as a pill on the ground, for a pane's open pages. `chips` draws a filter over a list as
+	 * rounded chips, the chosen one in the accent. Defaults to `underline`.
+	 */
 	variant?: TabsVariant
 }
 

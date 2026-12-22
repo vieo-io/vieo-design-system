@@ -13,6 +13,11 @@ const VIEWS: Tab[] = ['All', 'Inbox', 'Waiting', 'Running', 'Mine', 'Shared', 'A
 	(label) => ({ value: label.toLowerCase(), label }),
 )
 
+const FILTERS: Tab[] = ['All', 'Personal', 'Work', 'Home lab', 'Games'].map((label) => ({
+	value: label.toLowerCase(),
+	label,
+}))
+
 const TABS = [
 	{ value: 'overview', label: 'Overview' },
 	{ value: 'history', label: 'History' },
@@ -33,6 +38,7 @@ const FOLDERS: Record<string, string> = {
 export function TabsStory() {
 	const [tab, setTab] = createSignal('overview')
 	const [view, setView] = createSignal('mine')
+	const [filter, setFilter] = createSignal('all')
 	const [pages, setPages] = createSignal(PAGES)
 	const [page, setPage] = createSignal('presents')
 	const [menuAt, setMenuAt] = createSignal<MenuPoint>()
@@ -74,6 +80,20 @@ export function TabsStory() {
 				<p id='gallery-view-list' class='gallery-text'>
 					Views too many for their row scroll sideways, with an arrow and a fade on each
 					side that has more. The {view()} view is selected.
+				</p>
+			</div>
+			<div class='gallery-views'>
+				<Tabs
+					label='folders'
+					overflow='scroll'
+					variant='chips'
+					tabs={FILTERS}
+					value={filter()}
+					panelId='gallery-filter-list'
+					onChange={setFilter}
+				/>
+				<p id='gallery-filter-list' class='gallery-text'>
+					Chips filter a list. The {filter()} chip is chosen.
 				</p>
 			</div>
 			<div class='gallery-ground'>

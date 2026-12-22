@@ -5,6 +5,19 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: `Tabs` take `variant='chips'`, a filter over a list drawn as rounded chips with the chosen one in the accent. In Solid, chips take `overflow='scroll'` as underline tabs do.
+- `@vieo-io/ui`: a Solid `Tooltip` has an arrow pointing at its trigger. Whatever ui places beside a trigger has `data-side`, the side it landed on, and `--vds-anchor-x` and `--vds-anchor-y`, the trigger's centre from its own corner.
+
+### Changed
+
+- `@vieo-io/ui`: a Solid `IconButton` has no outline or fill until hovered, as `variant='ghost'`. Pass `variant='secondary'` for the outline it had.
+
+### Fixed
+
+- `@vieo-io/ui`: a Solid `Tooltip` opens on keyboard focus only. A menu or dialog that moved focus after a click or a tap, such as a menu focusing its first item, opened the tooltip of whatever it focused, and on a phone it stayed until the focus moved on.
+
 ## @vieo-io/ui 0.18.0 (2026-12-22)
 
 ### Added

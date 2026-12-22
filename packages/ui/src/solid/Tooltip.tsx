@@ -97,7 +97,10 @@ export function Tooltip(props: TooltipProps) {
 				onPointerDown: press,
 				onPointerUp: release,
 				onPointerCancel: release,
-				onFocus: () => show(0),
+				// A menu or dialog moving focus after a click or tap leaves it without :focus-visible.
+				onFocus: (event) => {
+					if ((event.currentTarget as Element).matches(':focus-visible')) show(0)
+				},
 				onBlur: hide,
 				onKeyDown: (event) => {
 					if (event.key === 'Escape') hide()

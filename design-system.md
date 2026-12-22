@@ -172,6 +172,11 @@ rules it follows come from his notes the same day:
   alongside the button icon where space allows". A button whose icon is clear shows only the icon, with its name in a
   tooltip and as its accessible name. One whose icon isn't keeps its label until its bar runs out of room.
 - Sidebar rows are flat, with state shown as a fill: the open row takes `--accent-soft`, and hover `--bg-hover`.
+- An icon button has no outline or fill until hovered, in a head, a toolbar, a sidebar, or a row, which is
+  `IconButton`'s default. Callum, 2026-12-22, on outlined ones: "outlines surrounding things which should be bare icon
+  buttons, such as most things on the sidebar". `variant='secondary'` outlines one that has to read as a control at a
+  glance.
+- A tooltip has an arrow pointing at its trigger, and opens on hover, keyboard focus, or a long press, never on a tap.
 
 The shell puts the sidebar on `--ground` and the page, toolbar included, on `--surface`: a panel set in by
 `--shell-inset` with `--shell-radius` corners. On a phone the panel takes the whole window. In
@@ -227,6 +232,9 @@ with a mouse and then on touch.
 - Views of one thing inside a page, such as Home's views, stay underline `Tabs`.
 - Underline views too many for their row take `overflow='scroll'`: the row scrolls sideways, with an arrow and a fade on
   each side that has more, and keeps the selected view in sight.
+- A filter over a list, such as which folder's chats the sidebar lists, is `Tabs` with `variant='chips'`: rounded chips,
+  the chosen one in the accent, as Linear's view filters are. Callum, 2026-12-22: "Their prior shape should have
+  remained for the Vieo style for filter tabs, like Linear etc." Chips too many for their row take `overflow='scroll'`.
 
 ### The sidebar top
 
