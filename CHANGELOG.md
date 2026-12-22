@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.19.0 (2026-12-22)
+
 ### Added
 
 - `@vieo-io/ui`: `Tabs` take `variant='chips'`, a filter over a list drawn as rounded chips with the chosen one in the accent. In Solid, chips take `overflow='scroll'` as underline tabs do.
