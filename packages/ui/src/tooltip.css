@@ -13,6 +13,41 @@
 	pointer-events: none;
 }
 
+/* Points at the trigger from whichever side the tooltip lands on, kept clear of its rounded corners. */
+.vds-tooltip::after {
+	content: "";
+	position: absolute;
+	border: 5px solid transparent;
+}
+
+.vds-tooltip:is([data-side="top"], [data-side="bottom"])::after {
+	left: clamp(4px, calc(var(--vds-anchor-x) - 5px), calc(100% - 14px));
+}
+
+.vds-tooltip:is([data-side="left"], [data-side="right"])::after {
+	top: clamp(2px, calc(var(--vds-anchor-y) - 5px), calc(100% - 12px));
+}
+
+.vds-tooltip[data-side="top"]::after {
+	top: 100%;
+	border-top-color: var(--text);
+}
+
+.vds-tooltip[data-side="bottom"]::after {
+	bottom: 100%;
+	border-bottom-color: var(--text);
+}
+
+.vds-tooltip[data-side="left"]::after {
+	left: 100%;
+	border-left-color: var(--text);
+}
+
+.vds-tooltip[data-side="right"]::after {
+	right: 100%;
+	border-right-color: var(--text);
+}
+
 /* The quieter part of rich content, such as the folders before a name. */
 .vds-tooltip__muted {
 	color: color-mix(in srgb, var(--bg) 72%, transparent);

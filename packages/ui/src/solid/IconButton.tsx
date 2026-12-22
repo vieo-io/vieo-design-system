@@ -23,9 +23,9 @@ export type IconButtonProps = Omit<ButtonProps, 'children' | 'icon'> & {
 }
 
 /**
- * A button drawn as an icon, with its label in a tooltip. With `showLabel` the label shows beside the icon until
- * the toolbar narrows, and the tooltip opens only once it has gone. It can be another component's trigger, such as a
- * `Menu`'s, and keeps its tooltip.
+ * A button drawn as an icon, with its label in a tooltip. It has no outline or fill until hovered, unless `variant`
+ * names one. With `showLabel` the label shows beside the icon until the toolbar narrows, and the tooltip opens only
+ * once it has gone. It can be another component's trigger, such as a `Menu`'s, and keeps its tooltip.
  */
 export function IconButton(props: IconButtonProps) {
 	const rest = omit(
@@ -59,6 +59,7 @@ export function IconButton(props: IconButtonProps) {
 			{(trigger) => (
 				<Button
 					{...mergeTriggers(rest, trigger)}
+					variant={props.variant ?? 'ghost'}
 					class={[
 						props.showLabel ? 'vds-button--collapse' : 'vds-button--icon',
 						props.class,

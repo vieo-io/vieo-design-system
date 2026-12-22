@@ -241,7 +241,7 @@
 	box-shadow: var(--focus-ring);
 }
 
-/* Underline tabs whose list scrolls sideways. Each side with more tabs fades out under its arrow. */
+/* Underline tabs or chips whose list scrolls sideways. Each side with more tabs fades out under its arrow. */
 .vds-tabs__scroller {
 	position: relative;
 	display: flex;
@@ -308,4 +308,44 @@
 
 .vds-tabs__arrow--forward {
 	right: 0;
+}
+
+/* Chips: a filter over a list, such as which folder's chats it shows, as a row of rounded chips with the chosen one
+   in the accent. */
+.vds-tabs.vds-tabs--chips .vds-tabs__list {
+	align-items: center;
+	gap: 6px;
+	border-bottom: 0;
+}
+
+/* Room for the focus ring, which the scrolling list would clip. */
+.vds-tabs.vds-tabs--chips .vds-tabs__scroller > .vds-tabs__list {
+	padding-block: 3px;
+	box-shadow: none;
+}
+
+.vds-tabs.vds-tabs--chips .vds-tabs__tab {
+	height: var(--control-height-sm);
+	margin: 0;
+	padding: 0 var(--space-2);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-pill);
+	background: color-mix(in srgb, var(--text) 5%, transparent);
+	color: var(--text);
+	font-size: var(--font-sm);
+}
+
+.vds-tabs.vds-tabs--chips .vds-tabs__tab:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.vds-tabs.vds-tabs--chips .vds-tabs__tab[aria-selected="true"] {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--accent-ink);
+	font-weight: inherit;
+}
+
+.vds-tabs.vds-tabs--chips .vds-tabs__scroller .vds-tabs__tab:focus-visible {
+	outline-offset: 1px;
 }

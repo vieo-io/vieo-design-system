@@ -98,7 +98,7 @@ describe('SegmentedControl parts', () => {
 		expect(projects.textContent).toBe('')
 		expect(projects.querySelector('svg')?.dataset.icon).toBe('folder')
 		expect(projects.classList.contains('vds-segmented__option--icon')).toBe(true)
-		fireEvent.focus(projects)
+		projects.focus()
 		flush()
 		expect(screen.getByRole('tooltip').textContent).toBe('By project')
 	})

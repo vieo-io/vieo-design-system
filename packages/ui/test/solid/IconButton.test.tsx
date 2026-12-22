@@ -14,18 +14,18 @@ describe('IconButton', () => {
 		))
 		const more = screen.getByRole('button', { name: 'More' })
 		expect(more.textContent).toBe('')
-		fireEvent.focus(more)
+		more.focus()
 		flush()
 		expect(screen.getByRole('tooltip').textContent).toBe('More')
-		fireEvent.blur(more)
+		more.blur()
 		flush()
 
 		const pin = screen.getByRole('button', { name: 'Pin' })
 		expect(pin.textContent).toBe('Pin')
-		fireEvent.focus(pin)
+		pin.focus()
 		flush()
 		expect(screen.queryByRole('tooltip'), 'no tooltip while the label shows').toBeNull()
-		fireEvent.blur(pin)
+		pin.blur()
 		flush()
 
 		// What the toolbar's container query sets on the label once the bar runs out of room.
@@ -33,7 +33,7 @@ describe('IconButton', () => {
 			'--vds-collapsed',
 			'1',
 		)
-		fireEvent.focus(pin)
+		pin.focus()
 		flush()
 		expect(screen.getByRole('tooltip').textContent).toBe('Pin')
 		expect(screen.getByRole('button', { name: 'Pin' })).toBe(pin)
@@ -56,7 +56,7 @@ describe('IconButton as a trigger', () => {
 		))
 		const more = screen.getByRole('button', { name: 'More' })
 		more.focus()
-		fireEvent.focus(more)
+		more.focus()
 		flush()
 		expect(screen.getByRole('tooltip').textContent).toBe('More')
 		fireEvent.keyDown(more, { key: 'ArrowDown' })
@@ -80,7 +80,7 @@ describe('IconButton parts', () => {
 			/>
 		))
 		const button = screen.getByRole('button', { name: 'Sidebar' })
-		fireEvent.focus(button)
+		button.focus()
 		flush()
 		expect(screen.getByRole('tooltip').textContent).toBe('Sidebar  Ctrl+B')
 		const icon = button.querySelector('svg')
@@ -107,12 +107,31 @@ describe('IconButton with a badge', () => {
 	})
 })
 
+describe('IconButton variants', () => {
+	it('is bare unless a variant is given', () => {
+		render(() => (
+			<>
+				<IconButton icon='search' label='Search' />
+				<IconButton icon='plus' label='New' variant='secondary' />
+			</>
+		))
+		expect(screen.getByRole('button', { name: 'Search' }).classList).toContain(
+			'vds-button--ghost',
+		)
+		const outlined = screen.getByRole('button', { name: 'New' }).classList
+		expect([
+			outlined.contains('vds-button--secondary'),
+			outlined.contains('vds-button--ghost'),
+		]).toEqual([true, false])
+	})
+})
+
 describe('IconButton with a shortcut', () => {
 	it('shows the shortcut in the tooltip as the platform writes it, and sets aria-keyshortcuts', () => {
 		render(() => <IconButton icon='search' label='Search' shortcut='Mod+K' />)
 		const button = screen.getByRole('button', { name: 'Search' })
 		expect(button.getAttribute('aria-keyshortcuts')).toBe('Control+K')
-		fireEvent.focus(button)
+		button.focus()
 		flush()
 		const tooltip = screen.getByRole('tooltip')
 		expect(tooltip.textContent).toBe('SearchCtrl+K')

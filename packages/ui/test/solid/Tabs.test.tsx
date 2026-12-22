@@ -575,7 +575,12 @@ describe('Underline tabs that scroll', () => {
 	})
 
 	/** A strip whose list is 200 pixels wide over 600 of tabs, at `scrollLeft`. */
-	function renderScroller(value: () => string, scrollLeft: number, overflow?: 'scroll') {
+	function renderScroller(
+		value: () => string,
+		scrollLeft: number,
+		overflow?: 'scroll',
+		variant?: 'chips',
+	) {
 		stubMedia(false)
 		vi.stubGlobal(
 			'ResizeObserver',
@@ -588,6 +593,7 @@ describe('Underline tabs that scroll', () => {
 			<Tabs
 				label='views'
 				overflow={overflow}
+				variant={variant}
 				tabs={VIEWS}
 				value={value()}
 				panelId='live-list'
@@ -630,6 +636,16 @@ describe('Underline tabs that scroll', () => {
 		expect(scroller.hasAttribute('data-more-forward')).toBe(false)
 		expect(screen.getByRole('button', { name: 'Scroll views back' })).toBeTruthy()
 		expect(screen.queryByRole('button', { name: 'Scroll views forward' })).toBeNull()
+	})
+
+	it('chips scroll sideways as underline tabs do', () => {
+		const list = renderScroller(() => 'all', 0, 'scroll', 'chips')
+		list.dispatchEvent(new Event('scroll'))
+		flush()
+		const scroller = list.parentElement as HTMLElement
+		expect(scroller.className).toBe('vds-tabs__scroller')
+		expect(list.closest('.vds-tabs')?.classList.contains('vds-tabs--chips')).toBe(true)
+		expect(screen.getByRole('button', { name: 'Scroll views forward' })).toBeTruthy()
 	})
 
 	it('scrolls the tab the app selects into view', () => {

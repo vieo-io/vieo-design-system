@@ -48,7 +48,7 @@ export type TabsProps = {
 	 */
 	onClose?: (value: string) => void
 	/**
-	 * With `underline`, `scroll` lets the list scroll sideways, with a fade and an arrow named `Scroll <label> back` or
+	 * With `underline` or `chips`, `scroll` lets the list scroll sideways, with a fade and an arrow named `Scroll <label> back` or
 	 * `forward` on each side that has more. The selected tab, and a tab reached with the keyboard, scroll into view.
 	 * Pills put what doesn't fit in their "+N" menu instead.
 	 */
@@ -70,7 +70,7 @@ export type TabsProps = {
 	/**
 	 * `pills` draws each tab as a pill on the ground, for a pane's open pages. Unpinned pills keep
 	 * `--vds-tab-min-width`, and those that don't fit go in a "+N" menu after the last, apart from the selected one.
-	 * Defaults to `underline`.
+	 * `chips` draws a filter over a list as rounded chips, the chosen one in the accent. Defaults to `underline`.
 	 */
 	variant?: TabsVariant
 }

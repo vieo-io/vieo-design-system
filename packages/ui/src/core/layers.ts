@@ -69,7 +69,10 @@ export function openedFrom(layer: Element, origin: Element): () => void {
 	}
 }
 
-/** Keeps `floating` beside `anchor` until the returned cleanup runs. */
+/**
+ * Keeps `floating` beside `anchor` until the returned cleanup runs. Sets `data-side` to the side it lands on, and
+ * `--vds-anchor-x` and `--vds-anchor-y` to the anchor's centre measured from its own corner, for an arrow.
+ */
 export function place(anchor: Element, floating: HTMLElement, placement: Placement): () => void {
 	return follow(anchor, floating, placement, 6)
 }
@@ -120,9 +123,13 @@ function follow(
 			placement,
 			strategy: 'fixed',
 			middleware: [offset(gap), flip(), shift({ padding: 8 })],
-		}).then(({ x, y }) => {
+		}).then(({ x, y, placement: placed }) => {
+			const box = anchor.getBoundingClientRect()
 			floating.style.left = `${x}px`
 			floating.style.top = `${y}px`
+			floating.dataset.side = placed.split('-')[0]
+			floating.style.setProperty('--vds-anchor-x', `${box.left + box.width / 2 - x}px`)
+			floating.style.setProperty('--vds-anchor-y', `${box.top + box.height / 2 - y}px`)
 		})
 	})
 }
