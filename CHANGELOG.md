@@ -5,6 +5,22 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: on a phone, a Solid `Menu` or `ContextMenu`, and a submenu, rises from the bottom edge as a sheet over a scrim, with rows the width of the screen, as a `Dialog` does.
+- `@vieo-io/ui`: every control a person taps draws a pressed state, a tint over its fill, in place of the browser's tap highlight, and a long press on one neither selects its label nor opens the browser's callout.
+
+### Changed
+
+- `@vieo-io/ui`: the Vieo design on a touch screen draws controls at 44px, 40px small, inside a 48px touch area, with 48px rows, 20px and 16px icons, and 16px, 15px, and 13px text. It drew 36px and 32px controls with 14px text and 16px icons. Mouse sizes are unchanged.
+- `@vieo-io/ui`: a design's coarse mode may set its row height, touch area, icon sizes, and text sizes as well as its control heights. It may raise the row height and the touch area but not lower them under the touch floor.
+
+### Fixed
+
+- `@vieo-io/ui`: a tapped control no longer keeps its hover fill. Hover styles apply only where the pointer can hover.
+- `@vieo-io/ui`: a `Menu` opened by a click or a tap no longer shows its first row as hovered. The row it focuses as it opens is marked only when the keyboard is in use.
+- `@vieo-io/ui`: on a phone, a breadcrumb shrinks no narrower than its touch area, so the crumb after it can't take its touches.
+
 ## @vieo-io/ui 0.19.0 (2026-12-22)
 
 ### Added

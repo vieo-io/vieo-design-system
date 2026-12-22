@@ -141,9 +141,16 @@ into Literata turns a transcript into a row of shapes. Numbers in tables, timers
 
 On a coarse pointer, every control takes a touch over at least `--hit-min`, 44px, whatever it draws, and rows stay at
 least 44px tall. Buttons, checkboxes, switches, and segmented options hold a touch area larger than themselves, so a
-design may draw them shorter: its coarse mode may set `--control-height` and `--control-height-sm`, and nothing else.
-Buttons drawn shorter stand far enough apart that their touch areas don't overlap. A text field, a select, and the app
-switcher can't hold a larger area, so they draw at least 44px tall.
+design may draw them shorter. A design's coarse mode may set the sizes a touch screen scales: `--control-height`,
+`--control-height-sm`, `--row-height`, `--hit-min`, `--icon-size`, `--icon-size-sm`, `--font-ui`, `--font-sm`, and
+`--font-xs`. It may raise `--row-height` and `--hit-min` but never set them under the floor. Buttons drawn shorter than
+the touch area stand far enough apart that their touch areas don't overlap. A text field, a select, and the app switcher
+can't hold a larger area, so they draw at least `--hit-min` tall.
+
+Every control a person taps draws its own pressed state, a tint over its fill, in place of the browser's tap highlight.
+A long press on one neither selects its label nor opens the browser's callout. Hover fills apply only where the pointer
+can hover, so a tapped button doesn't keep its hover fill. A menu on a phone rises from the bottom edge as a sheet over
+a scrim, as a dialog does, with rows the width of the screen.
 
 ## The designs
 
@@ -184,7 +191,7 @@ light the ground is the raised colour and the panel the page colour. In dark the
 rather than as a hole. Dialogs and popovers sit on `--raised`, which in dark is a step lighter than the panel.
 
 The toolbar is `--vds-toolbar-height` tall: a control, `--space-2` above and below it, and its 1px rule, so 49px with a
-mouse in the Vieo design and 53px on touch. An app's other heads in the same row, such as a side panel's tabs, take
+mouse in the Vieo design and 61px on touch. An app's other heads in the same row, such as a side panel's tabs, take
 the same height. Where the panel has no tab strip above it, a head outside the panel, such as the sidebar's, adds
 `--shell-inset` on top, and the panel's border where an app draws one, so its rule lines up with the toolbar's. Where
 it has one, the sidebar's head matches the strip instead, as "The shell every Vieo app uses" says. A page's title can be a trail, `Breadcrumbs`, whose last crumb names the
@@ -195,8 +202,10 @@ and JetBrains Mono: "Change the font in the design system to Geist instead, as p
 mockups". The sizes are 14px for the chrome, 13px secondary, 12px smallest, 24px titles, and 16px reading text at a line
 height of 1.6. Rows are 30px.
 
-On a coarse pointer its controls draw at 36px, 32px small, inside the 44px touch area every control has. Fields,
-selects, and rows stay 44px tall.
+On a coarse pointer it scales for a thumb: controls draw at 44px, 40px small, inside a 48px touch area, rows are 48px,
+icons 20px and 16px small, and text 16px, 15px secondary, and 13px smallest. Callum, 2026-12-22, on Vieo Dev on his
+phone: "icon buttons and similar are too small for easy touching. In general it feels like an unscaled mobile app."
+That replaced the 36px and 32px controls of 2026-11-22, which drew the mockup's sizes inside a 44px touch area.
 
 ## The shell every Vieo app uses
 
@@ -220,7 +229,7 @@ with a mouse and then on touch.
 
 - A pane's open pages are `Tabs` with `variant='pills'`, in a strip `--vds-tab-strip-height` tall: a pill at
   `--control-height-sm`, with `--space-3` to share above and below it. That's 28px pills in a 40px strip with a mouse,
-  and 32px pills in a 44px strip on touch.
+  and 40px pills in a 52px strip on touch.
 - The open pill takes the panel's fill. A pinned tab shrinks to its icon. A preview tab's
   name is in italics.
 - An unpinned pill stays at least `--vds-tab-min-width` (120px) wide, room for about ten characters, in any window.
@@ -243,16 +252,16 @@ most of the sidebar's height on a phone.
 
 | Row, top to bottom                      | Mouse | Touch | What it holds                                                         |
 | --------------------------------------- | ----- | ----- | --------------------------------------------------------------------- |
-| Head, `--vds-tab-strip-height`          | 40px  | 44px  | Hide the sidebar, Back, Forward, and the app's own toggles at the end |
-| Search, `--control-height`              | 32px  | 36px  | The search field, with its shortcut                                   |
-| Home, `--row-height`                    | 30px  | 44px  | Home, then `--space-2` before the scrolling list                      |
-| The scrolling list, rows `--row-height` | 30px  | 44px  | Recent, Agent, Favourites, Pages and its tree, then Archive and Bin   |
+| Head, `--vds-tab-strip-height`          | 40px  | 52px  | Hide the sidebar, Back, Forward, and the app's own toggles at the end |
+| Search, `--control-height`              | 32px  | 44px  | The search field, with its shortcut                                   |
+| Home, `--row-height`                    | 30px  | 48px  | Home, then `--space-2` before the scrolling list                      |
+| The scrolling list, rows `--row-height` | 30px  | 48px  | Recent, Agent, Favourites, Pages and its tree, then Archive and Bin   |
 
 - The head row is as tall as the tab strip, so Search lines up with the top of the panel beside it.
 - A section head in the list, such as Pages, sticks to the top as it scrolls. It has the sidebar's solid fill, or the
   drawer's on a phone, so rows never show under it.
 - In the phone drawer, the head row holds Close, the search field, and the app's toggles, and Home follows it. On a
-  412 × 915 phone that shows 14 rows of the list, 82% of the height, where five stacked rows showed 11.
+  412 × 915 phone that showed 14 rows of the list at 44px rows, 82% of the height, where five stacked rows showed 11.
 - The Pages head's add control is a small `SplitButton` labelled "New", with the other kinds of page in its caret's
   menu. A folder's own view uses the default size, labelled "New page". The caret is 24px wide, the narrowest target
   WCAG 2.2 allows beside another.

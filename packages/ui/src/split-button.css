@@ -53,10 +53,15 @@
 	color: var(--muted);
 }
 
-.vds-split-button__main:hover:not(:disabled),
-.vds-split-button__caret:hover:not(:disabled),
 .vds-split-button__caret[aria-expanded="true"] {
 	background: var(--bg-hover);
+}
+
+@media (hover: hover) {
+	.vds-split-button__main:hover:not(:disabled),
+	.vds-split-button__caret:hover:not(:disabled) {
+		background: var(--bg-hover);
+	}
 }
 
 .vds-split-button__main:focus-visible,
@@ -101,10 +106,15 @@
 	border-left-color: color-mix(in srgb, var(--accent-ink) 35%, var(--accent));
 }
 
-.vds-split-button--primary .vds-split-button__main:hover:not(:disabled),
-.vds-split-button--primary .vds-split-button__caret:hover:not(:disabled),
 .vds-split-button--primary .vds-split-button__caret[aria-expanded="true"] {
 	background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+@media (hover: hover) {
+	.vds-split-button--primary .vds-split-button__main:hover:not(:disabled),
+	.vds-split-button--primary .vds-split-button__caret:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--accent) 88%, var(--text));
+	}
 }
 
 /* The caret is drawn narrow, and its touch area reaches --hit-min by growing away from the main part. */

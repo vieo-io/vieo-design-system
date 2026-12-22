@@ -129,7 +129,8 @@ for (const design of DESIGNS)
 			page,
 		}) => {
 			await page.goto(`/?design=${design}&theme=${theme}`)
-			await page.getByRole('button', { name: 'Page actions' }).click()
+			await page.getByRole('button', { name: 'Page actions' }).focus()
+			await page.keyboard.press('Enter')
 			const menu = await menuLook(page.getByRole('menu'), page.getByRole('menuitem').first())
 			const maxHeight = await page
 				.getByRole('menu')
@@ -249,7 +250,7 @@ for (const [pointer, device] of [
 					getComputedStyle(list).getPropertyValue('--control-height-sm'),
 				),
 			}))
-			expect(sizes.control).toBe(pointer === 'coarse' ? 32 : 28)
+			expect(sizes.control).toBe(pointer === 'coarse' ? 40 : 28)
 			expect(sizes.pill).toBe(sizes.control)
 			expect(sizes.strip).toBe(sizes.control + 12)
 		})

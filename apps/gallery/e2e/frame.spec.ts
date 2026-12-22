@@ -278,6 +278,24 @@ test('hovering a page row with actions swaps its count for the actions, and leav
 test.describe('on a phone', () => {
 	test.use(PHONE)
 
+	test('a menu rises from the bottom edge as a sheet the width of the screen, with 48px rows', async ({
+		page,
+	}) => {
+		await page.goto('/?design=vieo&theme=light')
+		await page
+			.locator("[data-component='overlays']")
+			.getByRole('button', { name: 'Page actions' })
+			.tap()
+		const menu = page.getByRole('menu')
+		await expect(menu).toBeVisible()
+		await page.screenshot({ path: 'shots/phone-menu-sheet.png' })
+		const box = await menu.boundingBox()
+		expect(box?.x).toBe(0)
+		expect(box?.width).toBe(390)
+		expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(844)
+		expect((await menu.getByRole('menuitem').first().boundingBox())?.height).toBe(48)
+	})
+
 	test('with the gradient on, the drawer draws the wash fixed to the window over a solid colour', async ({
 		page,
 	}) => {
@@ -380,11 +398,11 @@ test.describe('on a phone', () => {
 		expect(await misses(page, '.vds-breadcrumbs :is(a, button)')).toEqual([])
 	})
 
-	test('the Vieo toolbar is 53px tall: a 36px control, 8px above and below it, and its rule', async ({
+	test('the Vieo toolbar is 61px tall: a 44px control, 8px above and below it, and its rule', async ({
 		page,
 	}) => {
 		await page.goto('/?page=frame&design=vieo&theme=light')
-		expect((await page.locator('.vds-toolbar').boundingBox())?.height).toBe(53)
+		expect((await page.locator('.vds-toolbar').boundingBox())?.height).toBe(61)
 	})
 
 	for (const design of DESIGNS)

@@ -23,8 +23,10 @@
 		box-shadow var(--dur) var(--ease);
 }
 
-.vds-button:hover:not(:disabled) {
-	background: var(--bg-hover);
+@media (hover: hover) {
+	.vds-button:hover:not(:disabled) {
+		background: var(--bg-hover);
+	}
 }
 
 .vds-button:focus-visible {
@@ -50,8 +52,10 @@
 	color: var(--accent-ink);
 }
 
-.vds-button--primary:hover:not(:disabled) {
-	background: color-mix(in srgb, var(--accent) 88%, var(--text));
+@media (hover: hover) {
+	.vds-button--primary:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--accent) 88%, var(--text));
+	}
 }
 
 .vds-button--ghost {

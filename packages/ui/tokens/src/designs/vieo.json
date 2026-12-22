@@ -147,12 +147,35 @@
 		}
 	},
 	"coarse": {
+		"typography": {
+			"font-ui": {
+				"$value": "16px"
+			},
+			"font-sm": {
+				"$value": "15px"
+			},
+			"font-xs": {
+				"$value": "13px"
+			}
+		},
 		"size": {
 			"control-height": {
-				"$value": "36px"
+				"$value": "44px"
 			},
 			"control-height-sm": {
-				"$value": "32px"
+				"$value": "40px"
+			},
+			"row-height": {
+				"$value": "48px"
+			},
+			"icon-size": {
+				"$value": "20px"
+			},
+			"icon-size-sm": {
+				"$value": "16px"
+			},
+			"hit-min": {
+				"$value": "48px"
 			}
 		}
 	}

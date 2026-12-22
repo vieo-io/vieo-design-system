@@ -2,7 +2,7 @@ import type { Placement } from '@floating-ui/dom'
 import { type JSX, Portal, Show } from '@solidjs/web'
 import { createEffect, createSignal, createUniqueId } from 'solid-js'
 import { aria } from '../core/aria'
-import { closeOnPan, openedFrom, place, placeAt } from '../core/layers'
+import { closeOnPan, openedFrom, placeMenu, placeMenuAt } from '../core/layers'
 import type { IconName } from './Icon'
 import { closeMenuOnOutside, focusFirst, MenuList } from './MenuList'
 import type { TriggerProps } from './trigger'
@@ -113,7 +113,7 @@ export function ContextMenu(props: ContextMenuProps) {
 			const focus = document.activeElement
 			if (focus instanceof HTMLElement && !menu.contains(focus)) returnTo = focus
 			const origin = now.at.target
-			const stopPlacing = placeAt(now.at, menu)
+			const stopPlacing = placeMenuAt(now.at, menu)
 			const stopOpening = origin instanceof Element ? openedFrom(menu, origin) : () => {}
 			const stopListening = closeMenuOnOutside(
 				() => [menu],
@@ -169,7 +169,11 @@ export function Menu(props: MenuProps) {
 		() => ({ open: open(), anchor: anchor(), content: content() }),
 		(now) => {
 			if (!now.open || !now.anchor || !now.content) return
-			const stopPlacing = place(now.anchor, now.content, props.placement ?? 'bottom-start')
+			const stopPlacing = placeMenu(
+				now.anchor,
+				now.content,
+				props.placement ?? 'bottom-start',
+			)
 			// The trigger names only the list, so a header or footer counts as inside through its origin.
 			const stopOpening = openedFrom(now.content, now.anchor)
 			const stopListening = closeMenuOnOutside(

@@ -16,8 +16,10 @@
 	cursor: pointer;
 }
 
-.vds-app-switcher:hover {
-	background: var(--bg-hover);
+@media (hover: hover) {
+	.vds-app-switcher:hover {
+		background: var(--bg-hover);
+	}
 }
 
 .vds-app-switcher:focus-visible {

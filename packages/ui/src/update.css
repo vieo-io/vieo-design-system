@@ -78,9 +78,11 @@
 	cursor: pointer;
 }
 
-.vieo-update-notice .vieo-update-not-now:hover {
-	background: var(--bg-hover);
-	color: var(--text);
+@media (hover: hover) {
+	.vieo-update-notice .vieo-update-not-now:hover {
+		background: var(--bg-hover);
+		color: var(--text);
+	}
 }
 
 .vieo-update-notice .vieo-update-not-now:focus-visible {

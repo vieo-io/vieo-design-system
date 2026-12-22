@@ -60,9 +60,11 @@
 	cursor: pointer;
 }
 
-:is(a, button).vds-breadcrumbs__crumb:hover {
-	background: var(--bg-hover);
-	color: var(--text);
+@media (hover: hover) {
+	:is(a, button).vds-breadcrumbs__crumb:hover {
+		background: var(--bg-hover);
+		color: var(--text);
+	}
 }
 
 .vds-breadcrumbs__crumb:focus-visible {
@@ -95,6 +97,11 @@
 /* What a finger can hit. The list clips sideways, so a crumb is drawn as wide as a touch and its area reaches only
    above and below it. */
 @media (pointer: coarse) {
+	/* A crumb that shrinks under its least width would spill under its neighbour, which then takes its touches. */
+	.vds-breadcrumbs__item {
+		min-width: auto;
+	}
+
 	:is(a, button).vds-breadcrumbs__crumb {
 		justify-content: center;
 		min-width: var(--hit-min);

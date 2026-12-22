@@ -18,8 +18,10 @@
 	cursor: pointer;
 }
 
-.vds-listbox__option:hover {
-	background: var(--bg-hover);
+@media (hover: hover) {
+	.vds-listbox__option:hover {
+		background: var(--bg-hover);
+	}
 }
 
 .vds-listbox__option:focus-visible {

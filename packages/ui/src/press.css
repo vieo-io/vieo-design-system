@@ -1,0 +1,47 @@
+/* What a person taps. A tap draws the control's own pressed state rather than the browser's highlight box, and a long
+   press neither selects the control's label nor opens the browser's callout. */
+:is(
+	.vds-app-switcher,
+	.vds-breadcrumbs__crumb,
+	.vds-button,
+	.vds-listbox__option,
+	.vds-menu__item,
+	.vds-palette__option,
+	.vds-segmented__option,
+	.vds-settings-search__result,
+	.vds-split-button__caret,
+	.vds-split-button__main,
+	.vds-tabs__arrow,
+	.vds-tabs__close,
+	.vds-tabs__more,
+	.vds-tabs__tab,
+	.vds-toast__dismiss,
+	.vds-tree__item
+) {
+	-webkit-tap-highlight-color: transparent;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* An inset shadow tints any fill, so one rule covers primary, ghost, and selected controls. */
+:is(
+	.vds-app-switcher,
+	.vds-breadcrumbs__crumb,
+	.vds-button,
+	.vds-listbox__option,
+	.vds-menu__item,
+	.vds-palette__option,
+	.vds-segmented__option,
+	.vds-settings-search__result,
+	.vds-split-button__caret,
+	.vds-split-button__main,
+	.vds-tabs__arrow,
+	.vds-tabs__close,
+	.vds-tabs__more,
+	.vds-tabs__tab,
+	.vds-toast__dismiss,
+	.vds-tree__item
+):active:not(:disabled, [aria-disabled="true"]) {
+	box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--text) 10%, transparent);
+}

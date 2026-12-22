@@ -141,10 +141,15 @@
 	transition: background var(--dur) var(--ease);
 }
 
-.vds-resizer:hover::after,
 .vds-resizer:focus-visible::after,
 .vds-resizer[data-dragging]::after {
 	background: var(--accent);
+}
+
+@media (hover: hover) {
+	.vds-resizer:hover::after {
+		background: var(--accent);
+	}
 }
 
 .vds-resizer:focus-visible {

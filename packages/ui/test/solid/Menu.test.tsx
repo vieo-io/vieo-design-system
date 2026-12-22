@@ -3,6 +3,7 @@ import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 import { Menu, type MenuItem, type MenuProps } from '../../src/solid/Menu'
 import { SegmentedControl } from '../../src/solid/SegmentedControl'
+import { stubMedia } from '../media'
 import { settle } from '../settle'
 
 function renderMenu(items: MenuItem[]) {
@@ -443,5 +444,30 @@ describe('Menu with a control row', () => {
 		flush()
 		expect(mode()).toBe('terminal')
 		expect(screen.getByRole('menu')).toBeTruthy()
+	})
+})
+
+describe('Menu on a phone', () => {
+	const menuItems = () => [item('Copy'), { label: 'Share', items: [item('Link')] }]
+
+	it('rises from the bottom edge as a sheet, and so does its submenu', async () => {
+		stubMedia(true)
+		renderMenu(menuItems())
+		fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowDown' })
+		fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowRight' })
+		await settle()
+		const [menu, submenu] = screen.getAllByRole('menu')
+		expect(menu?.dataset.sheet).toBe('')
+		expect(menu?.style.left).toBe('')
+		expect(submenu?.dataset.sheet).toBe('')
+	})
+
+	it('sits beside its trigger wider than a phone', async () => {
+		stubMedia(false)
+		renderMenu(menuItems())
+		await settle()
+		const menu = screen.getByRole('menu')
+		expect(menu.dataset.sheet).toBeUndefined()
+		expect(menu.style.left).toMatch(/px$/)
 	})
 })

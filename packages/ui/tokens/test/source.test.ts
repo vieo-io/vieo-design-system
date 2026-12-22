@@ -194,12 +194,38 @@ describe('the source', () => {
 		)
 	})
 
-	it("a design's coarse mode setting anything but control heights is refused", () => {
+	it("a design's coarse mode setting anything but the sizes a touch screen scales is refused", () => {
 		const dir = sourceWith('designs/aurora.json', (json) => {
-			json.coarse = { size: { 'row-height': { $value: '36px' } } }
+			json.coarse = { size: { 'control-px': { $value: '16px' } } }
 		})
 		expect(() => loadSource(dir)).toThrow(
-			'designs/aurora.json: a coarse mode sets only control-height and control-height-sm, not row-height',
+			'designs/aurora.json: a coarse mode sets only control-height, control-height-sm, font-sm, font-ui, font-xs, hit-min, icon-size, icon-size-sm, row-height, not control-px',
+		)
+	})
+
+	it.each([
+		{ name: 'row height under the floor', token: 'row-height', value: '36px', floor: '44px' },
+		{ name: 'touch area under the floor', token: 'hit-min', value: '40px', floor: '44px' },
+		{ name: 'row height not in px', token: 'row-height', value: '3rem', floor: '44px' },
+	])("a design's coarse mode with a $name is refused", ({ token, value, floor }) => {
+		const dir = sourceWith('designs/aurora.json', (json) => {
+			json.coarse = { size: { [token]: { $value: value } } }
+		})
+		expect(() => loadSource(dir)).toThrow(
+			`designs/aurora.json: a coarse ${token} of ${value} is under the touch floor's ${floor}`,
+		)
+	})
+
+	it("a design's coarse mode may raise the floored sizes and scale its text and icons", () => {
+		const dir = sourceWith('designs/aurora.json', (json) => {
+			json.coarse = {
+				size: { 'row-height': { $value: '48px' }, 'icon-size': { $value: '20px' } },
+				typography: { 'font-ui': { $value: '16px' } },
+			}
+		})
+		const aurora = loadSource(dir).designs.find((design) => design.name === 'aurora')
+		expect(aurora?.coarse.tokens.map((token) => `${token.name}: ${token.value}`)).toEqual(
+			expect.arrayContaining(['row-height: 48px', 'icon-size: 20px', 'font-ui: 16px']),
 		)
 	})
 

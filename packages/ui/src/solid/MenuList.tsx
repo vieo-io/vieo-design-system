@@ -1,7 +1,7 @@
 import { For, type JSX, Portal, Show } from '@solidjs/web'
 import { createEffect, createSignal, createUniqueId, onFlush, untrack } from 'solid-js'
 import { aria } from '../core/aria'
-import { closeOnOutside, place, swallowNextClick } from '../core/layers'
+import { closeOnOutside, placeMenu, swallowNextClick } from '../core/layers'
 import { first, moveFor, typeahead } from '../core/roving'
 import { Icon } from './Icon'
 import type { MenuItem } from './Menu'
@@ -74,7 +74,7 @@ export function MenuList(props: {
 		({ open, element }) => {
 			const anchor = open && elements()[open.at]
 			if (!open || !element || !anchor) return
-			const stopPlacing = place(anchor, element, 'right-start')
+			const stopPlacing = placeMenu(anchor, element, 'right-start')
 			if (open.focus) focusFirst(element, () => props.items[open.at]?.items ?? [])
 			return stopPlacing
 		},

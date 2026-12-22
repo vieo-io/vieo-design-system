@@ -17,6 +17,9 @@ const DIALOGS: object[] = []
 /** Each open layer that no trigger names, mapped to the element it opened from. */
 const ORIGINS = new Map<Element, Element>()
 
+/** Where a menu rises from the bottom edge as a sheet, as a dialog does. */
+const PHONE = '(max-width: 639.98px)'
+
 /**
  * Calls `close` on a pointerdown outside `inside`. A layer opened from inside, such as a menu portalled to the body,
  * counts as inside, however deep, whatever drew it: the expanded trigger's `aria-controls` names it, or `openedFrom`
@@ -83,6 +86,19 @@ export function placeAt(point: { x: number; y: number }, floating: HTMLElement):
 	return follow(at, floating, 'bottom-start', 0)
 }
 
+/**
+ * Keeps a menu beside `anchor` as `place` does, or on a phone shows it as a sheet from the bottom edge, marked
+ * `data-sheet`, until the returned cleanup runs. It changes between the two as the window crosses the phone's width.
+ */
+export function placeMenu(anchor: Element, menu: HTMLElement, placement: Placement): () => void {
+	return sheetOnPhone(menu, () => place(anchor, menu, placement))
+}
+
+/** Keeps a menu at a client point as `placeAt` does, or on a phone shows it as a sheet, as `placeMenu` does. */
+export function placeMenuAt(point: { x: number; y: number }, menu: HTMLElement): () => void {
+	return sheetOnPhone(menu, () => placeAt(point, menu))
+}
+
 /** Puts `dialog` on top of the stack until the returned cleanup runs. */
 export function pushDialog(dialog: object): () => void {
 	DIALOGS.push(dialog)
@@ -132,6 +148,29 @@ function follow(
 			floating.style.setProperty('--vds-anchor-y', `${box.top + box.height / 2 - y}px`)
 		})
 	})
+}
+
+function sheetOnPhone(menu: HTMLElement, placeBeside: () => () => void): () => void {
+	const phone = window.matchMedia(PHONE)
+	let stop = () => {}
+	const apply = () => {
+		stop()
+		if (!phone.matches) {
+			stop = placeBeside()
+			return
+		}
+
+		menu.dataset.sheet = ''
+		menu.style.removeProperty('left')
+		menu.style.removeProperty('top')
+		stop = () => delete menu.dataset.sheet
+	}
+	apply()
+	phone.addEventListener('change', apply)
+	return () => {
+		phone.removeEventListener('change', apply)
+		stop()
+	}
 }
 
 function withinLayers(target: Node, layers: (Element | undefined)[]): boolean {

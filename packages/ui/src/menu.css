@@ -7,6 +7,20 @@
 	padding: var(--space-1);
 }
 
+/* A phone shows a menu as a sheet from the bottom edge, as it does a dialog. */
+.vds-menu[data-sheet] {
+	--vds-menu-max-height: 70dvh;
+	top: auto;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	min-width: 0;
+	padding-bottom: calc(var(--space-1) + env(safe-area-inset-bottom));
+	border-width: 1px 0 0;
+	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	box-shadow: 0 0 0 100vmax var(--scrim);
+}
+
 .vds-menu--framed {
 	overflow: hidden;
 	padding: 0;
@@ -58,12 +72,22 @@
 	color: var(--muted);
 }
 
-/* A list whose focus stays in an input or an editor marks its active row selected. */
-.vds-menu__item:hover,
-.vds-menu__item:focus,
-.vds-menu__item[aria-selected="true"] {
+.vds-menu__item:focus {
 	outline: none;
+}
+
+/* A menu focuses its first row as it opens, which only a keyboard should see. A list whose focus stays in an input or
+   an editor marks its active row selected. */
+.vds-menu__item:focus-visible,
+.vds-menu__item[aria-selected="true"] {
 	background: var(--bg-hover);
+}
+
+@media (hover: hover) {
+	.vds-menu__item:hover {
+		outline: none;
+		background: var(--bg-hover);
+	}
 }
 
 .vds-menu__item[aria-disabled="true"] {
@@ -164,4 +188,8 @@
 	border: 0;
 	margin: var(--space-1) 0;
 	background: var(--border);
+}
+
+.vds-menu[data-sheet] :is(.vds-menu__item, .vds-menu__control) {
+	font-size: var(--font-ui);
 }

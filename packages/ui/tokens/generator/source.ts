@@ -40,8 +40,21 @@ type RawToken = { $type?: TokenType; $value: string; $description?: string }
 
 type Tree = Record<string, Record<string, RawToken>>
 
-/** What a design's own coarse mode may set: the heights a control's touch area surrounds. */
-const DESIGN_COARSE_TOKENS = ['control-height', 'control-height-sm']
+/** What a design's own coarse mode may set: the sizes a touch screen scales. */
+const DESIGN_COARSE_TOKENS = [
+	'control-height',
+	'control-height-sm',
+	'font-sm',
+	'font-ui',
+	'font-xs',
+	'hit-min',
+	'icon-size',
+	'icon-size-sm',
+	'row-height',
+]
+
+/** The coarse sizes a design may raise but never lower: what holds no touch area larger than itself. */
+const TOUCH_FLOORED = ['hit-min', 'row-height']
 
 export const REFERENCE = /\{([a-z][a-z0-9-]*)\.([a-z][a-z0-9-]*)\}/g
 
@@ -65,7 +78,7 @@ export function loadSource(dir: string): Source {
 			.find((name) => controlsOnly && !DESIGN_COARSE_TOKENS.includes(name))
 		if (stray)
 			throw new SourceError(
-				`${file}: a coarse mode sets only ${DESIGN_COARSE_TOKENS.join(' and ')}, not ${stray}`,
+				`${file}: a coarse mode sets only ${DESIGN_COARSE_TOKENS.join(', ')}, not ${stray}`,
 			)
 		const own = new Map(known)
 		const layer = (mode: string) =>
@@ -115,6 +128,7 @@ export function loadSource(dir: string): Source {
 	}
 	for (const context of contexts(source))
 		checkCycles(describeContext(context), layersFor(source, context))
+	checkTouchFloor(source)
 	return source
 }
 
@@ -144,6 +158,24 @@ function checkCycles(where: string, layers: Layer[]): void {
 		done.add(name)
 	}
 	for (const name of values.keys()) visit(name, [])
+}
+
+/** Refuses a design's coarse mode that lowers a floored size under the floor, or sets one in anything but px. */
+function checkTouchFloor(source: Source): void {
+	const floorTokens = [...source.base, ...source.designBase.coarse.tokens]
+	const px = (value: string) =>
+		/^\d+(\.\d+)?px$/.test(value) ? Number.parseFloat(value) : Number.NaN
+	for (const design of source.designs)
+		for (const token of design.coarse.tokens) {
+			if (!TOUCH_FLOORED.includes(token.name)) continue
+
+			const floor =
+				floorTokens.findLast((candidate) => candidate.name === token.name)?.value ?? '0px'
+			if (!(px(token.value) >= px(floor)))
+				throw new SourceError(
+					`designs/${design.name}.json: a coarse ${token.name} of ${token.value} is under the touch floor's ${floor}`,
+				)
+		}
 }
 
 /** Refuses a reference to a token that the file can't see, or to one under another group. */
