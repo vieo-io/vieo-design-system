@@ -75,3 +75,48 @@
 	gap: var(--space-2);
 	margin-top: var(--space-2);
 }
+
+.vds-empty--error .vds-empty__icon {
+	color: var(--danger);
+}
+
+.vds-empty__icon--spin {
+	animation: vds-spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vds-empty__icon--spin {
+		animation-duration: 3s;
+	}
+}
+
+@keyframes vds-spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+/* What went wrong in full, folded under its summary. */
+.vds-empty__details {
+	max-width: min(100%, 60ch);
+	font-size: var(--font-xs);
+	text-align: start;
+}
+
+.vds-empty__details summary {
+	cursor: pointer;
+}
+
+.vds-empty__details code {
+	display: block;
+	max-height: 12rem;
+	overflow: auto;
+	margin-top: var(--space-1);
+	padding: var(--space-2);
+	border-radius: var(--radius-xs);
+	background: var(--bg-hover);
+	color: var(--text);
+	font-family: var(--font-family-mono);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}

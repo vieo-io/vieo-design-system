@@ -240,3 +240,72 @@
 	outline: none;
 	box-shadow: var(--focus-ring);
 }
+
+/* Underline tabs whose list scrolls sideways. Each side with more tabs fades out under its arrow. */
+.vds-tabs__scroller {
+	position: relative;
+	display: flex;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* A list that scrolls clips what hangs below it, so the rule under the tabs is drawn inside it. */
+.vds-tabs__scroller > .vds-tabs__list {
+	--vds-tabs-fade-back: 0px;
+	--vds-tabs-fade-forward: 0px;
+
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-x: auto;
+	border-bottom: 0;
+	box-shadow: inset 0 -1px var(--border);
+	scrollbar-width: none;
+	mask-image: linear-gradient(
+		to right,
+		transparent,
+		#000 var(--vds-tabs-fade-back),
+		#000 calc(100% - var(--vds-tabs-fade-forward)),
+		transparent
+	);
+}
+
+.vds-tabs__scroller > .vds-tabs__list::-webkit-scrollbar {
+	display: none;
+}
+
+.vds-tabs__scroller .vds-tabs__tab {
+	margin-bottom: 0;
+}
+
+.vds-tabs__scroller .vds-tabs__tab:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+	box-shadow: none;
+}
+
+.vds-tabs__scroller[data-more-back] > .vds-tabs__list {
+	--vds-tabs-fade-back: 48px;
+}
+
+.vds-tabs__scroller[data-more-forward] > .vds-tabs__list {
+	--vds-tabs-fade-forward: 48px;
+}
+
+.vds-tabs__arrow {
+	position: absolute;
+	top: 50%;
+	z-index: 1;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: var(--surface);
+	box-shadow: var(--shadow-2);
+	transform: translateY(-50%);
+}
+
+.vds-tabs__arrow--back {
+	left: 0;
+}
+
+.vds-tabs__arrow--forward {
+	right: 0;
+}

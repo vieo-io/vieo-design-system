@@ -1,7 +1,8 @@
 import type { Placement } from '@floating-ui/dom'
 import { type JSX, Portal, Show } from '@solidjs/web'
 import { createEffect, createSignal, createUniqueId, onSettled } from 'solid-js'
-import { place } from '../core/layers'
+import { place, swallowNextClick } from '../core/layers'
+import { hideOnMove, hoverDelay, pointerLeftTooltip } from '../core/tooltip'
 import type { TriggerProps } from './trigger'
 
 export type TooltipProps = {
@@ -19,13 +20,24 @@ export type TooltipProps = {
 /** How long the pointer rests on a trigger before its tooltip shows. Keyboard focus shows it at once. */
 const HOVER_DELAY_MS = 500
 
-/** A short label shown on hover or keyboard focus, and hidden on Escape. */
+/** How long a finger holds a trigger before its tooltip shows. */
+const LONG_PRESS_MS = 500
+
+/** How long a tooltip shown by a held finger stays. */
+const TOUCH_TIP_MS = 1500
+
+/**
+ * A short label shown on hover or keyboard focus, and on a touch screen after a long press, whose click then does
+ * nothing. It shows at once just after another closed under the pointer. Escape, a scroll that moves the trigger, or
+ * the window losing focus hides it.
+ */
 export function Tooltip(props: TooltipProps) {
 	const id = createUniqueId()
 	const [open, setOpen] = createSignal(false)
 	const [anchor, setAnchor] = createSignal<HTMLElement>()
 	const [content, setContent] = createSignal<HTMLElement>()
 	let timer: ReturnType<typeof setTimeout> | undefined
+	let held = false
 	const show = (delay: number) => {
 		clearTimeout(timer)
 		const reveal = () => setOpen(props.when?.() ?? true)
@@ -36,12 +48,31 @@ export function Tooltip(props: TooltipProps) {
 		clearTimeout(timer)
 		setOpen(false)
 	}
+	const press = (event: PointerEvent) => {
+		held = false
+		if (event.pointerType !== 'touch') return
+		clearTimeout(timer)
+		timer = setTimeout(() => {
+			held = true
+			show(0)
+			timer = setTimeout(hide, TOUCH_TIP_MS)
+		}, LONG_PRESS_MS)
+	}
+	const release = () => {
+		if (held) swallowNextClick()
+		else clearTimeout(timer)
+	}
 	onSettled(() => () => clearTimeout(timer))
 	createEffect(
 		() => ({ open: open(), anchor: anchor(), content: content() }),
 		(now) => {
 			if (!now.open || !now.anchor || !now.content) return
-			return place(now.anchor, now.content, props.placement ?? 'top')
+			const stopPlacing = place(now.anchor, now.content, props.placement ?? 'top')
+			const stopHiding = hideOnMove(now.anchor, hide)
+			return () => {
+				stopPlacing()
+				stopHiding()
+			}
 		},
 	)
 	return (
@@ -51,8 +82,21 @@ export function Tooltip(props: TooltipProps) {
 				get 'aria-describedby'() {
 					return open() ? id : undefined
 				},
-				onPointerEnter: () => show(HOVER_DELAY_MS),
-				onPointerLeave: hide,
+				onPointerEnter: (event) => {
+					if (event.pointerType !== 'touch') show(hoverDelay(HOVER_DELAY_MS))
+				},
+				onPointerLeave: (event) => {
+					// A finger lifts before the tooltip it held has had its moment.
+					if (event.pointerType === 'touch') {
+						if (!held) clearTimeout(timer)
+						return
+					}
+					if (open()) pointerLeftTooltip()
+					hide()
+				},
+				onPointerDown: press,
+				onPointerUp: release,
+				onPointerCancel: release,
 				onFocus: () => show(0),
 				onBlur: hide,
 				onKeyDown: (event) => {

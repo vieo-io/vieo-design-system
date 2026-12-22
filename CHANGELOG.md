@@ -5,6 +5,28 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: a Solid `Tooltip` shows after a 500 ms touch hold, for 1.5 seconds, and the click that ends the hold does nothing.
+- `@vieo-io/ui`: a Solid `MenuItem` takes `id`, put on its row, and `Menu` and `ContextMenu` take `id`, put on the menu's list. A `Menu`'s trigger names that id in `aria-controls`.
+- `@vieo-io/ui`: a Solid `MenuItem` with `control` is a row holding a control, such as a `SegmentedControl`, after its label and icon. The row is a menu item named by its label, since a menu may hold only menu items and their groups. Up and Down move into and out of the control, its other keys and clicks work it, and the menu stays open.
+- `@vieo-io/ui`: a Solid `IconButton` takes `badge`, drawn after the icon inside the button, such as an unread dot, and `shortcut`, such as `Mod+K`, shown with `Kbd` in its tooltip and set as `aria-keyshortcuts`.
+- `@vieo-io/ui`: a Solid `Resizer` takes `onCommit`, called once a drag ends and after each key step or reset, `onReset`, which a double-click calls in place of setting `reset`, `pixelsPerUnit`, for a value in a unit other than pixels, and `id` and `title`. It has `data-dragging` while a drag is on, and `reset` is optional.
+- `@vieo-io/ui`: a Solid `SegmentedControl` option takes `iconOnly`, which draws the icon alone with the label as its name and tooltip, and the group takes `id` and `class`.
+- `@vieo-io/ui`: a Solid `Sidebar` takes `id`, `scrimId`, `resizerProps` for its handle, and `keepMounted`, which hides a collapsed sidebar or a closed drawer instead of removing its rows.
+- `@vieo-io/ui`: Solid underline `Tabs` take `overflow='scroll'`. The list scrolls sideways, with a fade and an arrow named `Scroll <label> back` or `forward` on each side that has more, and `data-more-back` and `data-more-forward` on the scroller. The selected tab, and a tab reached with the keyboard, scroll into view. The React binding has no scroller.
+- `@vieo-io/ui`: a toast takes `id`, put on its element, and `dismissToast` takes a toast's `key` as well as its number.
+- `@vieo-io/ui`: a Solid `Popover` takes `open` and `onOpenChange`, for an app that closes it from inside, and `class` for its panel.
+- `@vieo-io/ui`: a Solid `EmptyState` takes `kind`. An `error` is an alert with `circle-alert`. A `loading` state is a status that shows nothing for 300 ms, then a spinner, and after `slowAfter`, 10 seconds by default, says it is slow and offers `onRetry`. Any kind takes `details`, drawn as code under a Details disclosure, `onRetry` with `retryLabel`, and `class`.
+- `@vieo-io/ui`: `Icon` draws lucide's `circle-dot` and `hourglass`.
+- `@vieo-io/ui`: a Solid `Badge` takes `class` and `title`.
+
+### Changed
+
+- `@vieo-io/ui`: a Solid `Tooltip` shows at once within 300 ms of another closing as the pointer left it, so the pointer can cross a row of buttons without waiting at each. Its hover delay is still 500 ms.
+- `@vieo-io/ui`: a Solid `Tooltip` hides when the window loses focus, or when the page or a box holding its trigger scrolls.
+- `@vieo-io/ui`: each toast has `role=status`. A page that finds one status by role finds a showing toast as well.
+
 ## @vieo-io/ui 0.17.0 (2026-12-18)
 
 ### Added

@@ -142,7 +142,8 @@
 }
 
 .vds-resizer:hover::after,
-.vds-resizer:focus-visible::after {
+.vds-resizer:focus-visible::after,
+.vds-resizer[data-dragging]::after {
 	background: var(--accent);
 }
 
@@ -182,6 +183,12 @@
 
 .vds-drawer__nav {
 	display: contents;
+}
+
+/* A sidebar that keeps its rows while collapsed or closed. */
+.vds-sidebar-frame[hidden],
+.vds-drawer[hidden] {
+	display: none;
 }
 
 .vds-drawer.vds-drawer--visible {

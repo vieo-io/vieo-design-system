@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { createSignal, flush } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 import { Menu, type MenuItem, type MenuProps } from '../../src/solid/Menu'
+import { SegmentedControl } from '../../src/solid/SegmentedControl'
 import { settle } from '../settle'
 
 function renderMenu(items: MenuItem[]) {
@@ -341,4 +342,106 @@ describe('Menu for an app shell', () => {
 			expect(under).toHaveBeenCalledTimes(clicks)
 		},
 	)
+})
+
+describe('Menu ids', () => {
+	it('puts the menu id on its list and an item id on its row, for the trigger to name', () => {
+		const trigger = openMenu(
+			[{ ...item('Finished chats'), id: 'open-history' }, item('Stats')],
+			{
+				id: 'sidebar-more-items',
+			},
+		)
+		const menu = screen.getByRole('menu')
+		expect(menu.id).toBe('sidebar-more-items')
+		expect(trigger.getAttribute('aria-controls')).toBe('sidebar-more-items')
+		expect(screen.getByRole('menuitem', { name: 'Finished chats' }).id).toBe('open-history')
+	})
+})
+
+describe('Menu with a control row', () => {
+	/** A menu with a View mode row between Rename and Delete, holding a segmented control. */
+	function openWithControl() {
+		const [mode, setMode] = createSignal('chat')
+		const rename = item('Rename')
+		const remove = item('Delete')
+		openMenu([
+			rename,
+			{
+				id: 'view-mode-row',
+				label: 'View mode',
+				icon: 'eye',
+				control: () => (
+					<SegmentedControl
+						label='View mode'
+						value={mode()}
+						onChange={setMode}
+						options={[
+							{ value: 'chat', label: 'Chat' },
+							{ value: 'terminal', label: 'Terminal' },
+						]}
+					/>
+				),
+			},
+			remove,
+		])
+		return { mode, rename, remove }
+	}
+
+	it('draws the row as a menu item named by its label, holding the control', () => {
+		openWithControl()
+		const row = screen.getByRole('menuitem', { name: 'View mode' })
+		expect(row.id).toBe('view-mode-row')
+		expect(row.className).toBe('vds-menu__control')
+		expect(row.textContent).toContain('View mode')
+		expect(row.querySelector('svg')?.dataset.icon).toBe('eye')
+		expect(row.contains(screen.getByRole('radiogroup', { name: 'View mode' }))).toBe(true)
+		expect(screen.getAllByRole('menuitem').map((each) => each.id || each.textContent)).toEqual([
+			'Rename',
+			'view-mode-row',
+			'Delete',
+		])
+	})
+
+	it('Up and Down move into and out of the control, and its own keys work it while the menu stays open', () => {
+		const { mode, rename, remove } = openWithControl()
+		const radio = (name: string) => screen.getByRole('radio', { name })
+		expect(document.activeElement?.textContent).toBe('Rename')
+		fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowDown' })
+		expect(document.activeElement).toBe(radio('Chat'))
+
+		fireEvent.keyDown(radio('Chat'), { key: 'ArrowRight' })
+		flush()
+		expect(mode()).toBe('terminal')
+		expect(document.activeElement).toBe(radio('Terminal'))
+		fireEvent.keyDown(radio('Terminal'), { key: 'Enter' })
+		fireEvent.keyDown(radio('Terminal'), { key: 't' })
+		flush()
+		expect(screen.getByRole('menu')).toBeTruthy()
+		expect(document.activeElement).toBe(radio('Terminal'))
+
+		fireEvent.keyDown(radio('Terminal'), { key: 'ArrowDown' })
+		flush()
+		expect(mode(), 'Down leaves the control as it was').toBe('terminal')
+		expect(document.activeElement?.textContent).toBe('Delete')
+		fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowUp' })
+		expect(document.activeElement).toBe(radio('Terminal'))
+		fireEvent.keyDown(radio('Terminal'), { key: 'ArrowUp' })
+		expect(document.activeElement?.textContent).toBe('Rename')
+
+		fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowDown' })
+		fireEvent.keyDown(radio('Terminal'), { key: 'Escape' })
+		flush()
+		expect(screen.queryByRole('menu')).toBeNull()
+		expect(rename.onSelect).not.toHaveBeenCalled()
+		expect(remove.onSelect).not.toHaveBeenCalled()
+	})
+
+	it('a click in the control works it and leaves the menu open', () => {
+		const { mode } = openWithControl()
+		fireEvent.click(screen.getByRole('radio', { name: 'Terminal' }))
+		flush()
+		expect(mode()).toBe('terminal')
+		expect(screen.getByRole('menu')).toBeTruthy()
+	})
 })

@@ -80,3 +80,42 @@ describe('SegmentedControl', () => {
 		expect(onChange).not.toHaveBeenCalled()
 	})
 })
+
+describe('SegmentedControl parts', () => {
+	it('an icon-only option draws its icon alone, with the label as its name and tooltip', () => {
+		render(() => (
+			<SegmentedControl
+				label='Sidebar'
+				value='list'
+				onChange={() => {}}
+				options={[
+					{ value: 'list', label: 'List', icon: 'rows-2', iconOnly: true },
+					{ value: 'projects', label: 'By project', icon: 'folder', iconOnly: true },
+				]}
+			/>
+		))
+		const projects = screen.getByRole('radio', { name: 'By project' })
+		expect(projects.textContent).toBe('')
+		expect(projects.querySelector('svg')?.dataset.icon).toBe('folder')
+		expect(projects.classList.contains('vds-segmented__option--icon')).toBe(true)
+		fireEvent.focus(projects)
+		flush()
+		expect(screen.getByRole('tooltip').textContent).toBe('By project')
+	})
+
+	it('puts an id and a class on the group', () => {
+		render(() => (
+			<SegmentedControl
+				id='sidebar-mode'
+				class='mode-choice'
+				label='Sidebar'
+				value='b'
+				onChange={() => {}}
+				options={OPTIONS}
+			/>
+		))
+		const group = screen.getByRole('radiogroup', { name: 'Sidebar' })
+		expect(group.id).toBe('sidebar-mode')
+		expect(group.className).toBe('vds-segmented mode-choice')
+	})
+})

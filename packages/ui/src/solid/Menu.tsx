@@ -11,6 +11,8 @@ export type ContextMenuProps = {
 	/** Where the menu is open, in client coordinates, or `undefined` while it is closed. */
 	at: MenuPoint | undefined
 	class?: string
+	/** On the menu's list. */
+	id?: string
 	items: MenuItem[]
 	/** Names the menu for assistive technology. */
 	label: string
@@ -23,6 +25,12 @@ export type ContextMenuProps = {
 export type MenuItem = {
 	/** Makes the item one of a set the person picks one of, and says whether it is the one picked. */
 	checked?: boolean
+	/**
+	 * Draws the row as a control, such as a `SegmentedControl`, after its label and icon, in place of an item to choose.
+	 * The row is a menu item named by the label. Up and Down move into and out of the control, and its other keys and
+	 * clicks are its own, leaving the menu open.
+	 */
+	control?: () => JSX.Element
 	/** Marks the item for where the person already is, such as the open app. */
 	current?: boolean
 	danger?: boolean
@@ -30,6 +38,8 @@ export type MenuItem = {
 	description?: string
 	disabled?: boolean
 	icon?: IconName
+	/** On the item's row. */
+	id?: string
 	/**
 	 * A submenu, which opens beside the item on hover, a press, Enter, or the Right arrow, and closes on Escape or the
 	 * Left arrow. The item has no `onSelect` of its own.
@@ -68,6 +78,8 @@ export type MenuProps = {
 	footer?: JSX.Element
 	/** Above the items, outside the menu's keys, such as a field that filters them. */
 	header?: JSX.Element
+	/** On the menu's list, which the trigger's `aria-controls` names. */
+	id?: string
 	items: MenuItem[]
 	/** Names the menu for assistive technology. */
 	label: string
@@ -122,6 +134,7 @@ export function ContextMenu(props: ContextMenuProps) {
 			<Portal>
 				<MenuList
 					ref={setContent}
+					id={props.id}
 					class={props.class}
 					items={props.items}
 					label={props.label}
@@ -138,7 +151,8 @@ export function ContextMenu(props: ContextMenuProps) {
  * trigger.
  */
 export function Menu(props: MenuProps) {
-	const id = createUniqueId()
+	const ownId = createUniqueId()
+	const id = () => props.id ?? ownId
 	const [ownOpen, setOwnOpen] = createSignal(false)
 	const [anchor, setAnchor] = createSignal<HTMLElement>()
 	const [content, setContent] = createSignal<HTMLElement>()
@@ -183,7 +197,9 @@ export function Menu(props: MenuProps) {
 				get 'aria-expanded'() {
 					return aria(open())
 				},
-				'aria-controls': id,
+				get 'aria-controls'() {
+					return id()
+				},
 				onClick: () => setOpen(!open()),
 				onKeyDown: onTriggerKeyDown,
 			})}
@@ -191,7 +207,7 @@ export function Menu(props: MenuProps) {
 				<Portal>
 					<MenuList
 						ref={setContent}
-						id={id}
+						id={id()}
 						class={props.class}
 						header={props.header}
 						footer={props.footer}

@@ -563,3 +563,96 @@ describe('Tabs that overflow', () => {
 		expect(screen.queryByRole('button', { name: /more tabs/ })).toBeNull()
 	})
 })
+
+describe('Underline tabs that scroll', () => {
+	const VIEWS: Tab[] = ['All', 'Inbox', 'Waiting', 'Mine', 'Archive'].map((label) => ({
+		value: label.toLowerCase(),
+		label,
+	}))
+
+	afterEach(() => {
+		vi.unstubAllGlobals()
+	})
+
+	/** A strip whose list is 200 pixels wide over 600 of tabs, at `scrollLeft`. */
+	function renderScroller(value: () => string, scrollLeft: number, overflow?: 'scroll') {
+		stubMedia(false)
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				disconnect() {}
+				observe() {}
+			},
+		)
+		render(() => (
+			<Tabs
+				label='views'
+				overflow={overflow}
+				tabs={VIEWS}
+				value={value()}
+				panelId='live-list'
+				onChange={() => {}}
+			/>
+		))
+		const list = screen.getByRole('tablist')
+		Object.defineProperty(list, 'clientWidth', { configurable: true, value: 200 })
+		Object.defineProperty(list, 'scrollWidth', { configurable: true, value: 600 })
+		Object.defineProperty(list, 'scrollLeft', {
+			configurable: true,
+			writable: true,
+			value: scrollLeft,
+		})
+		list.getBoundingClientRect = () => new DOMRect(0, 0, 200, 30)
+		return list
+	}
+
+	it('shows an arrow and a fade only on a side with more, and the arrow scrolls the list', () => {
+		const list = renderScroller(() => 'all', 0, 'scroll')
+		const scrollBy = vi.fn()
+		list.scrollBy = scrollBy
+		list.dispatchEvent(new Event('scroll'))
+		flush()
+		const scroller = list.parentElement as HTMLElement
+		expect(scroller.className).toBe('vds-tabs__scroller')
+		expect(scroller.hasAttribute('data-more-forward')).toBe(true)
+		expect(scroller.hasAttribute('data-more-back')).toBe(false)
+		expect(screen.queryByRole('button', { name: 'Scroll views back' })).toBeNull()
+
+		const forward = screen.getByRole('button', { name: 'Scroll views forward' })
+		expect(forward.getAttribute('tabindex')).toBe('-1')
+		fireEvent.click(forward)
+		expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 150 }))
+
+		list.scrollLeft = 400
+		list.dispatchEvent(new Event('scroll'))
+		flush()
+		expect(scroller.hasAttribute('data-more-back')).toBe(true)
+		expect(scroller.hasAttribute('data-more-forward')).toBe(false)
+		expect(screen.getByRole('button', { name: 'Scroll views back' })).toBeTruthy()
+		expect(screen.queryByRole('button', { name: 'Scroll views forward' })).toBeNull()
+	})
+
+	it('scrolls the tab the app selects into view', () => {
+		const [value, setValue] = createSignal('all')
+		const list = renderScroller(value, 0, 'scroll')
+		const archive = screen.getByRole('tab', { name: 'Archive' })
+		archive.getBoundingClientRect = () => new DOMRect(300, 0, 80, 30)
+		setValue('archive')
+		flush()
+		expect(list.scrollLeft).toBe(220)
+	})
+
+	it('reveals a tab reached with the keyboard', () => {
+		const list = renderScroller(() => 'all', 0, 'scroll')
+		const mine = screen.getByRole('tab', { name: 'Mine' })
+		mine.getBoundingClientRect = () => new DOMRect(250, 0, 60, 30)
+		mine.focus()
+		expect(list.scrollLeft).toBe(150)
+	})
+
+	it('without overflow, underline tabs draw no scroller', () => {
+		const list = renderScroller(() => 'all', 0)
+		expect(list.parentElement?.classList.contains('vds-tabs')).toBe(true)
+		expect(screen.queryByRole('button')).toBeNull()
+	})
+})

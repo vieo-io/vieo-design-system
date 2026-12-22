@@ -2,6 +2,7 @@ import { For, type JSX, Show } from '@solidjs/web'
 import { createEffect, createMemo, createSignal, createUniqueId, flush, omit } from 'solid-js'
 import { aria } from '../core/aria'
 import { splitTabs, type TabRoom, watchTabRoom } from '../core/tabOverflow'
+import { revealTab, type ScrollEdges, scrollTabs, watchTabScroll } from '../core/tabScroll'
 import {
 	closeClicked,
 	closesOnAuxClick,
@@ -12,6 +13,7 @@ import {
 	tabsClass,
 } from '../core/tabs'
 import { Icon, type IconName } from './Icon'
+import { IconButton } from './IconButton'
 import { Menu } from './Menu'
 import { Tooltip, type TooltipProps } from './Tooltip'
 import type { TriggerProps } from './trigger'
@@ -45,6 +47,12 @@ export type TabsProps = {
 	 * hold nothing focusable.
 	 */
 	onClose?: (value: string) => void
+	/**
+	 * With `underline`, `scroll` lets the list scroll sideways, with a fade and an arrow named `Scroll <label> back` or
+	 * `forward` on each side that has more. The selected tab, and a tab reached with the keyboard, scroll into view.
+	 * Pills put what doesn't fit in their "+N" menu instead.
+	 */
+	overflow?: 'scroll'
 	panelId?: string
 	ref?: (element: HTMLDivElement) => void
 	/**
@@ -77,6 +85,7 @@ export function Tabs(props: TabsProps) {
 	const [list, setList] = createSignal<HTMLDivElement>()
 	const [room, setRoom] = createSignal<TabRoom | undefined>(undefined, { equals: sameRoom })
 	const pills = () => props.variant === 'pills'
+	const scrolls = () => props.overflow === 'scroll' && !pills()
 	const split = createMemo(() => splitTabs(props.tabs, props.value, pills() ? room() : undefined))
 	const panel = () => props.panelId ?? `${id}-panel`
 	const tabId = (value: string) => `${id}-tab-${value}`
@@ -215,9 +224,13 @@ export function Tabs(props: TabsProps) {
 			}}
 			class={[tabsClass(props.variant, props.unfocused), props.class]}
 		>
-			<Show when={pills() || props.trailing !== undefined} fallback={tabList()}>
+			<Show when={pills() || scrolls() || props.trailing !== undefined} fallback={tabList()}>
 				<div class='vds-tabs__bar'>
-					{tabList()}
+					<Show when={scrolls()} fallback={tabList()}>
+						<TabScroller label={props.label} list={list()} value={props.value}>
+							{tabList()}
+						</TabScroller>
+					</Show>
 					<Show when={split().hidden.length > 0}>
 						<MoreTabs tabs={split().hidden} onChange={props.onChange} />
 					</Show>
@@ -284,6 +297,64 @@ function MoreTabs(props: { tabs: Tab[]; onChange: (value: string) => void }) {
 				</button>
 			)}
 		/>
+	)
+}
+
+function sameEdges(a: ScrollEdges, b: ScrollEdges): boolean {
+	return a.back === b.back && a.forward === b.forward
+}
+
+/** The list in a frame that scrolls sideways, with an arrow on each side that has more and a fade under it. */
+function TabScroller(props: {
+	children: JSX.Element
+	label: string
+	list: HTMLDivElement | undefined
+	value: string
+}) {
+	const [edges, setEdges] = createSignal<ScrollEdges>(
+		{ back: false, forward: false },
+		{ equals: sameEdges },
+	)
+	let revealed: Element | null = null
+	createEffect(
+		() => props.list,
+		(list) => {
+			if (list) return watchTabScroll(list, setEdges)
+		},
+	)
+	createEffect(
+		() => ({ list: props.list, value: props.value }),
+		({ list }) => {
+			const selected = list?.querySelector("[role='tab'][aria-selected='true']")
+			if (!list || !selected || selected === revealed) return
+			revealed = selected
+			revealTab(list, selected)
+		},
+	)
+	const arrow = (direction: keyof ScrollEdges) => (
+		<Show when={edges()[direction]}>
+			<IconButton
+				icon={direction === 'back' ? 'chevron-left' : 'chevron-right'}
+				label={`Scroll ${props.label} ${direction}`}
+				class={`vds-tabs__arrow vds-tabs__arrow--${direction}`}
+				size='sm'
+				tabindex='-1'
+				onClick={() => {
+					if (props.list) scrollTabs(props.list, direction)
+				}}
+			/>
+		</Show>
+	)
+	return (
+		<div
+			class='vds-tabs__scroller'
+			data-more-back={edges().back ? '' : undefined}
+			data-more-forward={edges().forward ? '' : undefined}
+		>
+			{props.children}
+			{arrow('back')}
+			{arrow('forward')}
+		</div>
 	)
 }
 

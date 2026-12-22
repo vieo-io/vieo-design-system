@@ -228,3 +228,21 @@ describe('ContextMenu at a point that moves', () => {
 		field.remove()
 	})
 })
+
+describe('ContextMenu id', () => {
+	it('puts its id on the list', async () => {
+		const [at, setAt] = createSignal<MenuPoint>()
+		render(() => (
+			<ContextMenu
+				id='card-menu'
+				label='Card actions'
+				items={[item('Rename')]}
+				at={at()}
+				onClose={() => setAt(undefined)}
+			/>
+		))
+		setAt({ x: 10, y: 10 })
+		await settle()
+		expect(screen.getByRole('menu', { name: 'Card actions' }).id).toBe('card-menu')
+	})
+})

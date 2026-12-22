@@ -251,3 +251,21 @@ code {
 	max-width: 26rem;
 	border-bottom: 1px solid var(--border);
 }
+
+.gallery-dot {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--accent);
+}
+
+.gallery-states {
+	align-items: flex-start;
+}
+
+.gallery-views {
+	max-width: 16rem;
+}

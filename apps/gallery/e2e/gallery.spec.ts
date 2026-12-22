@@ -22,6 +22,7 @@ const SECTIONS = [
 	'palette',
 	'settings-search',
 	'overlays',
+	'empty-state',
 	'editor-list',
 ]
 
@@ -72,6 +73,12 @@ for (const design of DESIGNS)
 			await expect(page.getByText('Switching keeps this page open')).toBeVisible()
 			await audit(page, 'menu with groups and a footer')
 			await page.screenshot({ path: join(dir, 'menu-groups.png') })
+			await page.keyboard.press('Escape')
+
+			await page.getByRole('button', { name: 'View', exact: true }).click()
+			await expect(page.getByRole('radiogroup', { name: 'Sidebar' })).toBeVisible()
+			await audit(page, 'menu with a control row')
+			await page.screenshot({ path: join(dir, 'menu-control.png') })
 			await page.keyboard.press('Escape')
 
 			await page.getByRole('button', { name: 'Share' }).click()
@@ -196,6 +203,32 @@ test('the open split button menu passes axe, and its caret says it is open', asy
 	await expect(page.getByRole('menu', { name: 'More page types' })).toBeVisible()
 	await expect(caret).toHaveAttribute('aria-expanded', 'true')
 	await audit(page, 'split button menu')
+})
+
+test('underline views too many for their row scroll, showing the selected one and an arrow on each side with more', async ({
+	page,
+}) => {
+	await page.goto('/?design=vieo')
+	const list = page.getByRole('tablist', { name: 'views' })
+	const mine = list.getByRole('tab', { name: 'Mine' })
+	await expect(mine).toHaveAttribute('aria-selected', 'true')
+	const inside = async () => {
+		const [shown, tab] = [await list.boundingBox(), await mine.boundingBox()]
+		return Boolean(
+			shown && tab && tab.x >= shown.x && tab.x + tab.width <= shown.x + shown.width,
+		)
+	}
+	expect(await inside(), 'the selected view is scrolled into the row').toBe(true)
+	const back = page.getByRole('button', { name: 'Scroll views back' })
+	await expect(back).toBeVisible()
+	const scrolled = await list.evaluate((box) => box.scrollLeft)
+	await back.click()
+	await expect.poll(() => list.evaluate((box) => box.scrollLeft)).toBeLessThan(scrolled)
+
+	await list.evaluate((box) => box.scrollTo({ left: 0 }))
+	await expect(back).toHaveCount(0)
+	await expect(page.getByRole('button', { name: 'Scroll views forward' })).toBeVisible()
+	await expect(list.locator('..')).toHaveAttribute('data-more-forward', '')
 })
 
 for (const [pointer, device] of [
