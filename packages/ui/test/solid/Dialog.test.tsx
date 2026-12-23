@@ -37,6 +37,15 @@ const dialogs = () =>
 	screen.queryAllByRole('dialog').map((dialog) => dialog.querySelector('h2')?.textContent)
 
 describe('Dialog', () => {
+	it('puts its id on the panel', () => {
+		render(() => (
+			<Dialog id='search' title='Search' open onOpenChange={() => {}}>
+				<input />
+			</Dialog>
+		))
+		expect(screen.getByRole('dialog').id).toBe('search')
+	})
+
 	it('escape and an outside click close the top dialog only, and focus returns to its trigger', async () => {
 		const { open } = renderNested()
 		const outerTrigger = await open('Open outer')

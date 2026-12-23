@@ -10,6 +10,11 @@ that each package had its own version, named in each release heading.
 - `@vieo-io/ui`: a Solid `SettingRow` takes `info`, drawn after the label, such as a button that opens an explanation.
 - `@vieo-io/ui`: a Solid `SegmentedControl` option takes `detail`, a second, smaller line under its label.
 - `@vieo-io/ui`: a Solid `CommandPalette` takes `inputId` and `listId`, put on its search field and its list of results.
+- `@vieo-io/ui`: a Solid `Dialog` takes `id`, put on its panel.
+
+### Fixed
+
+- `@vieo-io/ui`: a stacked `SettingRow` is as tall as its control, where a control that wraps left a gap around itself, and a control wider than a narrow row shrinks to fit it.
 
 ## @vieo-io/ui 0.20.0 (2026-12-22)
 

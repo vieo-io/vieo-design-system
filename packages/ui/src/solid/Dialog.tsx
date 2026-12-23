@@ -11,6 +11,8 @@ export type DialogProps = {
 	/** Draws a close button beside the title, with this name. */
 	closeLabel?: string
 	description?: string
+	/** On the dialog's panel. */
+	id?: string
 	onOpenChange: (open: boolean) => void
 	open: boolean
 	/** An `alertdialog` asks for a decision, so a click outside leaves it open. */
@@ -53,6 +55,7 @@ export function Dialog(props: DialogProps) {
 				{/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useAriaPropsSupportedByRole: the role is dialog or alertdialog, which Biome can't read from an expression. */}
 				<div
 					ref={setPanel}
+					id={props.id}
 					class={['vds-dialog', props.class]}
 					role={props.role ?? 'dialog'}
 					aria-modal='true'
