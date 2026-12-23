@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.21.0 (2026-12-23)
+
 ### Added
 
 - `@vieo-io/ui`: a Solid `SettingRow` takes `info`, drawn after the label, such as a button that opens an explanation.
