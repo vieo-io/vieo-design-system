@@ -14,6 +14,7 @@ that each package had its own version, named in each release heading.
 
 ### Fixed
 
+- `@vieo-io/ui`: a Solid `Select` keeps its choice when its options are replaced. It showed the first option, though its value hadn't changed.
 - `@vieo-io/ui`: a stacked `SettingRow` is as tall as its control, where a control that wraps left a gap around itself, and a control wider than a narrow row shrinks to fit it.
 
 ## @vieo-io/ui 0.20.0 (2026-12-22)

@@ -1,5 +1,5 @@
 import { type ComponentProps, For } from '@solidjs/web'
-import { omit } from 'solid-js'
+import { createEffect, omit } from 'solid-js'
 import { Icon } from './Icon'
 
 export type SelectOption = { disabled?: boolean; label: string; value: string }
@@ -12,16 +12,24 @@ export type SelectProps = Omit<ComponentProps<'select'>, 'onChange' | 'value'> &
 
 /** A native select with a chevron, so the platform's own picker opens on every device. */
 export function Select(props: SelectProps) {
-	const rest = omit(props, 'class', 'onChange', 'options', 'value')
+	const rest = omit(props, 'class', 'onChange', 'options', 'ref', 'value')
+	let select!: HTMLSelectElement
+	// New options replace the drawn ones, and the browser then chooses the first, though the value never changed.
+	createEffect(
+		() => ({ options: props.options, value: props.value }),
+		({ value }) => {
+			select.value = value
+		},
+	)
 	return (
 		<span class={['vds-select', props.class]}>
 			<select
+				ref={[(element) => (select = element), props.ref]}
 				class='vds-select__input'
 				value={props.value}
-				onChange={(event) => {
-					const select = event.currentTarget
+				onChange={() => {
 					props.onChange(select.value)
-					// Back to the prop, whose binding writes the new choice only if the parent took it.
+					// Back to the prop, whose effect writes the new choice only if the parent took it.
 					select.value = props.value
 				}}
 				{...rest}

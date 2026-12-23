@@ -43,4 +43,40 @@ describe('Select', () => {
 		flush()
 		expect(select.value).toBe('classic')
 	})
+
+	it.each([
+		['the same options read again', ['classic', 'vieo']],
+		['another option listed first', ['new', 'classic', 'vieo']],
+	])('keeps its choice through %s', (_, values) => {
+		const [options, setOptions] = createSignal(OPTIONS)
+		render(() => (
+			<Select
+				aria-label='Design'
+				value='vieo'
+				onChange={() => undefined}
+				options={options()}
+			/>
+		))
+		setOptions(values.map((value) => ({ value, label: value })))
+		flush()
+		expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Design' }).value).toBe(
+			'vieo',
+		)
+	})
+
+	it("hands its element to a caller's ref", () => {
+		let given: HTMLSelectElement | undefined
+		render(() => (
+			<Select
+				aria-label='Design'
+				value='vieo'
+				onChange={() => undefined}
+				options={OPTIONS}
+				ref={(element) => {
+					given = element
+				}}
+			/>
+		))
+		expect(given).toBe(screen.getByRole('combobox', { name: 'Design' }))
+	})
 })
