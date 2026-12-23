@@ -31,6 +31,21 @@ describe('SettingRow', () => {
 		expect(onChange).toHaveBeenCalledWith(true)
 	})
 
+	it('draws info beside the label, outside the name of the control', () => {
+		const onChange = vi.fn()
+		const { container } = render(() => (
+			<SettingRow label='Compact sidebar' info={<button type='button'>About</button>}>
+				{(ids) => <Switch checked={false} onChange={onChange} {...ids} />}
+			</SettingRow>
+		))
+		expect(screen.getByRole('switch', { name: 'Compact sidebar' })).toBeTruthy()
+		expect(
+			container.querySelector('.vds-setting__label')?.nextElementSibling?.textContent,
+		).toBe('About')
+		fireEvent.click(screen.getByRole('button', { name: 'About' }))
+		expect(onChange).not.toHaveBeenCalled()
+	})
+
 	it('a row with no hint leaves its control undescribed', () => {
 		render(() => (
 			<SettingRow label='Compact sidebar'>

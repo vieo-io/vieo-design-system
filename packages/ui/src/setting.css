@@ -16,6 +16,12 @@
 	min-width: 0;
 }
 
+.vds-setting__heading {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+}
+
 .vds-setting__hint {
 	color: var(--muted);
 	font-size: var(--font-sm);

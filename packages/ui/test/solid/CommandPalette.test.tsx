@@ -52,6 +52,16 @@ describe('CommandPalette', () => {
 		])
 	})
 
+	it('puts the ids it is given on its field and its list, and the field still names the list', () => {
+		render(() => (
+			<CommandPalette label='Commands' commands={commands()} inputId='find' listId='found' />
+		))
+		const input = screen.getByRole('combobox')
+		expect(input.id).toBe('find')
+		expect(input.getAttribute('aria-controls')).toBe('found')
+		expect(document.getElementById('found')?.getAttribute('role')).toBe('listbox')
+	})
+
 	it('typed text survives the results and classes changing', () => {
 		const { input } = renderPalette()
 		type(input, 'zzz')

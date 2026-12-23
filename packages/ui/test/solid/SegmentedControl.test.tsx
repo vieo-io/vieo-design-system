@@ -103,6 +103,26 @@ describe('SegmentedControl parts', () => {
 		expect(screen.getByRole('tooltip').textContent).toBe('By project')
 	})
 
+	it('draws an option’s detail under its label, and only for an option that has one', () => {
+		render(() => (
+			<SegmentedControl
+				label='Tests'
+				value=''
+				onChange={() => {}}
+				options={[
+					{ value: '', label: 'Not set', detail: 'Every other folder: On' },
+					{ value: 'on', label: 'On' },
+				]}
+			/>
+		))
+		const [unset, on] = screen.getAllByRole('radio')
+		expect(unset?.querySelector('.vds-segmented__detail')?.textContent).toBe(
+			'Every other folder: On',
+		)
+		expect(on?.textContent).toBe('On')
+		expect(on?.children).toHaveLength(0)
+	})
+
 	it('puts an id and a class on the group', () => {
 		render(() => (
 			<SegmentedControl

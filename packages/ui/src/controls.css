@@ -164,6 +164,28 @@
 	padding: 0 var(--space-1);
 }
 
+/* An option of two lines grows past the control's height, and its neighbours stretch to match. */
+.vds-segmented__option--detail {
+	height: auto;
+	min-height: calc(var(--control-height) - 4px);
+	padding-block: var(--space-1);
+}
+
+.vds-segmented:has(.vds-segmented__option--detail) .vds-segmented__option {
+	height: auto;
+}
+
+.vds-segmented__text {
+	display: flex;
+	flex-direction: column;
+	text-align: left;
+}
+
+.vds-segmented__detail {
+	color: var(--muted);
+	font-size: var(--font-xs);
+}
+
 .vds-segmented__option[aria-checked="true"] {
 	background: var(--surface);
 	box-shadow:

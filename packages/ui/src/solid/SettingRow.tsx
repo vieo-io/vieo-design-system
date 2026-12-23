@@ -13,6 +13,8 @@ export type SettingControlProps = {
 export type SettingRowProps = {
 	children: (props: SettingControlProps) => JSX.Element
 	hint?: string
+	/** Drawn after the label, such as a button that opens an explanation. It is no part of the control's name. */
+	info?: JSX.Element
 	label: string
 	/** Puts the control under the label rather than beside it, for a wide control such as a text field. */
 	stacked?: boolean
@@ -32,9 +34,12 @@ export function SettingRow(props: SettingRowProps) {
 			class={['vds-setting', { 'vds-setting--stacked': props.stacked }]}
 		>
 			<div class='vds-setting__text'>
-				<label id={`${id}-label`} for={`${id}-control`} class='vds-setting__label'>
-					{props.label}
-				</label>
+				<span class='vds-setting__heading'>
+					<label id={`${id}-label`} for={`${id}-control`} class='vds-setting__label'>
+						{props.label}
+					</label>
+					{props.info}
+				</span>
 				<Show when={props.hint}>
 					<span id={`${id}-hint`} class='vds-setting__hint'>
 						{props.hint}

@@ -29,8 +29,12 @@ export type CommandPaletteProps<C extends Command = Command> = {
 	emptyText?: string
 	/** Whether the palette matches the query itself. Turned off, it lists `commands` as given. */
 	filter?: boolean
+	/** Put on the search field. */
+	inputId?: string
 	/** Names the search field for assistive technology. */
 	label: string
+	/** Put on the list of results. */
+	listId?: string
 	/** Shows `loadingText` in place of the empty state, for results still to come. */
 	loading?: boolean
 	loadingText?: string
@@ -114,16 +118,18 @@ export function CommandPalette<C extends Command>(props: CommandPaletteProps<C>)
 		setActive(move)
 	}
 	const emptyText = () => props.emptyText ?? 'No matching commands'
+	const listId = () => props.listId ?? `${id}-list`
 	const optionId = (at: number) => `${id}-option-${at}`
 	return (
 		<div class='vds-palette'>
 			<input
+				id={props.inputId}
 				class={['vds-palette__input', { 'vds-palette__input--empty': !results().length }]}
 				type='text'
 				role='combobox'
 				aria-label={props.label}
 				aria-expanded='true'
-				aria-controls={`${id}-list`}
+				aria-controls={listId()}
 				aria-autocomplete='list'
 				aria-activedescendant={active() >= 0 ? optionId(active()) : undefined}
 				placeholder={props.placeholder}
@@ -137,7 +143,7 @@ export function CommandPalette<C extends Command>(props: CommandPaletteProps<C>)
 			/>
 			<div
 				ref={list}
-				id={`${id}-list`}
+				id={listId()}
 				class='vds-palette__list'
 				role='listbox'
 				aria-label={props.label}
