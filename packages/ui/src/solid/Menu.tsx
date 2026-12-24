@@ -55,6 +55,8 @@ export type MenuItem = {
 	section?: string
 	/** Draws a rule above the item, parting it from the ones before. */
 	separator?: boolean
+	/** Draws the item in the success colour, for the one that completes the work the menu is about. */
+	success?: boolean
 	/** Shown on hover, such as why the item is disabled. */
 	title?: string
 	/** Makes the item one the person turns on and off by itself, and says whether it is on. */

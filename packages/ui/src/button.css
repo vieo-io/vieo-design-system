@@ -39,6 +39,11 @@
 	cursor: not-allowed;
 }
 
+/* An icon alone is muted through its button, so a colour set on the button reaches the icon. */
+.vds-button--icon {
+	color: var(--muted);
+}
+
 .vds-button--sm {
 	gap: var(--space-1);
 	height: var(--control-height-sm);
@@ -80,6 +85,7 @@
 	color: var(--muted);
 }
 
+.vds-button--icon .vds-button__icon,
 .vds-button--primary .vds-button__icon,
 .vds-button--danger .vds-button__icon {
 	color: inherit;

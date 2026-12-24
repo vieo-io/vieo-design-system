@@ -155,6 +155,7 @@ export function MenuList(props: {
 				'vds-menu__item',
 				{
 					'vds-menu__item--danger': item.danger,
+					'vds-menu__item--success': item.success,
 					'vds-menu__item--current': item.current,
 				},
 			]}

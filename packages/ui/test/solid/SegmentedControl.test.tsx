@@ -123,6 +123,46 @@ describe('SegmentedControl parts', () => {
 		expect(on?.children).toHaveLength(0)
 	})
 
+	it('draws an option’s count after its label, zero included, and nothing for an option without one', () => {
+		render(() => (
+			<SegmentedControl
+				label='Start in'
+				value='personal'
+				onChange={() => {}}
+				options={[
+					{ value: 'personal', label: 'Personal', count: 3 },
+					{ value: 'work', label: 'Work', count: 0 },
+					{ value: 'chat', label: 'Chat' },
+				]}
+			/>
+		))
+		const counts = screen
+			.getAllByRole('radio')
+			.map((radio) => radio.querySelector('.vds-segmented__count')?.textContent)
+		expect(counts).toEqual(['3', '0', undefined])
+		expect(screen.getByRole('radio', { name: 'Personal 3' })).toBeTruthy()
+	})
+
+	it('marks only the options with a tone', () => {
+		render(() => (
+			<SegmentedControl
+				label='Verdict'
+				value='approve'
+				onChange={() => {}}
+				options={[
+					{ value: 'comment', label: 'Comment' },
+					{ value: 'approve', label: 'Approve', tone: 'success' },
+					{ value: 'request_changes', label: 'Request changes', tone: 'danger' },
+				]}
+			/>
+		))
+		expect(screen.getAllByRole('radio').map((radio) => radio.dataset.tone)).toEqual([
+			undefined,
+			'success',
+			'danger',
+		])
+	})
+
 	it('puts an id and a class on the group', () => {
 		render(() => (
 			<SegmentedControl

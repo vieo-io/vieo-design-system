@@ -186,11 +186,25 @@
 	font-size: var(--font-xs);
 }
 
+.vds-segmented__count {
+	color: var(--muted);
+	font-size: var(--font-xs);
+	font-weight: 500;
+}
+
 .vds-segmented__option[aria-checked="true"] {
 	background: var(--surface);
 	box-shadow:
 		0 0 0 1px var(--border),
 		var(--shadow-2);
+}
+
+.vds-segmented__option[aria-checked="true"][data-tone="success"] {
+	color: var(--success);
+}
+
+.vds-segmented__option[aria-checked="true"][data-tone="danger"] {
+	color: var(--danger);
 }
 
 .vds-segmented__option:focus-visible {

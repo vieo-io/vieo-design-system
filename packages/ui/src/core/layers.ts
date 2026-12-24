@@ -20,6 +20,13 @@ const ORIGINS = new Map<Element, Element>()
 /** Where a menu rises from the bottom edge as a sheet, as a dialog does. */
 const PHONE = '(max-width: 639.98px)'
 
+/** Calls `close` on an Escape that no layer inside has answered by preventing its default. */
+export function closeOnEscape(event: KeyboardEvent, close: () => void): void {
+	if (event.key !== 'Escape' || event.defaultPrevented) return
+	event.preventDefault()
+	close()
+}
+
 /**
  * Calls `close` on a pointerdown outside `inside`. A layer opened from inside, such as a menu portalled to the body,
  * counts as inside, however deep, whatever drew it: the expanded trigger's `aria-controls` names it, or `openedFrom`
@@ -55,10 +62,6 @@ export function closeOnPan(layer: Element, close: () => void): () => void {
 		window.removeEventListener('touchmove', outside, options)
 		window.removeEventListener('resize', close)
 	}
-}
-
-export function isTopDialog(dialog: object): boolean {
-	return DIALOGS.at(-1) === dialog
 }
 
 /**
@@ -99,10 +102,36 @@ export function placeMenuAt(point: { x: number; y: number }, menu: HTMLElement):
 	return sheetOnPhone(menu, () => placeAt(point, menu))
 }
 
-/** Puts `dialog` on top of the stack until the returned cleanup runs. */
-export function pushDialog(dialog: object): () => void {
+/**
+ * Puts a modal dialog on top of the stack until the returned cleanup runs, and calls `close` on an Escape from outside
+ * `panel` while it is there, before any field out there answers the key, as a terminal would. Focus reaches a dialog two
+ * frames after it opens, and a click can leave it on the page. A menu or popover open from the panel gets the key in the
+ * dialog's place. The caller puts `closeOnEscape` on the panel, for an Escape from inside it.
+ */
+export function openDialog(panel: () => Element | undefined, close: () => void): () => void {
+	const dialog = {}
 	DIALOGS.push(dialog)
+	const onKeyDown = (event: KeyboardEvent) => {
+		if (event.key !== 'Escape' || DIALOGS.at(-1) !== dialog) return
+
+		const [own, ...opened] = openLayers([panel()])
+		if ([own, ...opened].some((layer) => layer?.contains(event.target as Node))) return
+
+		event.stopPropagation()
+		const top = opened.findLast((layer) => !own?.contains(layer))
+		if (!top) {
+			closeOnEscape(event, close)
+			return
+		}
+
+		event.preventDefault()
+		top.dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+		)
+	}
+	document.addEventListener('keydown', onKeyDown, true)
 	return () => {
+		document.removeEventListener('keydown', onKeyDown, true)
 		const at = DIALOGS.indexOf(dialog)
 		if (at >= 0) DIALOGS.splice(at, 1)
 	}
@@ -150,6 +179,25 @@ function follow(
 	})
 }
 
+/** `layers`, then each layer opened from inside them, however deep, a layer after the one it opened from. */
+function openLayers(layers: (Element | undefined)[]): Element[] {
+	const found = new Set<Element>()
+	const queue = layers.filter((layer) => layer !== undefined)
+	for (let layer = queue.shift(); layer; layer = queue.shift()) {
+		if (found.has(layer)) continue
+
+		found.add(layer)
+		for (const trigger of layer.querySelectorAll("[aria-expanded='true'][aria-controls]"))
+			for (const id of (trigger.getAttribute('aria-controls') ?? '').split(/\s+/)) {
+				const opened = document.getElementById(id)
+				if (opened) queue.push(opened)
+			}
+		for (const [opened, origin] of ORIGINS) if (layer.contains(origin)) queue.push(opened)
+	}
+
+	return [...found]
+}
+
 function sheetOnPhone(menu: HTMLElement, placeBeside: () => () => void): () => void {
 	const phone = window.matchMedia(PHONE)
 	let stop = () => {}
@@ -174,21 +222,5 @@ function sheetOnPhone(menu: HTMLElement, placeBeside: () => () => void): () => v
 }
 
 function withinLayers(target: Node, layers: (Element | undefined)[]): boolean {
-	const seen = new Set<Element>()
-	const queue = layers.filter((layer) => layer !== undefined)
-	for (let layer = queue.pop(); layer; layer = queue.pop()) {
-		if (seen.has(layer)) continue
-
-		seen.add(layer)
-		if (layer.contains(target)) return true
-
-		for (const trigger of layer.querySelectorAll("[aria-expanded='true'][aria-controls]"))
-			for (const id of (trigger.getAttribute('aria-controls') ?? '').split(/\s+/)) {
-				const opened = document.getElementById(id)
-				if (opened) queue.push(opened)
-			}
-		for (const [opened, origin] of ORIGINS) if (layer.contains(origin)) queue.push(opened)
-	}
-
-	return false
+	return openLayers(layers).some((layer) => layer.contains(target))
 }

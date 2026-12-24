@@ -99,6 +99,11 @@
 	color: var(--danger);
 }
 
+.vds-menu__item--success,
+.vds-menu__item--success .vds-icon {
+	color: var(--success);
+}
+
 .vds-menu__item--current {
 	background: var(--accent-soft);
 }

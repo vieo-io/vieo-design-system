@@ -16,6 +16,8 @@ export type SegmentedControlProps = {
 }
 
 export type SegmentedOption = {
+	/** How many things the option holds, drawn muted after the label. An `iconOnly` option leaves it out. */
+	count?: number
 	/** A second, smaller line under the label, such as what the option inherits. */
 	detail?: string
 	disabled?: boolean
@@ -23,6 +25,8 @@ export type SegmentedOption = {
 	/** Draws the icon alone, with the label as the option's accessible name and its tooltip. */
 	iconOnly?: boolean
 	label: string
+	/** Colours the option while it is chosen. */
+	tone?: 'success' | 'danger'
 	value: string
 }
 
@@ -73,6 +77,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
 									'vds-segmented__option--icon': option.iconOnly,
 								},
 							]}
+							data-tone={option.tone}
 							role='radio'
 							aria-checked={aria(option.value === props.value)}
 							aria-label={option.iconOnly ? option.label : undefined}
@@ -89,6 +94,10 @@ export function SegmentedControl(props: SegmentedControlProps) {
 										{option.label}
 										<span class='vds-segmented__detail'>{option.detail}</span>
 									</span>
+								</Show>
+								<Show when={option.count !== undefined}>
+									{' '}
+									<span class='vds-segmented__count'>{option.count}</span>
 								</Show>
 							</Show>
 						</button>

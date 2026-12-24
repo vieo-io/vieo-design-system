@@ -28,6 +28,14 @@ const item = (label: string, disabled?: boolean): MenuItem => ({
 })
 
 describe('Menu', () => {
+	it('marks only the item that completes the work as a success', () => {
+		renderMenu([item('Rename'), { ...item('Finish'), success: true }])
+		const marked = screen
+			.getAllByRole('menuitem')
+			.filter((row) => row.classList.contains('vds-menu__item--success'))
+		expect(marked.map((row) => row.textContent)).toEqual(['Finish'])
+	})
+
 	it('typing a letter moves to the next item starting with it, and Escape returns focus to the trigger', () => {
 		const trigger = renderMenu([item('Copy'), item('Cut', true), item('Cancel'), item('Paste')])
 		expect(document.activeElement?.textContent).toBe('Copy')

@@ -168,6 +168,41 @@ describe('Sidebar', () => {
 		expect(screen.queryByRole('separator')).toBeNull()
 	})
 
+	it.each([false, true])(
+		'Escape closes the drawer from a field on the page that stops the key, with keepMounted %s',
+		async (keepMounted) => {
+			const { open, setOpen } = renderWith({ keepMounted }, true)
+			const field = document.createElement('textarea')
+			field.addEventListener('keydown', (event) => event.stopPropagation())
+			document.body.append(field)
+			setOpen(true)
+			await settle()
+			field.focus()
+			fireEvent.keyDown(field, { key: 'Escape' })
+			await settle()
+			field.remove()
+			expect(open()).toBe(false)
+		},
+	)
+
+	it('an open drawer that becomes the wide sidebar leaves Escape to the page', async () => {
+		const [drawer, setDrawer] = createSignal(true)
+		const { open, setOpen } = renderWith(
+			{
+				get drawer() {
+					return drawer()
+				},
+			},
+			false,
+		)
+		setOpen(true)
+		await settle()
+		setDrawer(false)
+		await settle()
+		expect(fireEvent.keyDown(document.body, { key: 'Escape' }), 'not cancelled').toBe(true)
+		expect(open()).toBe(true)
+	})
+
 	it('a press on the scrim closes the drawer', async () => {
 		const { open, setOpen } = renderSidebar(true)
 		setOpen(true)

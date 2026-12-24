@@ -2,7 +2,7 @@ import { createFocusTrap } from '@solid-primitives/focus'
 import { createPresence } from '@solid-primitives/presence'
 import { type JSX, Show } from '@solidjs/web'
 import { createEffect, createSignal, omit, onSettled } from 'solid-js'
-import { isTopDialog, pushDialog } from '../core/layers'
+import { closeOnEscape, openDialog } from '../core/layers'
 import { Resizer, type ResizerProps } from './Resizer'
 
 export type SidebarProps = {
@@ -71,28 +71,16 @@ export function Sidebar(props: SidebarProps) {
 		transitionDuration: DRAWER_MS,
 	})
 	const [panel, setPanel] = createSignal<HTMLElement>()
-	const self = {}
+	const closeDrawer = () => props.onDrawerOpenChange(false)
 	createFocusTrap({
 		element: panel,
 		enabled: () => narrow() && props.drawerOpen,
 		finalFocusElement: () => props.drawerFocusAfter?.(),
 	})
-	// Escape is heard on the document, since focus reaches the drawer two frames after it opens.
 	createEffect(
 		() => narrow() && props.drawerOpen,
 		(open) => {
-			if (!open) return
-			const pop = pushDialog(self)
-			const onKeyDown = (event: KeyboardEvent) => {
-				if (event.key !== 'Escape' || event.defaultPrevented || !isTopDialog(self)) return
-				event.preventDefault()
-				props.onDrawerOpenChange(false)
-			}
-			document.addEventListener('keydown', onKeyDown)
-			return () => {
-				pop()
-				document.removeEventListener('keydown', onKeyDown)
-			}
+			if (open) return openDialog(panel, closeDrawer)
 		},
 	)
 	onSettled(() => {
@@ -167,7 +155,7 @@ export function Sidebar(props: SidebarProps) {
 						props.scrimClass,
 						{ 'vds-drawer--visible': drawer.isVisible() },
 					]}
-					onPointerDown={() => props.onDrawerOpenChange(false)}
+					onPointerDown={closeDrawer}
 				/>
 			</Show>
 			<Show when={props.keepMounted || drawer.isMounted()}>
@@ -186,6 +174,7 @@ export function Sidebar(props: SidebarProps) {
 					aria-modal='true'
 					aria-label={props.label}
 					tabindex='-1'
+					onKeyDown={(event) => closeOnEscape(event, closeDrawer)}
 				>
 					<nav class='vds-drawer__nav' aria-label={props.label}>
 						{body()}

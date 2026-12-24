@@ -5,6 +5,20 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.22.0 (2026-12-24)
+
+### Added
+
+- `@vieo-io/ui`: a Solid `SegmentedControl` option takes `count`, drawn muted after its label, and `tone`, which colours its text while it is chosen.
+- `@vieo-io/ui`: a Solid `Menu` item takes `success`, which draws it in the success colour.
+
+### Fixed
+
+- `@vieo-io/ui`: Escape closes a Solid `Dialog` wherever the focus is. It did nothing in the moment before the focus reached the dialog, or once a click had left the focus on the page, and a terminal behind the dialog took the key. The `Sidebar`'s drawer closes even when a field on the page stopped the key.
+- `@vieo-io/ui`: Escape in a menu or a popover inside a Solid `Dialog` closes only that layer. It closed the dialog too.
+- `@vieo-io/ui`: an `IconButton` drawn as an icon alone passes its colour to the icon, so an app that colours the button colours its icon. The icon was muted unless the button was primary or danger.
+- `@vieo-io/ui`: the chosen pill tab and filter chip keep their fill under the pointer. They took the grey of the others, which made a chip's text hard to read.
+
 ## @vieo-io/ui 0.21.0 (2026-12-23)
 
 ### Added

@@ -138,7 +138,7 @@
 }
 
 @media (hover: hover) {
-	.vds-tabs--pills .vds-tabs__tab:hover:not(:disabled) {
+	.vds-tabs--pills .vds-tabs__tab:hover:not(:disabled, [aria-selected="true"]) {
 		background: color-mix(in srgb, var(--text) 6%, transparent);
 	}
 }
@@ -353,7 +353,7 @@
 }
 
 @media (hover: hover) {
-	.vds-tabs.vds-tabs--chips .vds-tabs__tab:hover:not(:disabled) {
+	.vds-tabs.vds-tabs--chips .vds-tabs__tab:hover:not(:disabled, [aria-selected="true"]) {
 		background: color-mix(in srgb, var(--text) 9%, transparent);
 	}
 }

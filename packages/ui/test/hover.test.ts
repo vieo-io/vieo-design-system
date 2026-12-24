@@ -43,3 +43,14 @@ it('finds a :hover rule outside the hover media query, and none inside it', () =
 	const css = '.a:hover { color: red; }\n@media (hover: hover) { .b:hover { color: red; } }\n'
 	expect(unguardedHovers('x.css', css)).toEqual(['x.css: .a:hover'])
 })
+
+it('a tab keeps its chosen fill under the pointer', () => {
+	const css = readFileSync(join(SOURCE, 'tabs.css'), 'utf8')
+	const fills = [...css.matchAll(/([^{}]*\.vds-tabs__tab:hover[^{}]*)\{([^}]*)\}/g)]
+		.filter(([, , body]) => body?.includes('background:'))
+		.map(([, selector]) => selector?.trim() ?? '')
+	expect(fills.length).toBeGreaterThan(0)
+	expect(
+		fills.filter((selector) => !selector.includes(':not(:disabled, [aria-selected="true"])')),
+	).toEqual([])
+})

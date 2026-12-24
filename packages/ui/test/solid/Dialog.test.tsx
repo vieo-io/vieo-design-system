@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal } from 'solid-js'
+import { createSignal, For, flush } from 'solid-js'
 import { describe, expect, it } from 'vitest'
 import { Dialog } from '../../src/solid/Dialog'
+import { Menu } from '../../src/solid/Menu'
+import { Popover } from '../../src/solid/Popover'
 import { settle } from '../settle'
 
 function renderNested() {
@@ -100,6 +102,191 @@ describe('Dialog', () => {
 		fireEvent.keyDown(screen.getByRole('button', { name: 'Delete' }), { key: 'Escape' })
 		await settle()
 		expect(screen.queryByRole('alertdialog')).toBeNull()
+	})
+})
+
+describe('Escape', () => {
+	it('closes the dialog before focus has reached it, even from a field that answers Escape itself', () => {
+		const heard: string[] = []
+		const [open, setOpen] = createSignal(false)
+		render(() => (
+			<>
+				<textarea
+					aria-label='Shell'
+					ref={(field) =>
+						field.addEventListener('keydown', (event) => {
+							heard.push(event.key)
+							event.preventDefault()
+							event.stopPropagation()
+						})
+					}
+				/>
+				<Dialog title='Worktrees' open={open()} onOpenChange={setOpen}>
+					<button type='button'>Refresh</button>
+				</Dialog>
+			</>
+		))
+		const shell = screen.getByRole('textbox', { name: 'Shell' })
+		shell.focus()
+		setOpen(true)
+		flush()
+		expect(document.activeElement).toBe(shell)
+
+		fireEvent.keyDown(shell, { key: 'Escape' })
+		flush()
+		expect(open()).toBe(false)
+		expect(heard).toEqual([])
+	})
+
+	it('closes the dialog after a click has left the focus on the page', async () => {
+		const [open, setOpen] = createSignal(true)
+		render(() => (
+			<Dialog title='Worktrees' open={open()} onOpenChange={setOpen}>
+				<button type='button'>Refresh</button>
+			</Dialog>
+		))
+		await settle()
+		fireEvent.keyDown(document.body, { key: 'Escape' })
+		flush()
+		expect(open()).toBe(false)
+	})
+
+	it('answers the key before a listener the app has on the document hears it', async () => {
+		const answered: boolean[] = []
+		const listen = (event: KeyboardEvent) => answered.push(event.defaultPrevented)
+		document.addEventListener('keydown', listen)
+		const [open, setOpen] = createSignal(true)
+		render(() => (
+			<Dialog title='Worktrees' open={open()} onOpenChange={setOpen}>
+				<button type='button'>Refresh</button>
+			</Dialog>
+		))
+		await settle()
+		fireEvent.keyDown(screen.getByRole('button', { name: 'Refresh' }), { key: 'Escape' })
+		document.removeEventListener('keydown', listen)
+		expect(answered).toEqual([true])
+	})
+
+	it.each(['Machine', 'Usage'])(
+		'closes only the %s layer opened from the dialog, with the focus in it or on the page',
+		async (name) => {
+			const [open, setOpen] = createSignal(true)
+			render(() => (
+				<Dialog title='New chat' open={open()} onOpenChange={setOpen}>
+					<Menu
+						label='Machine'
+						trigger={(trigger) => (
+							<button type='button' {...trigger}>
+								Machine
+							</button>
+						)}
+						items={[{ label: 'cj-desk-pc', onSelect: () => undefined }]}
+					/>
+					<Popover
+						label='Usage'
+						trigger={(trigger) => (
+							<button type='button' {...trigger}>
+								Usage
+							</button>
+						)}
+					>
+						<button type='button'>Refresh</button>
+					</Popover>
+				</Dialog>
+			))
+			await settle()
+			const trigger = screen.getByRole('button', { name })
+			const expanded = () => trigger.getAttribute('aria-expanded')
+			for (const from of [() => document.activeElement, () => document.body]) {
+				fireEvent.click(trigger)
+				await settle()
+				expect(expanded()).toBe('true')
+
+				fireEvent.keyDown(from() as Element, { key: 'Escape' })
+				await settle()
+				expect(expanded()).toBe('false')
+				expect(open()).toBe(true)
+			}
+
+			fireEvent.keyDown(document.body, { key: 'Escape' })
+			await settle()
+			expect(open()).toBe(false)
+		},
+	)
+
+	it('closes only the inner dialog while the focus is still in the outer one', async () => {
+		const { open } = renderNested()
+		await open('Open outer')
+		const trigger = screen.getByRole('button', { name: 'Open inner' })
+		trigger.focus()
+		fireEvent.click(trigger)
+		flush()
+		expect(document.activeElement).toBe(trigger)
+
+		fireEvent.keyDown(trigger, { key: 'Escape' })
+		await settle()
+		expect(dialogs()).toEqual(['Outer'])
+	})
+
+	it('goes to the dialog left open once the other has gone, whichever goes first', async () => {
+		for (const first of ['Lower', 'Upper']) {
+			const [shown, setShown] = createSignal(['Lower', 'Upper'])
+			const [closed, setClosed] = createSignal('')
+			const { unmount } = render(() => (
+				<For each={shown()}>
+					{(title) => (
+						<Dialog title={title} open onOpenChange={() => setClosed(title)}>
+							<button type='button'>Save</button>
+						</Dialog>
+					)}
+				</For>
+			))
+			await settle()
+			setShown((titles) => titles.filter((title) => title !== first))
+			await settle()
+			fireEvent.keyDown(document.body, { key: 'Escape' })
+			flush()
+			expect(closed()).toBe(first === 'Lower' ? 'Upper' : 'Lower')
+			unmount()
+		}
+	})
+
+	it('is the only key kept from a field behind the dialog', async () => {
+		const heard: string[] = []
+		render(() => (
+			<>
+				<textarea aria-label='Shell' onKeyDown={(event) => heard.push(event.key)} />
+				<Dialog title='Worktrees' open onOpenChange={() => undefined}>
+					<button type='button'>Refresh</button>
+				</Dialog>
+			</>
+		))
+		await settle()
+		const shell = screen.getByRole('textbox', { name: 'Shell' })
+		for (const key of ['a', 'Escape', 'Enter']) fireEvent.keyDown(shell, { key })
+		expect(heard).toEqual(['a', 'Enter'])
+	})
+
+	it('goes to nothing once the dialog has closed', async () => {
+		const [open, setOpen] = createSignal(true)
+		let asked = 0
+		render(() => (
+			<Dialog
+				title='Worktrees'
+				open={open()}
+				onOpenChange={(next) => {
+					asked += 1
+					setOpen(next)
+				}}
+			>
+				<button type='button'>Refresh</button>
+			</Dialog>
+		))
+		await settle()
+		fireEvent.keyDown(document.body, { key: 'Escape' })
+		await settle()
+		fireEvent.keyDown(document.body, { key: 'Escape' })
+		expect(asked).toBe(1)
 	})
 })
 
