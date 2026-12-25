@@ -5,6 +5,21 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.26.0 (2026-12-25)
+
+### Added
+
+- `@vieo-io/ui`: the tokens `--chip-strength` and `--chip-selected-strength`.
+
+### Changed
+
+- `@vieo-io/ui`: a filter chip's grey mixes over what is behind it, so it shows on every surface. In dark it was almost
+  the colour of a sidebar.
+
+### Removed
+
+- `@vieo-io/ui`: the token `--chip-selected`, added in 0.25.0.
+
 ## @vieo-io/ui 0.25.0 (2026-12-25)
 
 ### Added
