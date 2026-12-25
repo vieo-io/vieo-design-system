@@ -36,11 +36,6 @@
 			"$type": "color",
 			"$value": "#ecebe8"
 		},
-		"chip-selected": {
-			"$type": "color",
-			"$value": "color-mix(in srgb, #000000 12%, {color.bg-hover})",
-			"$description": "The chosen filter chip, darker than the others' hover grey in both themes"
-		},
 		"border": {
 			"$type": "color",
 			"$value": "#e3e2df"
@@ -405,6 +400,18 @@
 			"$type": "gradient",
 			"$value": "radial-gradient(ellipse 70% 60% at 0% 0%, color-mix(in oklab, {glow.glow-1} {glow.glow-strength}, transparent), transparent 70%), radial-gradient(ellipse 55% 50% at 100% 0%, color-mix(in oklab, {glow.glow-2} calc({glow.glow-strength} * 0.8), transparent), transparent 70%), radial-gradient(ellipse 60% 50% at 90% 100%, color-mix(in oklab, {glow.glow-1} calc({glow.glow-strength} * 0.5), transparent), transparent 70%)",
 			"$description": "Three radial gradients of the palette's glows, for a background behind a shell's chrome"
+		}
+	},
+	"chip": {
+		"chip-strength": {
+			"$type": "percentage",
+			"$value": "10%",
+			"$description": "How much of the text's colour a filter chip mixes over what is behind it"
+		},
+		"chip-selected-strength": {
+			"$type": "percentage",
+			"$value": "18%",
+			"$description": "How much black the chosen filter chip mixes over what is behind it, which makes it the darkest"
 		}
 	}
 }

@@ -9,6 +9,9 @@ import { cascadeShape, declarations } from './cascade.ts'
 
 const SOURCE = loadSource(fileURLToPath(new URL('../src', import.meta.url)))
 
+/** The least a filter chip's fill stands out from what is behind it. */
+const CHIP_ON_SURFACE = 1.15
+
 const ALL = SOURCE.order.palettes.map((name) => [name])
 
 const themes = (name: string) =>
@@ -61,23 +64,49 @@ describe('every palette meets the contrast targets in both themes', () => {
 		}
 	})
 
-	it.each(ALL)('%s keeps filter chips readable, the chosen one the darkest', (name) => {
-		for (const [theme, colours] of themes(name)) {
-			const { 'bg-hover': chip = '', 'chip-selected': chosen = '' } = colours
-			expect(
-				contrast(colours['muted-on-wash'] ?? '', chip),
-				`${theme} chip`,
-			).toBeGreaterThanOrEqual(READABLE_TEXT)
-			expect(
-				contrast(colours.text ?? '', chosen),
-				`${theme} chosen chip`,
-			).toBeGreaterThanOrEqual(READABLE_TEXT)
-			// A colour is darker than another when black contrasts with it less.
-			expect(contrast('#000000', chosen), `${theme} darkest`).toBeLessThan(
-				contrast('#000000', chip),
-			)
-		}
-	})
+	it.each(ALL)(
+		'%s fills every filter chip visibly and readably on every surface, the chosen one the darkest',
+		(name) => {
+			for (const design of SOURCE.order.designs)
+				for (const theme of THEMES) {
+					const strengths = new Map<string, number>()
+					for (const layer of layersFor(SOURCE, {
+						design,
+						palette: name,
+						theme,
+						coarse: false,
+					}))
+						for (const token of layer.tokens)
+							if (token.group === 'chip')
+								strengths.set(token.name, Number.parseFloat(token.value))
+					const colours = resolveColours(SOURCE, name, theme, design)
+					const { 'muted-on-wash': muted = '', text = '' } = colours
+					for (const surface of ['ground', 'raised', 'bg-elev']) {
+						const behind = colours[surface] ?? ''
+						const chip = mix(text, strengths.get('chip-strength') ?? 0, behind)
+						const chosen = mix(
+							'#000000',
+							strengths.get('chip-selected-strength') ?? 0,
+							behind,
+						)
+						const where = `${design} ${theme} on ${surface}`
+						expect(contrast(chip, behind), `${where}: fill`).toBeGreaterThanOrEqual(
+							CHIP_ON_SURFACE,
+						)
+						expect(contrast(muted, chip), `${where}: label`).toBeGreaterThanOrEqual(
+							READABLE_TEXT,
+						)
+						expect(contrast(text, chosen), `${where}: chosen`).toBeGreaterThanOrEqual(
+							READABLE_TEXT,
+						)
+						// Black contrasts least with the darkest colour.
+						expect(contrast('#000000', chosen), `${where}: darkest`).toBeLessThan(
+							contrast('#000000', chip),
+						)
+					}
+				}
+		},
+	)
 
 	it.each(ALL)('%s keeps success, warning, and danger readable as text on the page', (name) => {
 		for (const [theme, colours] of themes(name)) {

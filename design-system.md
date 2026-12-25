@@ -249,9 +249,9 @@ with a mouse and then on touch.
   all filled grey with the chosen one the darkest, in light and dark alike. Callum, 2026-12-22:
   "Their prior shape should have remained for the Vieo style for filter tabs, like Linear etc." On 2026-12-25 he chose
   the grey over the accent: "keep the new monochromey style for those kinds of chosen-segment switches, and same for the
-  sidebar filter tab". Outlining the rest was a misreading, which he corrected the same day: "I want them all to be grey,
-  but the selected one to be the darkest. It's like the toggle switch on the artifacts page." Chips too many for their
-  row take `overflow='scroll'`.
+  sidebar filter tab". And of the rest: "I want them all to be grey, but the selected one to be the darkest. It's like
+  the toggle switch on the artifacts page." The greys mix over what is behind them, so they show on every surface.
+  Chips too many for their row take `overflow='scroll'`.
 
 ### The sidebar top
 

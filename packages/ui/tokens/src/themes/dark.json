@@ -12,9 +12,6 @@
 		"bg-hover": {
 			"$value": "#2b2b2b"
 		},
-		"chip-selected": {
-			"$value": "color-mix(in srgb, #000000 55%, {color.bg-hover})"
-		},
 		"border": {
 			"$value": "#333330"
 		},
@@ -86,6 +83,11 @@
 		},
 		"glow-strength": {
 			"$value": "18%"
+		}
+	},
+	"chip": {
+		"chip-selected-strength": {
+			"$value": "50%"
 		}
 	}
 }

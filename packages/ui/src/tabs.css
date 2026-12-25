@@ -327,8 +327,7 @@
 	right: 0;
 }
 
-/* Chips: a filter over a list, such as which folder's chats it shows, as a row of rounded chips, all
-   filled grey with the chosen one the darkest. */
+/* Chips: a filter over a list, such as which folder's chats it shows. */
 .vds-tabs.vds-tabs--chips .vds-tabs__list {
 	align-items: center;
 	gap: 6px;
@@ -347,21 +346,21 @@
 	padding: 0 var(--space-2);
 	border: 1px solid transparent;
 	border-radius: var(--radius-pill);
-	background: var(--bg-hover);
+	background: color-mix(in srgb, var(--text) var(--chip-strength), transparent);
 	color: var(--muted-on-wash);
 	font-size: var(--font-sm);
 }
 
 @media (hover: hover) {
 	.vds-tabs.vds-tabs--chips .vds-tabs__tab:hover:not(:disabled, [aria-selected="true"]) {
-		background: color-mix(in srgb, var(--text) 6%, var(--bg-hover));
+		background: color-mix(in srgb, var(--text) calc(var(--chip-strength) + 6%), transparent);
 		color: var(--text);
 	}
 }
 
 .vds-tabs.vds-tabs--chips .vds-tabs__tab[aria-selected="true"] {
 	border-color: var(--border-strong);
-	background: var(--chip-selected);
+	background: color-mix(in srgb, #000000 var(--chip-selected-strength), transparent);
 	color: var(--text);
 	font-weight: inherit;
 }
