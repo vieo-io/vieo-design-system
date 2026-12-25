@@ -36,6 +36,11 @@
 			"$type": "color",
 			"$value": "#ecebe8"
 		},
+		"chip-selected": {
+			"$type": "color",
+			"$value": "color-mix(in srgb, #000000 12%, {color.bg-hover})",
+			"$description": "The chosen filter chip, darker than the others' hover grey in both themes"
+		},
 		"border": {
 			"$type": "color",
 			"$value": "#e3e2df"

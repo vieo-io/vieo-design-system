@@ -5,6 +5,14 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: the token `--chip-selected`.
+
+### Changed
+
+- `@vieo-io/ui`: every filter chip has a grey fill, and the chosen one is the darkest, in light and in dark. The others were outlined.
+
 ## @vieo-io/ui 0.24.0 (2026-12-25)
 
 ### Added

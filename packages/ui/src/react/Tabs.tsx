@@ -38,7 +38,7 @@ export type TabsProps = {
 	value: string
 	/**
 	 * `pills` draws each tab as a pill on the ground, for a pane's open pages. `chips` draws a filter over a list as
-	 * rounded chips, the chosen one filled. Defaults to `underline`.
+	 * rounded grey chips, the chosen one the darkest. Defaults to `underline`.
 	 */
 	variant?: TabsVariant
 }

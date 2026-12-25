@@ -246,10 +246,12 @@ with a mouse and then on touch.
 - Underline views too many for their row take `overflow='scroll'`: the row scrolls sideways, with an arrow and a fade on
   each side that has more, and keeps the selected view in sight.
 - A filter over a list, such as which folder's chats the sidebar lists, is `Tabs` with `variant='chips'`: rounded chips,
-  the chosen one filled grey and the rest outlined with muted text, as Linear's view filters are. Callum, 2026-12-22:
+  all filled grey with the chosen one the darkest, in light and dark alike. Callum, 2026-12-22:
   "Their prior shape should have remained for the Vieo style for filter tabs, like Linear etc." On 2026-12-25 he chose
   the grey over the accent: "keep the new monochromey style for those kinds of chosen-segment switches, and same for the
-  sidebar filter tab". Chips too many for their row take `overflow='scroll'`.
+  sidebar filter tab". Outlining the rest was a misreading, which he corrected the same day: "I want them all to be grey,
+  but the selected one to be the darkest. It's like the toggle switch on the artifacts page." Chips too many for their
+  row take `overflow='scroll'`.
 
 ### The sidebar top
 

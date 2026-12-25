@@ -61,6 +61,24 @@ describe('every palette meets the contrast targets in both themes', () => {
 		}
 	})
 
+	it.each(ALL)('%s keeps filter chips readable, the chosen one the darkest', (name) => {
+		for (const [theme, colours] of themes(name)) {
+			const { 'bg-hover': chip = '', 'chip-selected': chosen = '' } = colours
+			expect(
+				contrast(colours['muted-on-wash'] ?? '', chip),
+				`${theme} chip`,
+			).toBeGreaterThanOrEqual(READABLE_TEXT)
+			expect(
+				contrast(colours.text ?? '', chosen),
+				`${theme} chosen chip`,
+			).toBeGreaterThanOrEqual(READABLE_TEXT)
+			// A colour is darker than another when black contrasts with it less.
+			expect(contrast('#000000', chosen), `${theme} darkest`).toBeLessThan(
+				contrast('#000000', chip),
+			)
+		}
+	})
+
 	it.each(ALL)('%s keeps success, warning, and danger readable as text on the page', (name) => {
 		for (const [theme, colours] of themes(name)) {
 			for (const role of ['success', 'warning', 'danger']) {
