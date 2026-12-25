@@ -265,13 +265,15 @@ for (const [pointer, device] of [
 					'--font-xs',
 					'--icon-size',
 					'--icon-size-sm',
+					'--icon-size-button',
+					'--icon-size-button-sm',
 					'--row-height',
 				].map((token) => style.getPropertyValue(token).trim())
 			})
 			expect(sizes).toEqual(
 				pointer === 'coarse'
-					? ['16px', '15px', '13px', '20px', '16px', '48px']
-					: ['14px', '13px', '12px', '16px', '14px', '30px'],
+					? ['16px', '15px', '13px', '20px', '16px', '20px', '16px', '48px']
+					: ['14px', '13px', '12px', '16px', '14px', '18px', '16px', '30px'],
 			)
 		})
 

@@ -199,7 +199,7 @@ describe('the source', () => {
 			json.coarse = { size: { 'control-px': { $value: '16px' } } }
 		})
 		expect(() => loadSource(dir)).toThrow(
-			'designs/aurora.json: a coarse mode sets only control-height, control-height-sm, font-sm, font-ui, font-xs, hit-min, icon-size, icon-size-sm, row-height, not control-px',
+			'designs/aurora.json: a coarse mode sets only control-height, control-height-sm, font-sm, font-ui, font-xs, hit-min, icon-size, icon-size-button, icon-size-button-sm, icon-size-sm, row-height, not control-px',
 		)
 	})
 

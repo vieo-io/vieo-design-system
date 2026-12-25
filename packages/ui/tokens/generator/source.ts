@@ -49,6 +49,8 @@ const DESIGN_COARSE_TOKENS = [
 	'font-xs',
 	'hit-min',
 	'icon-size',
+	'icon-size-button',
+	'icon-size-button-sm',
 	'icon-size-sm',
 	'row-height',
 ]

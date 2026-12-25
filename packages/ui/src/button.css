@@ -92,6 +92,8 @@
 }
 
 .vds-button--icon {
+	--icon-size: var(--icon-size-button);
+	--icon-size-sm: var(--icon-size-button-sm);
 	width: var(--control-height);
 	padding: 0;
 }

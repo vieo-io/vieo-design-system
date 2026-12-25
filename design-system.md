@@ -106,13 +106,14 @@ made this a rule.
 | `--font-family-mono`                         | Code                                              |
 | `--font-ui`, `--font-sm`, `--font-xs`        | Body, secondary, and the smallest text            |
 | `--font-title`                               | A page's title                                    |
+| `--font-dialog`                              | A dialog's title                                  |
 | `--font-prose`, `--line-prose`               | Reading text's size and line height               |
 | `--font-features-ui`, `--font-features-mono` | Each face's OpenType features                     |
 | `--weight-strong`                            | A label, a tab, or the active row                 |
 | `--line-ui`                                  | Line height for the chrome                        |
 | `--tracking-ui`, `--tracking-title`          | Letter spacing                                    |
 
-That's four sizes for the chrome, one for reading text, and two weights, and a page needs no more. Text at another size
+That's five sizes for the chrome, one for reading text, and two weights, and a page needs no more. Text at another size
 or a third weight is type drift, which Callum ruled a tell on 2026-11-20. Labels stay in sentence case. A run of all-caps
 labels is another tell.
 
@@ -125,7 +126,8 @@ into Literata turns a transcript into a row of shapes. Numbers in tables, timers
 
 - `--control-height`, `--control-height-sm`, and `--control-px` for buttons and fields.
 - `--row-height`, `--row-gap`, `--row-indent`, and `--tree-indent` for lists and trees.
-- `--icon-size` and `--icon-size-sm`.
+- `--icon-size` and `--icon-size-sm`, and `--icon-size-button` and `--icon-size-button-sm` for a button that shows only
+  its icon.
 - `--hit-min`, the least a control accepts a touch over, and `--sidebar-width`, a sidebar's width until the person
   drags it.
 - `--shell-inset` and `--shell-radius`, how far a shell's page panel sits in from the window and how round its
@@ -142,8 +144,7 @@ into Literata turns a transcript into a row of shapes. Numbers in tables, timers
 On a coarse pointer, every control takes a touch over at least `--hit-min`, 44px, whatever it draws, and rows stay at
 least 44px tall. Buttons, checkboxes, switches, and segmented options hold a touch area larger than themselves, so a
 design may draw them shorter. A design's coarse mode may set the sizes a touch screen scales: `--control-height`,
-`--control-height-sm`, `--row-height`, `--hit-min`, `--icon-size`, `--icon-size-sm`, `--font-ui`, `--font-sm`, and
-`--font-xs`. It may raise `--row-height` and `--hit-min` but never set them under the floor. Buttons drawn shorter than
+`--control-height-sm`, `--row-height`, `--hit-min`, the four icon sizes, `--font-ui`, `--font-sm`, and `--font-xs`. It may raise `--row-height` and `--hit-min` but never set them under the floor. Buttons drawn shorter than
 the touch area stand far enough apart that their touch areas don't overlap. A text field, a select, and the app switcher
 can't hold a larger area, so they draw at least `--hit-min` tall.
 
@@ -200,8 +201,10 @@ page and is cut short first.
 
 The type is Geist, and Geist Mono for code, with no OpenType features set. On 2026-11-23 Callum swapped them in for Inter
 and JetBrains Mono: "Change the font in the design system to Geist instead, as per the alternative option in the
-mockups". The sizes are 14px for the chrome, 13px secondary, 12px smallest, 24px titles, and 16px reading text at a line
-height of 1.6. Rows are 30px.
+mockups". The sizes are 14px for the chrome, 13px secondary, 12px smallest, 24px titles, 18px dialog titles, and 16px reading text at
+a line height of 1.6. Rows are 30px. Icons are 16px and 14px small, and 18px and 16px small alone in a button. Dialog
+titles were 14px and those buttons' icons 16px until 2026-12-25, when Callum asked for both back at Vieo Dev's sizes:
+"bring back the 18px things".
 
 On a coarse pointer it scales for a thumb: controls draw at 44px, 40px small, inside a 48px touch area, rows are 48px,
 icons 20px and 16px small, and text 16px, 15px secondary, and 13px smallest. Callum, 2026-12-22, on Vieo Dev on his
@@ -243,8 +246,10 @@ with a mouse and then on touch.
 - Underline views too many for their row take `overflow='scroll'`: the row scrolls sideways, with an arrow and a fade on
   each side that has more, and keeps the selected view in sight.
 - A filter over a list, such as which folder's chats the sidebar lists, is `Tabs` with `variant='chips'`: rounded chips,
-  the chosen one in the accent, as Linear's view filters are. Callum, 2026-12-22: "Their prior shape should have
-  remained for the Vieo style for filter tabs, like Linear etc." Chips too many for their row take `overflow='scroll'`.
+  the chosen one filled grey and the rest outlined with muted text, as Linear's view filters are. Callum, 2026-12-22:
+  "Their prior shape should have remained for the Vieo style for filter tabs, like Linear etc." On 2026-12-25 he chose
+  the grey over the accent: "keep the new monochromey style for those kinds of chosen-segment switches, and same for the
+  sidebar filter tab". Chips too many for their row take `overflow='scroll'`.
 
 ### The sidebar top
 

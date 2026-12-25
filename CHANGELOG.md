@@ -5,6 +5,16 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui`: the tokens `--font-dialog`, `--icon-size-button`, and `--icon-size-button-sm`.
+
+### Changed
+
+- `@vieo-io/ui`: a `Dialog`'s title is 18px in every design. It was the size of the text below it.
+- `@vieo-io/ui`: in the Vieo design, an `IconButton` with no label beside it has an 18px icon, or 16px when small. They were 16px and 14px. Touch sizes don't change.
+- `@vieo-io/ui`: the chosen filter chip has a grey fill in place of the accent, and the others are outlined with muted text.
+
 ## @vieo-io/ui 0.22.0 (2026-12-24)
 
 ### Added

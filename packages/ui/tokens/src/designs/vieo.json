@@ -98,6 +98,12 @@
 			},
 			"icon-size-sm": {
 				"$value": "14px"
+			},
+			"icon-size-button": {
+				"$value": "18px"
+			},
+			"icon-size-button-sm": {
+				"$value": "16px"
 			}
 		},
 		"layout": {
@@ -173,6 +179,9 @@
 			},
 			"icon-size-sm": {
 				"$value": "16px"
+			},
+			"icon-size-button": {
+				"$value": "20px"
 			},
 			"hit-min": {
 				"$value": "48px"

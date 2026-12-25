@@ -70,7 +70,7 @@ export type TabsProps = {
 	/**
 	 * `pills` draws each tab as a pill on the ground, for a pane's open pages. Unpinned pills keep
 	 * `--vds-tab-min-width`, and those that don't fit go in a "+N" menu after the last, apart from the selected one.
-	 * `chips` draws a filter over a list as rounded chips, the chosen one in the accent. Defaults to `underline`.
+	 * `chips` draws a filter over a list as rounded chips, the chosen one filled. Defaults to `underline`.
 	 */
 	variant?: TabsVariant
 }

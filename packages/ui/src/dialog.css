@@ -55,7 +55,7 @@
 .vds-dialog__title {
 	margin: 0;
 	font-family: var(--font-family-display);
-	font-size: var(--font-ui);
+	font-size: var(--font-dialog);
 	font-weight: var(--weight-strong);
 	letter-spacing: var(--tracking-title);
 }

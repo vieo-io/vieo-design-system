@@ -328,7 +328,7 @@
 }
 
 /* Chips: a filter over a list, such as which folder's chats it shows, as a row of rounded chips with the chosen one
-   in the accent. */
+   filled. */
 .vds-tabs.vds-tabs--chips .vds-tabs__list {
 	align-items: center;
 	gap: 6px;
@@ -347,21 +347,21 @@
 	padding: 0 var(--space-2);
 	border: 1px solid var(--border);
 	border-radius: var(--radius-pill);
-	background: color-mix(in srgb, var(--text) 5%, transparent);
-	color: var(--text);
+	background: transparent;
+	color: var(--muted);
 	font-size: var(--font-sm);
 }
 
 @media (hover: hover) {
 	.vds-tabs.vds-tabs--chips .vds-tabs__tab:hover:not(:disabled, [aria-selected="true"]) {
-		background: color-mix(in srgb, var(--text) 9%, transparent);
+		background: color-mix(in srgb, var(--text) 5%, transparent);
+		color: var(--text);
 	}
 }
 
 .vds-tabs.vds-tabs--chips .vds-tabs__tab[aria-selected="true"] {
-	border-color: var(--accent);
-	background: var(--accent);
-	color: var(--accent-ink);
+	background: color-mix(in srgb, var(--text) 10%, transparent);
+	color: var(--text);
 	font-weight: inherit;
 }
 

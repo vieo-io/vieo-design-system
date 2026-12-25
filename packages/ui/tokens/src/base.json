@@ -183,6 +183,11 @@
 			"$type": "dimension",
 			"$value": "clamp(24px, 3.2vw, 30px)"
 		},
+		"font-dialog": {
+			"$type": "dimension",
+			"$value": "18px",
+			"$description": "A dialog's title"
+		},
 		"font-prose": {
 			"$type": "dimension",
 			"$value": "{typography.font-ui}",
@@ -271,6 +276,16 @@
 		"icon-size-sm": {
 			"$type": "dimension",
 			"$value": "15px"
+		},
+		"icon-size-button": {
+			"$type": "dimension",
+			"$value": "{size.icon-size}",
+			"$description": "The icon in a button that shows only an icon"
+		},
+		"icon-size-button-sm": {
+			"$type": "dimension",
+			"$value": "{size.icon-size-sm}",
+			"$description": "The icon in a small button that shows only an icon"
 		},
 		"hit-min": {
 			"$type": "dimension",
