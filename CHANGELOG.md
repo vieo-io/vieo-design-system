@@ -5,6 +5,8 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+## @vieo-io/ui 0.23.0 (2026-12-25)
+
 ### Added
 
 - `@vieo-io/ui`: the tokens `--font-dialog`, `--icon-size-button`, and `--icon-size-button-sm`.
