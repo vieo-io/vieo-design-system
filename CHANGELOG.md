@@ -5,6 +5,10 @@ that each package had its own version, named in each release heading.
 
 ## Unreleased
 
+### Added
+
+- `@vieo-io/ui/core`: a command palette's selection helpers, from Vieo Know: `isStale` says the list on screen isn't yet the one for the text typed, `selectedValue` is what Enter opens, `stepKey` reads Ctrl+N, Ctrl+J, and Ctrl+P as arrows, `steppedTo` and `wrapsTo` move the selection round past either end, and `isCloseKey` is Mod+K.
+
 ## @vieo-io/ui 0.23.0 (2026-12-25)
 
 ### Added

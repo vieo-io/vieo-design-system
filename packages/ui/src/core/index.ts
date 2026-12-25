@@ -12,6 +12,16 @@ export {
 	nameWords,
 } from './nameMatch.js'
 export { hitRanker, nameFilter, nameRanker, rankByName } from './nameRank.js'
+export {
+	type Chosen,
+	isCloseKey,
+	isStale,
+	type ListState,
+	selectedValue,
+	stepKey,
+	steppedTo,
+	wrapsTo,
+} from './paletteSelection.js'
 export { revealSetting } from './reveal.js'
 export { matchWords, normalise } from './search.js'
 export { type SettingItem, searchSettings, settingAnchor } from './settingsSearch.js'
